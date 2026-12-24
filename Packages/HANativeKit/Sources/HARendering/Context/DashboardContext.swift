@@ -79,6 +79,9 @@ public final class DashboardContext {
     /// exists (Mushroom, Bubble, …). Unknown custom cards always use the web view.
     public var prefersOriginalCustomCards = false
 
+    /// Energy collections of this dashboard by key (shared period of the energy cards).
+    @ObservationIgnored var energyCollections: [String: EnergyCollection] = [:]
+
     /// Theme of the view currently shown (set by `LovelaceViewRenderer`).
     public internal(set) var palette: ThemePalette = .standard
 

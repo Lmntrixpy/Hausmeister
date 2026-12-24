@@ -221,6 +221,15 @@ public final class DashboardRepository {
     }
 
     private func fetchConfig(urlPath: String, force: Bool) async throws -> JSONValue {
+        if dashboards.first(where: { $0.urlPath == urlPath })?.mode == .energy {
+            let prefs: EnergyPreferences
+            do {
+                prefs = EnergyPreferences(json: try await api.fetchEnergyPreferences())
+            } catch HAError.server(code: "not_found", message: _) {
+                prefs = .empty
+            }
+            return EnergyStrategy.config(prefs)
+        }
         do {
             return try await api.fetchConfig(urlPath: urlPath, force: force)
         } catch HAError.server(let code, _) where code == "config_not_found" {

@@ -18,6 +18,11 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
     iframe, Glance, Light, Humidifier, History-Graph, Statistics-Graph, Statistic, Media Control, Alarm Panel,
     Area, Picture Glance, Picture Elements, Map, Logbook, To-do-Liste (auch Shopping List), Plant Status,
     Date, Toggle Group, Distribution, Alert, Updates, Shortcut, Conditional und Entity Filter.
+  - **Energie:** Alle Energie-Karten (Verteilung, Quellen-Tabelle, Verbrauchs-, Solar-, Gas-, Wasser- und
+    Geräte-Graphen, Sankey-Diagramme, Gauges, Netzbilanz, Zeitraumauswahl mit Vergleich) und das
+    Energie-Panel aus Home Assistant mit den Ansichten Übersicht, Strom, Gas, Wasser und Jetzt.
+  - **Timer-Liste:** Timer eines `timer_list` anlegen, pausieren, verlängern und abbrechen, live über
+    `timer_list/item/subscribe`.
   - **Beliebte Custom Cards nativ:** Mushroom, Bubble Card, Firemote und der Bambu-Lab-Druckstatus.
 - **Echte Steuerung:** Schalten, Dimmen, Farben, Temperatur, Medien, Szenen, Skripte und Automationen,
   jeweils über die passenden Home-Assistant-Dienste. Den neuen Zustand liefert Home Assistant, die App
@@ -106,10 +111,11 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 
 ## Grenzen
 
-- Noch nicht nativ: Energie-Karten, Timer-Liste, Home-Summary sowie die Admin-Karten Reparaturen und
-  gefundene Geräte. Sie erscheinen als Hinweiskarte und brechen das Dashboard nicht.
+- Noch nicht nativ: Home-Summary sowie die Admin-Karten Reparaturen und gefundene Geräte. Sie erscheinen als Hinweiskarte und brechen das Dashboard nicht.
 - Automatisch erzeugte Dashboards (`original-states`, Bereiche, das neue Home-Panel) werden noch nicht nativ
-  erzeugt.
+  erzeugt. Das Energie-Panel schon.
+- Energie: Gruppierung nach Etagen im Sankey und die Kombinieren-Option der Zeitraumauswahl fehlen; das
+  Verteilungsdiagramm ist vereinfacht.
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
   angezeigt.
 

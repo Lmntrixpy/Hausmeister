@@ -111,7 +111,7 @@ public struct HATodoItem: Sendable, Equatable, Identifiable {
 extension HomeAssistantClient {
     /// Long-term statistics (`recorder/statistics_during_period`), as used by the
     /// statistics-graph card. `period`: 5minute, hour, day, week, month.
-    public func statistics(ids: [String], start: Date, end: Date? = nil, period: String, types: [String]) async throws -> [String: [HAStatisticPoint]] {
+    public func statistics(ids: [String], start: Date, end: Date? = nil, period: String, types: [String], units: [String: String] = [:]) async throws -> [String: [HAStatisticPoint]] {
         var command: [String: JSONValue] = [
             "type": "recorder/statistics_during_period",
             "start_time": .string(HADate.format(start)),
@@ -120,6 +120,7 @@ extension HomeAssistantClient {
             "types": .array(types.map(JSONValue.string)),
         ]
         if let end { command["end_time"] = .string(HADate.format(end)) }
+        if !units.isEmpty { command["units"] = .object(units.mapValues(JSONValue.string)) }
         let json = try await send(command)
         return HAStatisticPoint.parse(json)
     }

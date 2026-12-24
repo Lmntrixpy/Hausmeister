@@ -1,0 +1,349 @@
+import Charts
+import HACore
+import HADashboard
+import SwiftUI
+
+/// A stacked bar series value.
+struct EnergyBar: Identifiable {
+    let series: String
+    let date: Date
+    let value: Double
+    var id: String { "\(series)|\(date.timeIntervalSince1970)" }
+}
+
+extension EnergyData {
+    /// Bar width of the statistics period.
+    var chartUnit: Calendar.Component {
+        switch period {
+        case "month": .month
+        case "day": .day
+        default: .hour
+        }
+    }
+}
+
+/// Stacked bars with a fixed colour per series, positive above and negative below zero.
+struct EnergyBarChart: View {
+    let bars: [EnergyBar]
+    let colors: [(String, Color)]
+    let unit: String
+    let data: EnergyData
+    var line: [EnergyBar] = []
+    var lineColor: Color = .secondary
+
+    var body: some View {
+        let start = data.start, end = data.end ?? Date()
+        Chart {
+            ForEach(bars) { bar in
+                BarMark(x: .value("Zeit", bar.date, unit: data.chartUnit), y: .value(unit, bar.value))
+                    .foregroundStyle(by: .value("Reihe", bar.series))
+            }
+            ForEach(line) { point in
+                LineMark(x: .value("Zeit", point.date), y: .value(unit, point.value), series: .value("Prognose", point.series))
+                    .foregroundStyle(lineColor)
+                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 3]))
+                    .interpolationMethod(.monotone)
+            }
+            RuleMark(y: .value("Null", 0)).foregroundStyle(.secondary.opacity(0.4)).lineStyle(StrokeStyle(lineWidth: 0.5))
+        }
+        .chartForegroundStyleScale(domain: colors.map(\.0), range: colors.map(\.1))
+        .chartXScale(domain: start...end)
+        .chartYAxisLabel(unit)
+        .chartLegend(position: .bottom, alignment: .leading)
+        .frame(minHeight: 180, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Usage
+
+/// `type: energy-usage-graph` – consumption by source per period, export and battery
+/// charging below zero.
+struct EnergyUsageGraphCardView: View {
+    @Environment(DashboardContext.self) private var context
+    let card: CardConfig
+
+    var body: some View {
+        EnergyCardShell(card: card) { _, data in
+            let sums = data.sums
+            let consumption = EnergyConsumption(sums)
+            let hasSolar = !data.prefs.sources(.solar).isEmpty
+            let hasBattery = data.prefs.hasBattery
+            let bars = sums.timestamps.flatMap { t -> [EnergyBar] in
+                let flows = consumption.perPeriod[t] ?? EnergyFlows()
+                var result = [EnergyBar(series: "Netz", date: t, value: flows.usedGrid)]
+                if hasSolar { result.append(EnergyBar(series: "Solar", date: t, value: flows.usedSolar)) }
+                if hasBattery {
+                    result.append(EnergyBar(series: "Batterie", date: t, value: flows.usedBattery))
+                    result.append(EnergyBar(series: "In Batterie", date: t, value: -(flows.solarToBattery + flows.gridToBattery)))
+                }
+                let exported = sums.value(.toGrid, at: t) ?? 0
+                if exported > 0 { result.append(EnergyBar(series: "Einspeisung", date: t, value: -exported)) }
+                return result
+            }
+            EnergyTotalsHeader(items: [
+                ("Verbrauch", consumption.total.usedTotal, Color.primary),
+                ("Netz", sums.total(.fromGrid) ?? 0, EnergyColors.gridImport(context)),
+                ("Einspeisung", sums.total(.toGrid) ?? 0, EnergyColors.gridExport(context)),
+            ].filter { $0.0 != "Einspeisung" || $0.1 > 0 })
+            let present = Set(bars.map(\.series))
+            EnergyBarChart(bars: bars, colors: [
+                ("Netz", EnergyColors.gridImport(context)), ("Solar", EnergyColors.solar(context)),
+                ("Batterie", EnergyColors.batteryOut(context)), ("In Batterie", EnergyColors.batteryIn(context)),
+                ("Einspeisung", EnergyColors.gridExport(context)),
+            ].filter { present.contains($0.0) }, unit: "kWh", data: data)
+        }
+    }
+}
+
+/// Totals above a chart.
+struct EnergyTotalsHeader: View {
+    let items: [(String, Double, Color)]
+    var unit = "kWh"
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(items, id: \.0) { item in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.0).font(.caption).foregroundStyle(.secondary)
+                    Text(unit == "kWh" ? EnergyFormat.energy(item.1) : "\(item.1.formatted(.number.precision(.fractionLength(0...2)))) \(unit)")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(item.2)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+// MARK: - Solar
+
+/// `type: energy-solar-graph` – production per source with the forecast as dashed line.
+struct EnergySolarGraphCardView: View {
+    @Environment(DashboardContext.self) private var context
+    let card: CardConfig
+    @State private var forecasts: [String: [Date: Double]] = [:]
+
+    var body: some View {
+        EnergyCardShell(card: card) { _, data in
+            let sources = data.prefs.sources(.solar)
+            let bars = sources.enumerated().flatMap { index, source in
+                (data.stats[source.statEnergyFrom ?? ""] ?? []).compactMap { row in
+                    row.change.map { EnergyBar(series: Self.name(source, index: index, context: context), date: row.start, value: $0) }
+                }
+            }
+            let forecastLine = card["show_forecast"]?.boolValue == false ? [] : Self.forecast(sources, forecasts: forecasts, data: data)
+            let total = bars.reduce(0) { $0 + $1.value }
+            EnergyTotalsHeader(items: [("Produktion", total, EnergyColors.solar(context))]
+                               + (forecastLine.isEmpty ? [] : [("Prognose", forecastLine.reduce(0) { $0 + $1.value }, Color.secondary)]))
+            let names = sources.enumerated().map { Self.name($0.element, index: $0.offset, context: context) }
+            EnergyBarChart(bars: bars, colors: names.enumerated().map { ($0.element, EnergyColors.solar(context).opacity(1 - Double($0.offset) * 0.2)) },
+                           unit: "kWh", data: data, line: forecastLine, lineColor: EnergyColors.solar(context).opacity(0.7))
+        }
+        .task(id: context.client.connectionEpoch) {
+            forecasts = (try? await context.client.solarForecasts()) ?? [:]
+        }
+    }
+
+    @MainActor
+    static func name(_ source: EnergyPreferences.Source, index: Int, context: DashboardContext) -> String {
+        source.name ?? source.statEnergyFrom.flatMap { context.entities.state($0)?.friendlyName } ?? "Solar \(index + 1)"
+    }
+
+    /// Forecast Wh per period of the chart, in kWh, within the selected range.
+    static func forecast(_ sources: [EnergyPreferences.Source], forecasts: [String: [Date: Double]], data: EnergyData) -> [EnergyBar] {
+        let entries = Set(sources.flatMap(\.solarForecastEntries))
+        var buckets: [Date: Double] = [:]
+        let calendar = Calendar.current
+        let end = data.end ?? Date.distantFuture
+        for (entry, hours) in forecasts where entries.contains(entry) {
+            for (date, wh) in hours where date >= data.start && date <= end {
+                let bucket = calendar.dateInterval(of: data.chartUnit, for: date)?.start ?? date
+                buckets[bucket, default: 0] += wh / 1000
+            }
+        }
+        return buckets.keys.sorted().map { EnergyBar(series: "Prognose", date: $0, value: buckets[$0] ?? 0) }
+    }
+}
+
+// MARK: - Gas / water
+
+/// `type: energy-gas-graph` / `energy-water-graph` – usage per source and period.
+struct EnergyMeterGraphCardView: View {
+    @Environment(DashboardContext.self) private var context
+    let card: CardConfig
+    let type: EnergyPreferences.SourceType
+
+    var body: some View {
+        EnergyCardShell(card: card) { _, data in
+            let sources = data.prefs.sources(type)
+            let unit = type == .gas ? data.gasUnit : data.waterUnit
+            let base = type == .gas ? EnergyColors.gas(context) : EnergyColors.water(context)
+            let names = sources.enumerated().map { index, source in
+                source.name ?? source.statEnergyFrom.flatMap { context.entities.state($0)?.friendlyName } ?? "\(type == .gas ? "Gas" : "Wasser") \(index + 1)"
+            }
+            let bars = sources.enumerated().flatMap { index, source in
+                (data.stats[source.statEnergyFrom ?? ""] ?? []).compactMap { row in
+                    row.change.map { EnergyBar(series: names[index], date: row.start, value: $0) }
+                }
+            }
+            if sources.isEmpty {
+                EnergyMessage(text: type == .gas ? "Kein Gaszähler eingerichtet." : "Kein Wasserzähler eingerichtet.", symbol: type == .gas ? "flame" : "drop")
+            } else {
+                EnergyTotalsHeader(items: [("Verbrauch", bars.reduce(0) { $0 + $1.value }, base)], unit: unit)
+                EnergyBarChart(bars: bars, colors: names.enumerated().map { ($0.element, base.opacity(1 - Double($0.offset) * 0.2)) }, unit: unit, data: data)
+            }
+        }
+    }
+}
+
+// MARK: - Devices
+
+extension EnergyPreferences.Device {
+    @MainActor
+    func label(_ context: DashboardContext) -> String {
+        name ?? context.entities.state(statConsumption)?.friendlyName ?? statConsumption
+    }
+}
+
+/// `type: energy-devices-graph` – total consumption per device, largest first.
+struct EnergyDevicesGraphCardView: View {
+    @Environment(DashboardContext.self) private var context
+    let card: CardConfig
+
+    var body: some View {
+        EnergyCardShell(card: card) { _, data in
+            let devices = data.prefs.devices
+                .map { (device: $0, value: data.total($0.statConsumption) ?? 0, compare: data.total($0.statConsumption, compare: true)) }
+                .sorted { $0.value > $1.value }
+            let limit = card["max_devices"]?.intValue ?? devices.count
+            if devices.isEmpty {
+                EnergyMessage(text: "Keine Geräte im Energie-Dashboard.", symbol: "powerplug")
+            } else {
+                let shown = Array(devices.prefix(limit).enumerated())
+                let maximum = max(0.000_001, shown.map { max($0.element.value, $0.element.compare ?? 0) }.max() ?? 1)
+                VStack(spacing: 10) {
+                    ForEach(shown, id: \.offset) { index, item in
+                        DeviceBarRow(label: item.device.label(context), value: item.value, compare: item.compare,
+                                     fraction: item.value / maximum, compareFraction: (item.compare ?? 0) / maximum,
+                                     color: GraphPalette.color(index, custom: nil, context: context))
+                        .contentShape(Rectangle())
+                        .onTapGesture { context.perform(CardAction(kind: .moreInfo(entity: nil)), entity: item.device.statConsumption) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One device: name and energy on a line, a proportional bar below (compare bar underneath).
+private struct DeviceBarRow: View {
+    let label: String
+    let value: Double
+    let compare: Double?
+    let fraction: Double
+    let compareFraction: Double
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label).font(.subheadline).lineLimit(1)
+                Spacer(minLength: 8)
+                Text(EnergyFormat.energy(value)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            GeometryReader { proxy in
+                VStack(alignment: .leading, spacing: 2) {
+                    Capsule().fill(color).frame(width: max(4, proxy.size.width * fraction))
+                    if compare != nil {
+                        Capsule().fill(.secondary.opacity(0.35)).frame(width: max(4, proxy.size.width * compareFraction))
+                    }
+                }
+            }
+            .frame(height: compare == nil ? 8 : 18)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// `type: energy-devices-detail-graph` – stacked consumption of each device per period,
+/// plus untracked consumption.
+struct EnergyDevicesDetailGraphCardView: View {
+    @Environment(DashboardContext.self) private var context
+    let card: CardConfig
+
+    var body: some View {
+        EnergyCardShell(card: card) { _, data in
+            let topLevel = data.prefs.devices.filter { $0.includedInStat == nil }
+            let sorted = topLevel.sorted { (data.total($0.statConsumption) ?? 0) > (data.total($1.statConsumption) ?? 0) }
+            let shown = Array(sorted.prefix(card["max_devices"]?.intValue ?? sorted.count))
+            let consumption = EnergyConsumption(data.sums)
+            let deviceBars = shown.flatMap { device in
+                (data.stats[device.statConsumption] ?? []).compactMap { row in
+                    row.change.map { EnergyBar(series: device.label(context), date: row.start, value: max(0, $0)) }
+                }
+            }
+            let showUntracked = !(card["hide_untracked"]?.boolValue ?? false)
+            let tracked = Dictionary(grouping: topLevel.flatMap { data.stats[$0.statConsumption] ?? [] }, by: \.start)
+                .mapValues { $0.compactMap(\.change).reduce(0, +) }
+            let untracked = showUntracked ? consumption.perPeriod.compactMap { t, flows -> EnergyBar? in
+                let rest = flows.usedTotal - (tracked[t] ?? 0)
+                return rest > 0 ? EnergyBar(series: "Nicht erfasst", date: t, value: rest) : nil
+            } : []
+            let names = shown.map { $0.label(context) } + (untracked.isEmpty ? [] : ["Nicht erfasst"])
+            if shown.isEmpty {
+                EnergyMessage(text: "Keine Geräte im Energie-Dashboard.", symbol: "powerplug")
+            } else {
+                EnergyBarChart(bars: deviceBars + untracked, colors: names.enumerated().map { index, name in
+                    (name, index == shown.count ? Color.secondary.opacity(0.35) : GraphPalette.color(index, custom: nil, context: context))
+                }, unit: "kWh", data: data)
+            }
+        }
+    }
+}
+
+// MARK: - Power sources
+
+/// `type: power-sources-graph` – power of solar, grid and battery over the period (mean of
+/// the power statistics; + import / discharge, − export / charge).
+struct PowerSourcesGraphCardView: View {
+    @Environment(DashboardContext.self) private var context
+    let card: CardConfig
+
+    var body: some View {
+        EnergyCardShell(card: card) { _, data in
+            let series: [(String, [EnergyPreferences.Source], Color)] = [
+                ("Solar", data.prefs.sources(.solar), EnergyColors.solar(context)),
+                ("Netz", data.prefs.sources(.grid), EnergyColors.gridImport(context)),
+                ("Batterie", data.prefs.sources(.battery), EnergyColors.batteryOut(context)),
+            ].filter { !$0.1.compactMap(\.statRate).isEmpty }
+            let points = series.flatMap { name, sources, _ -> [EnergyBar] in
+                let rows = sources.compactMap(\.statRate).flatMap { data.stats[$0] ?? [] }
+                return Dictionary(grouping: rows, by: \.start).map { start, rows in
+                    EnergyBar(series: name, date: start, value: rows.compactMap(\.mean).reduce(0, +))
+                }.sorted { $0.date < $1.date }
+            }
+            if series.isEmpty {
+                EnergyMessage(text: "Keine Leistungssensoren im Energie-Dashboard.", symbol: "bolt")
+            } else {
+                Chart {
+                    ForEach(points) { point in
+                        AreaMark(x: .value("Zeit", point.date), y: .value("kW", point.value), series: .value("Quelle", point.series), stacking: .unstacked)
+                            .foregroundStyle(by: .value("Quelle", point.series))
+                            .opacity(0.25)
+                            .interpolationMethod(.monotone)
+                        LineMark(x: .value("Zeit", point.date), y: .value("kW", point.value), series: .value("Quelle", point.series))
+                            .foregroundStyle(by: .value("Quelle", point.series))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5))
+                            .interpolationMethod(.monotone)
+                    }
+                    RuleMark(y: .value("Null", 0)).foregroundStyle(.secondary.opacity(0.4)).lineStyle(StrokeStyle(lineWidth: 0.5))
+                }
+                .chartForegroundStyleScale(domain: series.map(\.0), range: series.map(\.2))
+                .chartXScale(domain: data.start...(data.end ?? Date()))
+                .chartYAxisLabel("kW")
+                .chartLegend(position: .bottom, alignment: .leading)
+                .frame(minHeight: 180, maxHeight: .infinity)
+            }
+        }
+    }
+}

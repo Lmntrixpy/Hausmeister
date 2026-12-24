@@ -1,0 +1,218 @@
+import HACore
+import HADashboard
+import Observation
+import SwiftUI
+
+/// The shared period and data of the energy cards that use one `collection_key`
+/// (default: one per dashboard), like the frontend's energy collection. The date
+/// selection card changes the period; all other energy cards read the data.
+@MainActor
+@Observable
+final class EnergyCollection {
+    enum Range: String, CaseIterable, Identifiable {
+        case day, week, month, year
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .day: "Tag"
+            case .week: "Woche"
+            case .month: "Monat"
+            case .year: "Jahr"
+            }
+        }
+        var component: Calendar.Component {
+            switch self {
+            case .day: .day
+            case .week: .weekOfYear
+            case .month: .month
+            case .year: .year
+            }
+        }
+    }
+
+    private(set) var range: Range = .day
+    private(set) var start: Date
+    private(set) var end: Date
+    var compare: EnergyCompareMode = .none {
+        didSet { if compare != oldValue { scheduleReload() } }
+    }
+    private(set) var data: EnergyData?
+    private(set) var prefs: EnergyPreferences?
+    private(set) var error: String?
+    private(set) var isLoading = false
+    /// No energy configuration on the server.
+    private(set) var notConfigured = false
+
+    @ObservationIgnored private weak var client: HomeAssistantClient?
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    @ObservationIgnored private var users = 0
+    @ObservationIgnored private var loadedEpoch = -1
+    @ObservationIgnored let calendar: Calendar
+
+    init(client: HomeAssistantClient, now: Date = Date()) {
+        self.client = client
+        var calendar = Calendar.current
+        if let zone = client.config?.timeZone.flatMap(TimeZone.init(identifier:)) { calendar.timeZone = zone }
+        self.calendar = calendar
+        let today = Self.interval(.day, containing: now, calendar: calendar)
+        // In the first hour of the day there is no hourly statistic yet: show yesterday.
+        let initial = now < today.start.addingTimeInterval(3600)
+            ? Self.interval(.day, containing: today.start.addingTimeInterval(-1), calendar: calendar)
+            : today
+        start = initial.start
+        end = initial.end
+    }
+
+    nonisolated static func interval(_ range: Range, containing date: Date, calendar: Calendar) -> (start: Date, end: Date) {
+        let interval = calendar.dateInterval(of: range.component, for: date) ?? DateInterval(start: date, duration: 86400)
+        return (interval.start, interval.end.addingTimeInterval(-0.001))
+    }
+
+    var isCurrentPeriod: Bool { end >= Date() }
+
+    var title: String {
+        switch range {
+        case .day:
+            if calendar.isDateInToday(start) { return "Heute" }
+            if calendar.isDateInYesterday(start) { return "Gestern" }
+            return start.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        case .week:
+            return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated).year()))"
+        case .month:
+            return start.formatted(.dateTime.month(.wide).year())
+        case .year:
+            return start.formatted(.dateTime.year())
+        }
+    }
+
+    func select(_ range: Range) {
+        self.range = range
+        let reference = isCurrentPeriod ? Date() : start
+        (start, end) = Self.interval(range, containing: reference, calendar: calendar)
+        scheduleReload()
+    }
+
+    func shift(by steps: Int) {
+        guard let moved = calendar.date(byAdding: range.component, value: steps, to: start) else { return }
+        (start, end) = Self.interval(range, containing: moved, calendar: calendar)
+        scheduleReload()
+    }
+
+    func showNow() {
+        (start, end) = Self.interval(range, containing: Date(), calendar: calendar)
+        scheduleReload()
+    }
+
+    // MARK: Lifecycle
+
+    /// Cards call this while visible; the first one starts loading.
+    func attach() {
+        users += 1
+        if data == nil || loadedEpoch != (client?.connectionEpoch ?? 0) { scheduleReload() }
+        scheduleHourlyRefresh()
+    }
+
+    func detach() {
+        users = max(0, users - 1)
+        if users == 0 { refreshTask?.cancel() }
+    }
+
+    func reloadIfNeeded() {
+        if loadedEpoch != (client?.connectionEpoch ?? 0) { scheduleReload() }
+    }
+
+    private func scheduleReload() {
+        loadTask?.cancel()
+        loadTask = Task { [weak self] in await self?.load() }
+    }
+
+    private func load() async {
+        guard let client else { return }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            if prefs == nil {
+                do {
+                    prefs = try await client.energyPreferences()
+                } catch HAError.server(code: "not_found", message: _) {
+                    notConfigured = true
+                    prefs = .empty
+                }
+            }
+            guard let prefs, !notConfigured else { return }
+            let (start, end, compare) = (self.start, self.end, self.compare)
+            let result = try await client.energyData(prefs: prefs, start: start, end: end, compare: compare, calendar: calendar)
+            guard !Task.isCancelled, start == self.start, compare == self.compare else { return }
+            data = result
+            error = nil
+            loadedEpoch = client.connectionEpoch
+        } catch is CancellationError {
+        } catch {
+            if !Task.isCancelled { self.error = error.localizedDescription }
+        }
+    }
+
+    /// New statistics are compiled shortly after each full hour: refresh at :20.
+    private func scheduleHourlyRefresh() {
+        refreshTask?.cancel()
+        refreshTask = Task { [weak self] in
+            while !Task.isCancelled {
+                let now = Date()
+                var components = Calendar.current.dateComponents([.year, .month, .day, .hour], from: now)
+                components.minute = 20
+                var next = Calendar.current.date(from: components) ?? now.addingTimeInterval(3600)
+                if next <= now { next = next.addingTimeInterval(3600) }
+                try? await Task.sleep(for: .seconds(next.timeIntervalSince(now)))
+                guard let self, !Task.isCancelled else { return }
+                if self.isCurrentPeriod { self.scheduleReload() }
+            }
+        }
+    }
+}
+
+extension DashboardContext {
+    /// The collection of a card (`collection_key`, default one per dashboard).
+    func energyCollection(for card: CardConfig) -> EnergyCollection {
+        let key = card["collection_key"]?.stringValue ?? "energy_\(dashboardPath)"
+        if let existing = energyCollections[key] { return existing }
+        let collection = EnergyCollection(client: client)
+        energyCollections[key] = collection
+        return collection
+    }
+}
+
+/// Attaches a card to its collection while it is on screen.
+struct EnergyCollectionAttachment: ViewModifier {
+    let collection: EnergyCollection
+    @Environment(DashboardContext.self) private var context
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { collection.attach() }
+            .onDisappear { collection.detach() }
+            .onChange(of: context.client.connectionEpoch) { collection.reloadIfNeeded() }
+    }
+}
+
+extension View {
+    func energyCollection(_ collection: EnergyCollection) -> some View {
+        modifier(EnergyCollectionAttachment(collection: collection))
+    }
+}
+
+/// HA's energy colours (`--energy-*-color`), overridable by the theme.
+@MainActor
+enum EnergyColors {
+    static func color(_ variable: String, _ fallback: String, context: DashboardContext) -> Color {
+        context.palette.color(variable) ?? Color(css: CSSColor(fallback) ?? CSSColor(red: 0, green: 0, blue: 0))
+    }
+    static func gridImport(_ c: DashboardContext) -> Color { color("energy-grid-consumption-color", "#488fc2", context: c) }
+    static func gridExport(_ c: DashboardContext) -> Color { color("energy-grid-return-color", "#8353d1", context: c) }
+    static func solar(_ c: DashboardContext) -> Color { color("energy-solar-color", "#ff9800", context: c) }
+    static func batteryIn(_ c: DashboardContext) -> Color { color("energy-battery-in-color", "#f06292", context: c) }
+    static func batteryOut(_ c: DashboardContext) -> Color { color("energy-battery-out-color", "#4db6ac", context: c) }
+    static func gas(_ c: DashboardContext) -> Color { color("energy-gas-color", "#8e021b", context: c) }
+    static func water(_ c: DashboardContext) -> Color { color("energy-water-color", "#00bcd4", context: c) }
+    static func nonFossil(_ c: DashboardContext) -> Color { color("energy-non-fossil-color", "#0f9d58", context: c) }
+}

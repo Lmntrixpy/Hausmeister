@@ -19,10 +19,13 @@ public protocol DashboardAPI: Sendable {
     /// The default panel set in Home Assistant: the user's choice (`frontend/get_user_data`,
     /// key `core`), else the system-wide one (`frontend/get_system_data`), as `getDefaultPanelUrlPath`.
     func fetchDefaultPanel() async throws -> String?
+    /// `energy/get_prefs` for the energy panel.
+    func fetchEnergyPreferences() async throws -> JSONValue
 }
 
 extension DashboardAPI {
     public func fetchDefaultPanel() async throws -> String? { nil }
+    public func fetchEnergyPreferences() async throws -> JSONValue { throw HAError.server(code: "not_found", message: "") }
 }
 
 public struct LiveDashboardAPI: DashboardAPI {
@@ -46,6 +49,10 @@ public struct LiveDashboardAPI: DashboardAPI {
             "url_path": urlPath.map(JSONValue.string) ?? .null,
             "force": .bool(force),
         ])
+    }
+
+    public func fetchEnergyPreferences() async throws -> JSONValue {
+        try await connection.send(["type": "energy/get_prefs"])
     }
 
     public func fetchDefaultPanel() async throws -> String? {

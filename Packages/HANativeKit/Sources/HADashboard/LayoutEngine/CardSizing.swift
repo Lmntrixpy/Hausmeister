@@ -114,6 +114,12 @@ public enum CardSizing {
             case (false, "large"): return GridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2, maxRows: 4)
             default: return GridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1, maxRows: 4)
             }
+        case "energy-date-selection":
+            return GridOptions(columns: .count(12), rows: .count(1))
+        case "energy-sankey", "power-sankey", "gas-sankey", "water-sankey", "gas-flow-sankey", "water-flow-sankey":
+            return GridOptions(columns: .count(12), rows: .count(6), minColumns: 6, minRows: 2)
+        case "energy-compare":
+            return GridOptions(columns: .count(12), rows: .auto)
         case "conditional":
             // The conditional card takes the size of the card it shows.
             guard let child = card.children.first else { return GridOptions() }

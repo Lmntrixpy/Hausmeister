@@ -103,6 +103,9 @@ struct GaugeDial: View, Animatable {
     let decimals: Int
     let unit: String
     var placeholder = false
+    /// Text shown instead of the formatted value (e.g. the grid neutrality's absolute kWh).
+    var valueText: String?
+    var showsRange = true
 
     nonisolated var animatableData: Double {
         get { value }
@@ -139,7 +142,7 @@ struct GaugeDial: View, Animatable {
             }
 
             // Value and unit: inside the arc, or below the hub of the needle.
-            let valueText = placeholder ? "—" : GaugeCardView.format(value, decimals: decimals)
+            let valueText = placeholder ? "—" : (self.valueText ?? GaugeCardView.format(value, decimals: decimals))
             let numberSize = geometry.radius * (model.needle ? 0.36 : 0.44)
             let number = Text(valueText).font(.system(size: numberSize, weight: .semibold, design: .rounded)).monospacedDigit()
             let unitText = Text(unit.isEmpty ? "" : " \(unit)").font(.system(size: numberSize * 0.48, weight: .medium, design: .rounded)).foregroundStyle(.secondary)
@@ -150,7 +153,7 @@ struct GaugeDial: View, Animatable {
             context.draw(label, at: valuePoint, anchor: .center)
 
             // Range at both ends of the arc.
-            if !model.needle {
+            if !model.needle && showsRange {
                 let rangeFont = Font.system(size: max(9, geometry.radius * 0.13), weight: .medium, design: .rounded)
                 let y = geometry.center.y + geometry.lineWidth / 2 + 2
                 context.draw(Text(Self.short(model.min)).font(rangeFont).foregroundStyle(.tertiary),

@@ -76,6 +76,8 @@ public struct CardRegistry {
         registry.register("shortcut") { AnyView(ShortcutCardView(card: $0)) }
         registry.register("conditional") { AnyView(ConditionalCardView(card: $0)) }
         registry.register("entity-filter") { AnyView(EntityFilterCardView(card: $0)) }
+        registry.register("timer-list") { AnyView(TimerListCardView(card: $0)) }
+        registry.registerEnergyCards()
         registry.registerCustomCards()
         return registry
     }
@@ -85,6 +87,32 @@ extension CardRegistry {
     /// Native versions of popular custom cards (Mushroom, Bubble Card). They replace the
     /// web runtime for these types; other `custom:` cards keep the fallback.
     @MainActor
+    /// The energy cards of the frontend (release 2025.12 format).
+    mutating func registerEnergyCards() {
+        register("energy-date-selection") { AnyView(EnergyDateSelectionCardView(card: $0)) }
+        register("energy-compare") { AnyView(EnergyCompareCardView(card: $0)) }
+        register("energy-usage-graph") { AnyView(EnergyUsageGraphCardView(card: $0)) }
+        register("energy-solar-graph") { AnyView(EnergySolarGraphCardView(card: $0)) }
+        register("energy-gas-graph") { AnyView(EnergyMeterGraphCardView(card: $0, type: .gas)) }
+        register("energy-water-graph") { AnyView(EnergyMeterGraphCardView(card: $0, type: .water)) }
+        register("energy-devices-graph") { AnyView(EnergyDevicesGraphCardView(card: $0)) }
+        register("energy-devices-detail-graph") { AnyView(EnergyDevicesDetailGraphCardView(card: $0)) }
+        register("energy-distribution") { AnyView(EnergyDistributionCardView(card: $0)) }
+        register("energy-sources-table") { AnyView(EnergySourcesTableCardView(card: $0)) }
+        register("energy-grid-balance") { AnyView(EnergyGridBalanceCardView(card: $0)) }
+        register("energy-self-sufficiency-gauge") { AnyView(EnergyGaugeCardView(card: $0, kind: .selfSufficiency)) }
+        register("energy-grid-neutrality-gauge") { AnyView(EnergyGaugeCardView(card: $0, kind: .gridNeutrality)) }
+        register("energy-solar-consumed-gauge") { AnyView(EnergyGaugeCardView(card: $0, kind: .solarConsumed)) }
+        register("energy-carbon-consumed-gauge") { AnyView(EnergyGaugeCardView(card: $0, kind: .carbonConsumed)) }
+        register("energy-sankey") { AnyView(EnergySankeyCardView(card: $0)) }
+        register("power-sankey") { AnyView(PowerSankeyCardView(card: $0)) }
+        register("power-sources-graph") { AnyView(PowerSourcesGraphCardView(card: $0)) }
+        register("gas-sankey") { AnyView(MeterSankeyCardView(card: $0, type: .gas, live: false)) }
+        register("water-sankey") { AnyView(MeterSankeyCardView(card: $0, type: .water, live: false)) }
+        register("gas-flow-sankey") { AnyView(MeterSankeyCardView(card: $0, type: .gas, live: true)) }
+        register("water-flow-sankey") { AnyView(MeterSankeyCardView(card: $0, type: .water, live: true)) }
+    }
+
     mutating func registerCustomCards() {
         let mushroom: [(String, Builder)] = [
             ("entity", { AnyView(MushroomEntityCard(card: $0)) }),
@@ -146,6 +174,8 @@ enum CardVisibility {
             return card.children.first != nil && VisibilityCondition.allMet(conditions, in: conditionContext)
         case "entity-filter":
             return !EntityFilter.isHidden(card, context: context)
+        case "energy-compare":
+            return context.energyCollection(for: card).compare != .none
         default:
             return true
         }

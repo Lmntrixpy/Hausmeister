@@ -22,6 +22,12 @@ public struct DashboardParser: Sendable {
 
         var result: [DashboardSummary] = []
         for (key, panel) in panels.objectValue ?? [:] {
+            if panel["component_name"]?.stringValue == "energy" {
+                result.append(DashboardSummary(
+                    urlPath: panel["url_path"]?.stringValue ?? key, title: "Energie", icon: "mdi:lightning-bolt",
+                    mode: .energy, requireAdmin: panel["require_admin"]?.boolValue ?? false, showInSidebar: true))
+                continue
+            }
             guard panel["component_name"]?.stringValue == "lovelace" else { continue }
             let urlPath = panel["url_path"]?.stringValue ?? key
             let extra = listed[urlPath]
@@ -40,6 +46,8 @@ public struct DashboardParser: Sendable {
         }
         return result.sorted { lhs, rhs in
             if (lhs.urlPath == "lovelace") != (rhs.urlPath == "lovelace") { return lhs.urlPath == "lovelace" }
+            // Built-in panels like the energy panel come after the dashboards, as in the sidebar.
+            if (lhs.mode == .energy) != (rhs.mode == .energy) { return rhs.mode == .energy }
             return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
         }
     }

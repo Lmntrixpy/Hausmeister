@@ -185,8 +185,29 @@ Frontend selbst.
   Entitäten. Statistics-Graph: Mittelwert mit Min/Max-Band, `change` als Balken.
 - **Bereichskarte:** Mitglieder über Entity- oder Geräte-Bereich aus der Registry, ohne Konfigurations-
   und Diagnose-Entitäten (`ec`) und versteckte (`hb`).
-- **Gauge:** Der Bogen wird in `DialGeometry` so in die Zelle eingepasst, dass Strich, Nadel und
+- **Gauge (ADR-22):** Der Bogen wird in `DialGeometry` so in die Zelle eingepasst, dass Strich, Nadel und
   Beschriftung nie über den Rand ragen.
+
+**ADR-23 – Energie-Karten, Energie-Panel und Timer-Liste.**
+- **Grundlage:** Frontend-Release 20261125.7 (passend zu Core 2026.12), nicht `main`: `main` nutzt bereits
+  ein neues `sources`-Format der Präferenzen. `EnergyPreferences` liest das Release-Format
+  (`energy_sources`, `device_consumption*`) und flacht das alte Netzformat (`flow_from`/`flow_to`) ab.
+- **Rechnung in HACore:** `EnergySums`, `EnergyFlows`, `EnergyConsumption` und `EnergyGauges` sind 1:1
+  portiert aus `src/data/energy.ts` (`getSummedData`, `computeConsumptionData`, Prioritäten beim Ableiten
+  der Batterie- und Solarflüsse). Getestet ohne Server.
+- **Collection:** Wie `getEnergyDataCollection` teilen sich alle Karten mit demselben `collection_key`
+  eine `EnergyCollection` im `DashboardContext`: ein Zeitraum, ein Abruf. Statistiken über
+  `recorder/statistics_during_period` (Energie als `change` in kWh, Leistung als `mean` in kW), Vergleich,
+  CO₂ über `energy/fossil_energy_consumption`, Prognose über `energy/solar_forecast`. Standardzeitraum ist
+  heute, in der ersten Stunde gestern; Aktualisierung stündlich zur Minute 20.
+- **Energie-Panel:** `get_panels` liefert das Panel `energy`. `EnergyStrategy` erzeugt daraus mit dem
+  Kartenkatalog aus `energy-cards.ts` die Ansichten. Die Zeitraumauswahl steht oben statt in einer
+  Fußzeile, die Gauges stehen im Raster statt in einer Seitenleiste.
+- **Sankey:** Eigenes Spalten-Layout (`SankeyGraph.layout`) mit Canvas, ab Breite < 500 senkrecht.
+  Schwellwert und `max_devices` wie im Frontend, `included_in_stat` als Kinder, „Nicht erfasst" als Rest.
+- **Timer-Liste:** `timer_list/item/subscribe` liefert erst alle Timer, dann Änderungen. Countdown lokal
+  aus `finishes_at` per `TimelineView`; Aktionen über die `timer_list`-Dienste. Ohne Testgerät nicht live
+  geprüft.
 
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 

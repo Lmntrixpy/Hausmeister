@@ -21,6 +21,8 @@ public struct DashboardSummary: Sendable, Hashable, Identifiable {
 
     public enum Mode: String, Sendable, Hashable {
         case storage, yaml, unknown
+        /// The energy panel, generated natively from the energy preferences.
+        case energy
     }
 
     public init(urlPath: String, title: String, icon: String?, mode: Mode, requireAdmin: Bool, showInSidebar: Bool) {
