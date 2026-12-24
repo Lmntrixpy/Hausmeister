@@ -174,9 +174,14 @@ final class EnergyCollection {
 extension DashboardContext {
     /// The collection of a card (`collection_key`, default one per dashboard).
     func energyCollection(for card: CardConfig) -> EnergyCollection {
-        let key = card["collection_key"]?.stringValue ?? "energy_\(dashboardPath)"
+        energyCollection(key: card["collection_key"]?.stringValue ?? "energy_\(dashboardPath)")
+    }
+
+    /// A named collection; `today` fixes it to the current day (home summary).
+    func energyCollection(key: String, today: Bool = false) -> EnergyCollection {
         if let existing = energyCollections[key] { return existing }
         let collection = EnergyCollection(client: client)
+        if today { collection.showNow() }
         energyCollections[key] = collection
         return collection
     }

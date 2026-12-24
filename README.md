@@ -21,6 +21,8 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   - **Energie:** Alle Energie-Karten (Verteilung, Quellen-Tabelle, Verbrauchs-, Solar-, Gas-, Wasser- und
     Geräte-Graphen, Sankey-Diagramme, Gauges, Netzbilanz, Zeitraumauswahl mit Vergleich) und das
     Energie-Panel aus Home Assistant mit den Ansichten Übersicht, Strom, Gas, Wasser und Jetzt.
+  - **Home-Summary:** Zusammenfassungen für Beleuchtung, Raumklima, Sicherheit, Medien, Wartung,
+    Energie, Personen und Alarme, mit denselben Regeln und Texten wie in Home Assistant.
   - **Timer-Liste:** Timer eines `timer_list` anlegen, pausieren, verlängern und abbrechen, live über
     `timer_list/item/subscribe`.
   - **Beliebte Custom Cards nativ:** Mushroom, Bubble Card, Firemote und der Bambu-Lab-Druckstatus.
@@ -121,7 +123,7 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 
 ## Grenzen
 
-- Noch nicht nativ: Home-Summary sowie die Admin-Karten Reparaturen und gefundene Geräte. Sie erscheinen als Hinweiskarte und brechen das Dashboard nicht.
+- Noch nicht nativ: die Admin-Karten Reparaturen und gefundene Geräte. Sie erscheinen als Hinweiskarte und brechen das Dashboard nicht.
 - Automatisch erzeugte Dashboards (`original-states`, Bereiche, das neue Home-Panel) werden noch nicht nativ
   erzeugt. Das Energie-Panel schon.
 - Energie: Gruppierung nach Etagen im Sankey und die Kombinieren-Option der Zeitraumauswahl fehlen; das

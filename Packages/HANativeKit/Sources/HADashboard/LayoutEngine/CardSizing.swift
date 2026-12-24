@@ -114,6 +114,9 @@ public enum CardSizing {
             case (false, "large"): return GridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2, maxRows: 4)
             default: return GridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1, maxRows: 4)
             }
+        case "home-summary":
+            let vertical = card["vertical"]?.boolValue ?? false
+            return GridOptions(columns: .count(6), rows: .count(vertical ? 2 : 1), minColumns: vertical ? 3 : 6, minRows: vertical ? 2 : 1)
         case "energy-date-selection":
             return GridOptions(columns: .count(12), rows: .count(1))
         case "energy-sankey", "power-sankey", "gas-sankey", "water-sankey", "gas-flow-sankey", "water-flow-sankey":

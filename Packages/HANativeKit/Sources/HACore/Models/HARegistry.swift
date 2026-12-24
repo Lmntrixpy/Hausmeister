@@ -16,6 +16,10 @@ public struct HARegistry: Sendable, Equatable {
         public let displayPrecision: Int?
         /// Config / diagnostic entity (`ec`) or hidden (`hb`): left out of summaries.
         public var isAuxiliary: Bool = false
+        /// `config` / `diagnostic`, nil for normal entities (`entity_category`).
+        public var entityCategory: String? = nil
+        /// Hidden in the registry (`hb`).
+        public var isHidden: Bool = false
     }
 
     public struct Area: Sendable, Equatable {
@@ -23,6 +27,9 @@ public struct HARegistry: Sendable, Equatable {
         public let name: String
         public let icon: String?
         public let picture: String?
+        /// Sensors chosen for the area (`temperature_entity_id`, `humidity_entity_id`).
+        public var temperatureEntityID: String? = nil
+        public var humidityEntityID: String? = nil
     }
 
     public struct Device: Sendable, Equatable {
@@ -41,6 +48,8 @@ public struct HARegistry: Sendable, Equatable {
     public init() {}
 
     public init(entitiesForDisplay: JSONValue, devices: JSONValue, areas: JSONValue) {
+        // `ec` indexes `entity_categories` ({"0": "config", "1": "diagnostic"}).
+        let categories = entitiesForDisplay["entity_categories"]?.objectValue ?? [:]
         for item in entitiesForDisplay["entities"]?.arrayValue ?? [] {
             guard let id = item["ei"]?.stringValue else { continue }
             entities[id] = Entity(
@@ -51,7 +60,9 @@ public struct HARegistry: Sendable, Equatable {
                 translationKey: item["tk"]?.stringValue,
                 name: item["en"]?.stringValue,
                 displayPrecision: item["dp"]?.intValue,
-                isAuxiliary: item["ec"] != nil || item["hb"]?.boolValue == true
+                isAuxiliary: item["ec"] != nil || item["hb"]?.boolValue == true,
+                entityCategory: item["ec"].flatMap { $0.stringCoerced }.map { categories[$0]?.stringValue ?? ($0 == "0" ? "config" : "diagnostic") },
+                isHidden: item["hb"]?.boolValue == true
             )
         }
         for item in devices.arrayValue ?? [] {
@@ -62,7 +73,9 @@ public struct HARegistry: Sendable, Equatable {
         for item in areas.arrayValue ?? [] {
             if let id = item["area_id"]?.stringValue, let name = item["name"]?.stringValue {
                 self.areas[id] = name
-                areaDetails[id] = Area(id: id, name: name, icon: item["icon"]?.stringValue, picture: item["picture"]?.stringValue)
+                areaDetails[id] = Area(id: id, name: name, icon: item["icon"]?.stringValue, picture: item["picture"]?.stringValue,
+                                       temperatureEntityID: item["temperature_entity_id"]?.stringValue,
+                                       humidityEntityID: item["humidity_entity_id"]?.stringValue)
             }
         }
     }

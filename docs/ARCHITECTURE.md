@@ -220,6 +220,15 @@ Frontend selbst.
   Karte, der passenden Zeitspanne (`hours_to_show` / `days_to_show`) und Links in die Details. Bei nur einer
   Entität eines Verlaufsgraphen öffnen sich direkt deren Details.
 
+**ADR-25 – Home-Summary-Karte.**
+- **Logik in HACore (`HomeSummary`):** Portiert aus `hui-home-summary-card.ts` und den Filtern der
+  Bereichs-Panels (`light`, `security`, `maintenance`) samt `generateEntityFilter`: Domain, Geräteklasse,
+  Entitätskategorie (`ec` aus `list_for_display`), versteckte Entitäten (`hb`), Lichtgruppen werden nicht
+  doppelt gezählt, Batterien ≤ 20 % ohne Ladesensor, Raumklima aus `temperature_entity_id` der Bereiche.
+- **Texte:** Die deutschen Frontend-Übersetzungen `ui.card.home-summary.*` sind fest hinterlegt, weil
+  sie nicht zu den Backend-Übersetzungen gehören, die die App lädt.
+- **Energie:** Eigene Collection `energy_home_dashboard`, fest auf heute, wie im Frontend.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

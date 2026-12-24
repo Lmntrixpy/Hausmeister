@@ -77,6 +77,7 @@ public struct CardRegistry {
         registry.register("conditional") { AnyView(ConditionalCardView(card: $0)) }
         registry.register("entity-filter") { AnyView(EntityFilterCardView(card: $0)) }
         registry.register("timer-list") { AnyView(TimerListCardView(card: $0)) }
+        registry.register("home-summary") { AnyView(HomeSummaryCardView(card: $0)) }
         registry.registerEnergyCards()
         registry.registerCustomCards()
         return registry
