@@ -17,12 +17,15 @@ enum WidgetSync {
         }
         let registry = client.registry
         let translations = client.translations
+        let serverID = client.server.id
         Task.detached(priority: .utility) {
             let catalog = HAWidgetCatalog.make(states: states, registry: registry, translations: translations, dashboards: dashboards)
             guard HAWidgetCatalogStore().save(catalog) else { return }
             await MainActor.run {
                 reloadExtensions()
                 HausmeisterShortcuts.updateAppShortcutParameters()
+                SpotlightIndexer.update(catalog)
+                QuickActionManager.apply(serverID: serverID, catalog: catalog)
             }
         }
     }
@@ -37,6 +40,8 @@ enum WidgetSync {
     static func signedOut() {
         HAWidgetCatalogStore().delete()
         reloadExtensions()
+        SpotlightIndexer.clear()
+        QuickActionManager.clear()
     }
 }
 

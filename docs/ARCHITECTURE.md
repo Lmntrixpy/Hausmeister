@@ -373,6 +373,30 @@ Frontend selbst.
 - **Service-Calls** baut `IntentActions` (HADashboard), getestet. `ToggleResolver` bleibt die Quelle für
   das Umschalten.
 
+**ADR-35 – Kiosk-Modus, App-Sperre, Schnellaktionen, Spotlight.**
+- **Gerät statt Server:** Kiosk und App-Sperre gelten pro Gerät (Standard-UserDefaults), Schnellaktionen pro
+  Server. Die Regeln (Leerlauf, Nacht 22–6 Uhr, Wartezeit der Sperre, Auswahl der Schnellaktionen,
+  Spotlight-Einträge) liegen testbar in `HACore/AppSupport`.
+- **Kiosk:** Berührungen erkennt ein `UIGestureRecognizer` am Fenster, der nie selbst erkennt
+  (`cancelsTouchesInView = false`, sofort `.failed`). So zählen auch Scrollen und Sheets, ohne Gesten zu
+  stören. Ein Timer prüft alle 5 s. „Zurück zum Start“ erhöht `homeToken`; die Dashboard-Ansicht hängt an
+  dieser ID und wird neu aufgebaut (erste Ansicht, Popups zu). Abdunkeln ist ein schwarzes Overlay mit Uhr
+  statt `UIScreen.brightness`, damit nach einem Absturz keine falsche Helligkeit bleibt; die weckende
+  Berührung löst nichts aus. Vollbild über `.detailOnly`, versteckte Navigationsleiste,
+  `statusBarHidden` und `persistentSystemOverlays(.hidden)`; der Ansichtsumschalter liegt im Inhalt und
+  bleibt. Beim Einschalten springt die App sofort zum Start-Dashboard, sonst säße man in den Einstellungen
+  ohne Navigation fest.
+- **Authentifizierung:** `deviceOwnerAuthentication` (Biometrie mit Gerätecode als Rückfall). Ohne Gerätecode
+  gibt es nichts zu prüfen; dann gelingt Entsperren immer, sonst sperrte man sich aus. Einschalten der
+  App-Sperre verlangt eine erfolgreiche Prüfung. Widgets, Steuerelemente und Kurzbefehle bleiben bewusst ohne
+  Sperre, wie bei der offiziellen App.
+- **Schnellaktionen:** `UIApplicationShortcutItem` über einen Scene-Delegate (SwiftUI hat dafür keine
+  API). „Ausführen“ läuft nur intern über `DeepLinkRouter.pendingRun`, nie über das URL-Schema, damit keine
+  Webseite oder fremde App über einen Link Skripte starten kann. Standard sind die ersten vier Dashboards.
+- **Spotlight:** `CSSearchableItem` (läuft ab iOS 17, anders als `IndexedEntity`) mit dem
+  `hausmeister://`-Link als ID, neu indiziert, wenn sich der Katalog ändert. Treffer öffnen Details statt
+  etwas auszuführen, ein Suchtreffer soll nichts schalten. Abschaltbar; Abmelden leert den Index.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

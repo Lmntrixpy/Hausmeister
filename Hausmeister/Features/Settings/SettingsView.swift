@@ -43,6 +43,7 @@ struct SettingsView: View {
             } footer: {
                 Text("Dieses Dashboard ist beim Start der App ausgewählt. „Wie in Home Assistant“ nutzt das in Home Assistant eingestellte Standard-Dashboard. Du kannst ein Dashboard auch in der Seitenleiste lange drücken.")
             }
+            DeviceSettingsSection(client: client)
             accentSection
             Section {
                 Picker("Erscheinungsbild", selection: $appearance) {
@@ -246,5 +247,44 @@ private struct VersionCheckSection: View {
         defer { isChecking = false }
         let entity = client.entities.state(HAVersionCheck.coreUpdateEntity)
         result = await HAVersionCheck.check(installed: client.config?.version, updateEntity: entity)
+    }
+}
+
+/// Settings that belong to this device rather than the server.
+private struct DeviceSettingsSection: View {
+    @Environment(KioskController.self) private var kiosk
+    @Environment(AppLockController.self) private var appLock
+    @AppStorage(HASpotlightEntry.storageKey) private var spotlight = true
+    let client: HomeAssistantClient
+
+    var body: some View {
+        Section("Dieses Gerät") {
+            NavigationLink {
+                KioskSettingsView()
+            } label: {
+                LabeledContent { Text(kiosk.settings.isEnabled ? "Ein" : "Aus") } label: {
+                    Label("Kiosk-Modus", systemImage: "rectangle.inset.filled")
+                }
+            }
+            NavigationLink {
+                AppLockSettingsView()
+            } label: {
+                LabeledContent { Text(appLock.settings.isEnabled ? "Ein" : "Aus") } label: {
+                    Label("App-Sperre", systemImage: DeviceAuthentication.symbol)
+                }
+            }
+            NavigationLink {
+                QuickActionsSettingsView(client: client)
+            } label: {
+                Label("Schnellaktionen", systemImage: "square.grid.2x2")
+            }
+            NavigationLink {
+                SpotlightSettingsView()
+            } label: {
+                LabeledContent { Text(spotlight ? "Ein" : "Aus") } label: {
+                    Label("Spotlight", systemImage: "magnifyingglass")
+                }
+            }
+        }
     }
 }

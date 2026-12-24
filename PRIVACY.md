@@ -18,6 +18,8 @@ nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation.
 Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher
 der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse,
 Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät.
+Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den
+Einstellungen abschalten.
 Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles.
 
 **Versionsprüfung.** Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne
@@ -49,7 +51,8 @@ What your server stores is up to your Home Assistant installation.
 **On your device.** Credentials are stored encrypted in the iOS keychain. The server address, settings and
 a copy of the dashboard configuration for starting without a connection are kept in the app’s storage.
 Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and
-the names and icons of your entities with its widget extension on the same device. Signing out deletes the
+the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores
+the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the
 credentials; deleting the app removes everything.
 
 **Version check.** To show whether your Home Assistant version is up to date, the app fetches the public

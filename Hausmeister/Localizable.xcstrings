@@ -958,6 +958,29 @@
         }
       }
     },
+    "Abdunkeln" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdunkeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dim"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assombrir"
+          }
+        }
+      }
+    },
     "Abgebrochen." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2200,6 +2223,52 @@
         }
       }
     },
+    "App-Sperre" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App lock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage de l’app"
+          }
+        }
+      }
+    },
+    "App-Sperre einschalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Sperre einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on app lock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer le verrouillage de l’app"
+          }
+        }
+      }
+    },
     "Attribute" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2242,6 +2311,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur votre appareil"
+          }
+        }
+      }
+    },
+    "Auf dem App-Symbol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem App-Symbol"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the app icon"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’icône de l’app"
           }
         }
       }
@@ -2660,6 +2752,29 @@
         }
       }
     },
+    "Beenden mit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden mit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit with %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter avec %@"
+          }
+        }
+      }
+    },
     "Befeuchten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2702,6 +2817,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir au démarrage"
+          }
+        }
+      }
+    },
+    "Beim Öffnen fragt die App nach %@ oder dem Gerätecode. Widgets, Steuerelemente und Kurzbefehle funktionieren weiterhin ohne Entsperren." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Öffnen fragt die App nach %@ oder dem Gerätecode. Widgets, Steuerelemente und Kurzbefehle funktionieren weiterhin ohne Entsperren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When opened, the app asks for %@ or the device passcode. Widgets, controls and Shortcuts keep working without unlocking."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’ouverture, l’app demande %@ ou le code de l’appareil. Les widgets, commandes et raccourcis fonctionnent toujours sans déverrouillage."
           }
         }
       }
@@ -3093,6 +3231,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image de ${camera}"
+          }
+        }
+      }
+    },
+    "Bildschirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écran"
+          }
+        }
+      }
+    },
+    "Bildschirm abgedunkelt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm abgedunkelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen dimmed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écran assombri"
+          }
+        }
+      }
+    },
+    "Bildschirm bleibt an" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm bleibt an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep screen on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder l’écran allumé"
           }
         }
       }
@@ -4155,25 +4362,25 @@
         }
       }
     },
-    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles." : {
+    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."
+            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. Signing out deletes the credentials; deleting the app removes everything."
+            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the credentials; deleting the app removes everything."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
+            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. Pour Spotlight, elle enregistre les noms des entités et des tableaux de bord dans l’index de recherche de l’appareil ; cela peut être désactivé dans les réglages. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
           }
         }
       }
@@ -4266,6 +4473,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce tableau de bord est sélectionné au démarrage de l’app. « Comme dans Home Assistant » utilise le tableau de bord par défaut défini dans Home Assistant. Vous pouvez aussi appuyer longuement sur un tableau de bord dans la barre latérale."
+          }
+        }
+      }
+    },
+    "Dieses Gerät" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
           }
         }
       }
@@ -5036,6 +5266,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entriegeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouiller"
+          }
+        }
+      }
+    },
+    "Entsperren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperren"
           }
         },
         "en" : {
@@ -5834,6 +6087,29 @@
         }
       }
     },
+    "Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Zum Beenden oben rechts in die Ecke tippen und zwei Sekunden halten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Zum Beenden oben rechts in die Ecke tippen und zwei Sekunden halten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For wall-mounted tablets: full screen without sidebar and navigation bar. To exit, touch and hold the top-right corner for two seconds."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les tablettes murales : plein écran sans barre latérale ni barre de navigation. Pour quitter, maintenez le coin supérieur droit pendant deux secondes."
+          }
+        }
+      }
+    },
     "Ganztägig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6156,6 +6432,52 @@
         }
       }
     },
+    "Geräte, Sensoren, Skripte, Szenen und Dashboards lassen sich über die Suche auf dem Home-Bildschirm finden. Ein Treffer öffnet die Details oder das Dashboard. Der Suchindex bleibt auf diesem Gerät." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte, Sensoren, Skripte, Szenen und Dashboards lassen sich über die Suche auf dem Home-Bildschirm finden. Ein Treffer öffnet die Details oder das Dashboard. Der Suchindex bleibt auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find devices, sensors, scripts, scenes and dashboards from the Home Screen search. A result opens the details or the dashboard. The search index stays on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvez appareils, capteurs, scripts, scènes et tableaux de bord depuis la recherche de l’écran d’accueil. Un résultat ouvre les détails ou le tableau de bord. L’index de recherche reste sur cet appareil."
+          }
+        }
+      }
+    },
+    "Gerätecode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerätecode"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device passcode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code de l’appareil"
+          }
+        }
+      }
+    },
     "Gesamtkosten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6386,6 +6708,29 @@
         }
       }
     },
+    "Halte das App-Symbol auf dem Home-Bildschirm gedrückt, um bis zu vier Dashboards, Skripte oder Szenen direkt zu öffnen oder auszuführen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte das App-Symbol auf dem Home-Bildschirm gedrückt, um bis zu vier Dashboards, Skripte oder Szenen direkt zu öffnen oder auszuführen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold the app icon on the Home Screen to open or run up to four dashboards, scripts or scenes directly."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez l’icône de l’app sur l’écran d’accueil pour ouvrir ou exécuter directement jusqu’à quatre tableaux de bord, scripts ou scènes."
+          }
+        }
+      }
+    },
     "Halte das Widget gedrückt und wähle „Widget bearbeiten“." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6455,6 +6800,29 @@
         }
       }
     },
+    "Hausmeister entsperren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister entsperren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock Hausmeister"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouiller Hausmeister"
+          }
+        }
+      }
+    },
     "Hausmeister ist ein inoffizielles Community-Projekt und nicht mit Home Assistant, der Open Home Foundation oder Nabu Casa verbunden. „Home Assistant“ ist eine Marke der Open Home Foundation." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6474,6 +6842,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hausmeister est un projet communautaire non officiel, sans lien avec Home Assistant, l’Open Home Foundation ou Nabu Casa. « Home Assistant » est une marque de l’Open Home Foundation."
+          }
+        }
+      }
+    },
+    "Hausmeister ist gesperrt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister ist gesperrt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister is locked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister est verrouillé"
           }
         }
       }
@@ -7141,6 +7532,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune scène n’est configurée dans Home Assistant."
+          }
+        }
+      }
+    },
+    "In Spotlight anzeigen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Spotlight anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Spotlight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans Spotlight"
           }
         }
       }
@@ -8061,6 +8475,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun élément en attente"
+          }
+        }
+      }
+    },
+    "Kiosk-Modus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk-Modus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk mode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode kiosque"
+          }
+        }
+      }
+    },
+    "Kiosk-Modus beenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk-Modus beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit kiosk mode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le mode kiosque"
           }
         }
       }
@@ -9031,6 +9491,29 @@
         }
       }
     },
+    "Mit %@ schützen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit %@ schützen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect with %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéger avec %@"
+          }
+        }
+      }
+    },
     "Mit Long-Lived Access Token anmelden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9188,6 +9671,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commencer la tonte"
+          }
+        }
+      }
+    },
+    "Nach %lld Min." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %lld Min."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After %lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après %lld min"
+          }
+        }
+      }
+    },
+    "Nach der gewählten Zeit ohne Berührung wird der Bildschirm abgedunkelt und zeigt die Uhrzeit. Eine Berührung weckt ihn, ohne etwas auszulösen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach der gewählten Zeit ohne Berührung wird der Bildschirm abgedunkelt und zeigt die Uhrzeit. Eine Berührung weckt ihn, ohne etwas auszulösen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the chosen time without touches, the screen dims and shows the time. A touch wakes it without triggering anything."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la durée choisie sans contact, l’écran s’assombrit et affiche l’heure. Un toucher le réveille sans rien déclencher."
           }
         }
       }
@@ -9560,6 +10089,29 @@
         }
       }
     },
+    "Nie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais"
+          }
+        }
+      }
+    },
     "Niedrig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9671,6 +10223,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visible uniquement par les administrateurs."
+          }
+        }
+      }
+    },
+    "Nur nachts (22–6 Uhr)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur nachts (22–6 Uhr)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only at night (10 pm–6 am)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement la nuit (22 h–6 h)"
           }
         }
       }
@@ -9832,6 +10407,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans pièce"
+          }
+        }
+      }
+    },
+    "Ohne eingerichteten Gerätecode lässt sich der Kiosk-Modus immer beenden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne eingerichteten Gerätecode lässt sich der Kiosk-Modus immer beenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a device passcode, kiosk mode can always be exited."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans code d’appareil, le mode kiosque peut toujours être quitté."
           }
         }
       }
@@ -10388,6 +10986,29 @@
         }
       }
     },
+    "Richte zuerst in den iOS-Einstellungen einen Gerätecode ein." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte zuerst in den iOS-Einstellungen einen Gerätecode ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First set up a device passcode in iOS Settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez d’abord un code d’appareil dans les réglages iOS."
+          }
+        }
+      }
+    },
     "Richtung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10779,6 +11400,29 @@
         }
       }
     },
+    "Schnellaktionen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellaktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick actions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions rapides"
+          }
+        }
+      }
+    },
     "Schwenkmodus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11078,6 +11722,29 @@
         }
       }
     },
+    "Sofort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sofort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immediately"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immédiatement"
+          }
+        }
+      }
+    },
     "Solar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11120,6 +11787,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Production solaire"
+          }
+        }
+      }
+    },
+    "Sperren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller"
+          }
+        }
+      }
+    },
+    "Spotlight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
           }
         }
       }
@@ -11193,6 +11906,29 @@
         }
       }
     },
+    "Standard sind die ersten vier Dashboards der Seitenleiste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard sind die ersten vier Dashboards der Seitenleiste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default is the first four dashboards of the sidebar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut, les quatre premiers tableaux de bord de la barre latérale."
+          }
+        }
+      }
+    },
     "Standard von Home Assistant verwenden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11212,6 +11948,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser celui de Home Assistant"
+          }
+        }
+      }
+    },
+    "Standard wiederherstellen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore default"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir par défaut"
           }
         }
       }
@@ -11538,6 +12297,29 @@
         }
       }
     },
+    "Stärke" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensité"
+          }
+        }
+      }
+    },
     "System" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11787,6 +12569,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuteurs"
+          }
+        }
+      }
+    },
+    "Tippen, um ihn aufzuwecken." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, um ihn aufzuwecken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to wake it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez pour le réveiller."
           }
         }
       }
@@ -13976,6 +14781,29 @@
         }
       }
     },
+    "Zurück zum Start-Dashboard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zum Start-Dashboard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to start dashboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au tableau de bord de départ"
+          }
+        }
+      }
+    },
     "Zurücksetzen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14727,6 +15555,52 @@
     "—" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
+    },
+    "„%@“ ausgeführt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ausgeführt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » exécuté"
+          }
+        }
+      }
+    },
+    "„%@“ fehlgeschlagen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” failed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » a échoué"
+          }
+        }
+      }
     },
     "„%@“ ist keine gültige Aktion. Erwartet wird „domain.aktion“, z. B. light.turn_on." : {
       "extractionState" : "manual",

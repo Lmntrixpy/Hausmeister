@@ -13,7 +13,13 @@ final class DeepLinkRouter {
     /// The link the UI has not handled yet.
     var pending: HADeepLink?
 
+    /// A script / scene / automation to run, from a Home Screen quick action. Deliberately
+    /// not reachable through the URL scheme.
+    var pendingRun: String?
+
     func open(_ link: HADeepLink) { pending = link }
+
+    func run(_ entityID: String) { pendingRun = entityID }
 
     func handle(_ url: URL) {
         if let link = HADeepLink(url: url) { pending = link }

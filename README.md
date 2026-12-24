@@ -70,6 +70,14 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
     ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
     Kamerabild abrufen, Dashboard oder Entität öffnen.
   - **Siri:** Phrasen wie „Führe Gute Nacht mit Hausmeister aus“, auf Deutsch, Englisch und Französisch.
+- **Kiosk-Modus für Wand-Tablets:** Bildschirm bleibt an, Vollbild ohne Seitenleiste, nach einer Weile ohne
+  Berührung zurück zum Start-Dashboard, optional abgedunkelt mit Uhr (auch nur nachts). Beenden: oben rechts
+  zwei Sekunden halten, auf Wunsch mit Face ID.
+- **App-Sperre:** Face ID, Touch ID oder Gerätecode beim Öffnen, sofort oder nach einer Wartezeit. Im
+  App-Umschalter ist der Inhalt verdeckt.
+- **Schnellaktionen:** Langes Drücken auf das App-Symbol öffnet bis zu vier Dashboards oder führt Skripte und
+  Szenen aus; in den Einstellungen wählbar.
+- **Spotlight:** Entitäten und Dashboards in der Systemsuche; ein Treffer öffnet Details oder Dashboard.
 - **Über die App:** Version, Link zum Quellcode und zu den Issues, Datenschutzerklärung (offline lesbar).
 
 ## Voraussetzungen

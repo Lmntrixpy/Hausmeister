@@ -11,6 +11,14 @@ struct MainView: View {
     /// Entity whose details a widget or Shortcut asked to show.
     @State private var linkedEntity: LinkedEntity?
     private let router = DeepLinkRouter.shared
+    @Environment(KioskController.self) private var kiosk
+    /// Result of a quick action ("Gute Nacht ausgeführt"), shown briefly.
+    @State private var runFeedback: RunFeedback?
+
+    struct RunFeedback: Equatable {
+        let text: String
+        let failed: Bool
+    }
 
     struct LinkedEntity: Identifiable {
         let id: String
@@ -40,7 +48,8 @@ struct MainView: View {
                     switch selection {
                     case .dashboard(let urlPath):
                         DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate)
-                            .id(urlPath)
+                            // Kiosk "back to start" rebuilds the screen: first view, popups closed.
+                            .id("\(urlPath)#\(kiosk.homeToken)")
                     case .entities:
                         EntityListView(client: session.client)
                     case .runnables(let kind):
@@ -54,8 +63,10 @@ struct MainView: View {
                 }
                 // Inside the stack, so the banner sits below the navigation bar.
                 .connectionBanner(session.client)
+                .toolbar(kiosk.isActive ? .hidden : .automatic, for: .navigationBar)
             }
         }
+        .kioskChrome(kiosk.isActive)
         .task {
             await session.dashboards.refreshDashboards()
         }
@@ -67,6 +78,33 @@ struct MainView: View {
         }
         .sheet(item: $linkedEntity) { target in
             EntityDetailsSheet(client: session.client, entityID: target.id)
+        }
+        .onChange(of: router.pendingRun, initial: true) { _, entityID in
+            guard let entityID else { return }
+            router.pendingRun = nil
+            run(entityID)
+        }
+        .onChange(of: kiosk.isActive, initial: true) { _, active in
+            columnVisibility = active ? .detailOnly : .automatic
+            if active { goHome() }
+        }
+        .onChange(of: kiosk.homeToken) { goHome() }
+        .background { TouchActivityReporter { kiosk.registerInteraction() } }
+        .overlay { if kiosk.isActive { KioskOverlay() } }
+        .overlay(alignment: .bottom) {
+            if let runFeedback {
+                Label(runFeedback.text, systemImage: runFeedback.failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .glassSurface()
+                    .padding(.bottom, 24)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .sensoryFeedback(trigger: runFeedback) { _, new in
+            guard let new else { return nil }
+            return new.failed ? .error : .success
         }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: session.dashboards.dashboards, initial: true) { _, dashboards in
@@ -85,6 +123,36 @@ struct MainView: View {
 }
 
 extension MainView {
+    /// Kiosk: start dashboard, no open details (on idle and when kiosk mode is switched on).
+    func goHome() {
+        linkedEntity = nil
+        requestedView = nil
+        if let start = session.dashboards.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) {
+            selection = .dashboard(start)
+        }
+    }
+
+    /// Quick action "run": the same service call as the run buttons in the app.
+    func run(_ entityID: String) {
+        let name = session.client.entities.state(entityID)?.friendlyName ?? entityID
+        Task {
+            do {
+                try await session.client.callService(IntentActions.run(entityID))
+                show(RunFeedback(text: String(localized: "„\(name)“ ausgeführt"), failed: false))
+            } catch {
+                show(RunFeedback(text: String(localized: "„\(name)“ fehlgeschlagen"), failed: true))
+            }
+        }
+    }
+
+    private func show(_ feedback: RunFeedback) {
+        withAnimation(.smooth) { runFeedback = feedback }
+        Task {
+            try? await Task.sleep(for: .seconds(2.5))
+            withAnimation(.smooth) { if runFeedback == feedback { runFeedback = nil } }
+        }
+    }
+
     /// Widget taps, controls and "open" Shortcuts.
     func handle(_ link: HADeepLink) {
         switch link {
@@ -173,5 +241,19 @@ extension DashboardSidebar {
             return EntityIcon.symbol(icon: icon, state: nil, entityID: "")
         }
         return dashboard.urlPath == "lovelace" ? "house" : "square.grid.2x2"
+    }
+}
+
+private extension View {
+    /// Kiosk mode: no sidebar button, no status bar, no Home indicator.
+    @ViewBuilder
+    func kioskChrome(_ active: Bool) -> some View {
+        if active {
+            toolbar(removing: .sidebarToggle)
+                .statusBarHidden()
+                .persistentSystemOverlays(.hidden)
+        } else {
+            self
+        }
     }
 }
