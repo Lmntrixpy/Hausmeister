@@ -1,0 +1,65 @@
+# Datenschutzerklärung · Privacy Policy
+
+**Hausmeister** – Stand: 24. Dezember 2026 · Last updated: December 24, 2026
+
+*English version below.*
+
+## Deutsch
+
+**Kurz gesagt.** Hausmeister sammelt keine Daten über dich. Es gibt kein Konto beim Entwickler, keine
+Analyse, keine Werbung und kein Tracking. Die App spricht nur mit deinem eigenen Home-Assistant-Server und
+mit den wenigen Diensten, die unten genannt sind.
+
+**Dein Home-Assistant-Server.** Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und
+Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon
+nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation.
+
+**Auf deinem Gerät.** Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse,
+Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher
+der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App
+entfernt alles.
+
+**Versionsprüfung.** Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne
+Anmeldung die öffentliche Datei `version.home-assistant.io/stable.json` ab, falls dein Server die
+Information nicht selbst liefert. Wie bei jedem Webseitenaufruf sieht der Betreiber dabei deine
+IP-Adresse. Daten über dich oder deinen Server werden nicht mitgeschickt.
+
+**Inhalte von anderen Anbietern.** Kartenansichten nutzen Apple Karten. Bild-, Webseiten- und
+benutzerdefinierte Karten laden Inhalte von den Adressen, die in deinem Dashboard eingetragen sind. Diese
+Anbieter sehen dabei deine IP-Adresse, und es gelten ihre Datenschutzbestimmungen.
+
+**Berechtigungen.** Die App fragt nur nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu
+erreichen.
+
+**Kontakt.** Fragen zum Datenschutz kannst du als
+[Issue im GitHub-Repository](https://github.com/Lmntrixpy/Hausmeister/issues) stellen. Änderungen an
+dieser Erklärung stehen ebenfalls dort.
+
+## English
+
+**In short.** Hausmeister doesn’t collect any data about you. There’s no account with the developer, no
+analytics, no advertising and no tracking. The app only talks to your own Home Assistant server and to the
+few services listed below.
+
+**Your Home Assistant server.** The address, credentials and all content such as dashboards, devices,
+states and history travel directly between your device and your server. The developer receives none of it.
+What your server stores is up to your Home Assistant installation.
+
+**On your device.** Credentials are stored encrypted in the iOS keychain. The server address, settings and
+a copy of the dashboard configuration for starting without a connection are kept in the app’s storage.
+Device states aren’t stored. Signing out deletes the credentials; deleting the app removes everything.
+
+**Version check.** To show whether your Home Assistant version is up to date, the app fetches the public
+file `version.home-assistant.io/stable.json` without signing in, if your server doesn’t provide this
+itself. As with any website visit, its operator sees your IP address. No data about you or your server is
+sent.
+
+**Content from other providers.** Map views use Apple Maps. Picture, web page and custom cards load content
+from the addresses set in your dashboard. These providers see your IP address, and their privacy policies
+apply.
+
+**Permissions.** The app only asks for local network access, to reach your server at home.
+
+**Contact.** You can ask privacy questions as an
+[issue in the GitHub repository](https://github.com/Lmntrixpy/Hausmeister/issues). Changes to this policy
+are published there too.

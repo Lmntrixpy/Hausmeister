@@ -793,6 +793,29 @@
         }
       }
     },
+    "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address, credentials and all content such as dashboards, devices, states and history travel directly between your device and your server. The developer receives none of it. What your server stores is up to your Home Assistant installation."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse, les identifiants et tous les contenus comme les tableaux de bord, appareils, états et historiques transitent directement entre votre appareil et votre serveur. Le développeur n’en reçoit rien. Ce que votre serveur enregistre dépend de votre installation Home Assistant."
+          }
+        }
+      }
+    },
     "Aktion %@.%@ ausführen?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1552,6 +1575,29 @@
         }
       }
     },
+    "Auf deinem Gerät" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem Gerät"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur votre appareil"
+          }
+        }
+      }
+    },
     "Auf dem neuesten Stand" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2104,6 +2150,29 @@
         }
       }
     },
+    "Berechtigungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechtigungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisations"
+          }
+        }
+      }
+    },
     "Besitzer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2541,6 +2610,29 @@
         }
       }
     },
+    "Datenschutzerklärung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutzerklärung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
     "Dauer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2606,6 +2698,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivée ·"
+          }
+        }
+      }
+    },
+    "Dein Home-Assistant-Server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Home-Assistant-Server"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Home Assistant server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre serveur Home Assistant"
           }
         }
       }
@@ -2817,6 +2932,52 @@
         }
       }
     },
+    "Die App fragt nur nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App fragt nur nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app only asks for local network access, to reach your server at home."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app demande uniquement l’accès au réseau local, pour joindre votre serveur à la maison."
+          }
+        }
+      }
+    },
+    "Die App nutzt keine Bibliotheken von Drittanbietern. Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App nutzt keine Bibliotheken von Drittanbietern. Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app uses no third-party libraries. Custom cards are rendered with the Home Assistant frontend of your own server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app n’utilise aucune bibliothèque tierce. Les cartes personnalisées sont affichées avec l’interface Home Assistant de votre propre serveur."
+          }
+        }
+      }
+    },
     "Die App verbindet sich nur mit deinem Home Assistant. Zugangsdaten liegen im Schlüsselbund." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2882,6 +3043,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La connexion à Home Assistant a été interrompue."
+          }
+        }
+      }
+    },
+    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. Signing out deletes the credentials; deleting the app removes everything."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
           }
         }
       }
@@ -3875,6 +4059,29 @@
         }
       }
     },
+    "Fehler melden oder Idee vorschlagen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler melden oder Idee vorschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a bug or suggest an idea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un bug ou proposer une idée"
+          }
+        }
+      }
+    },
     "Fertig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3917,6 +4124,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprendre"
+          }
+        }
+      }
+    },
+    "Frage stellen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frage stellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser une question"
+          }
+        }
+      }
+    },
+    "Fragen zum Datenschutz kannst du als Issue im GitHub-Repository des Projekts stellen. Änderungen an dieser Erklärung stehen dort ebenfalls." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen zum Datenschutz kannst du als Issue im GitHub-Repository des Projekts stellen. Änderungen an dieser Erklärung stehen dort ebenfalls."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can ask privacy questions as an issue in the project’s GitHub repository. Changes to this policy are published there too."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez poser vos questions sur la confidentialité sous forme d’issue dans le dépôt GitHub du projet. Les modifications de cette politique y sont également publiées."
           }
         }
       }
@@ -4358,6 +4611,52 @@
         }
       }
     },
+    "Hausmeister ist ein inoffizielles Community-Projekt und nicht mit Home Assistant, der Open Home Foundation oder Nabu Casa verbunden. „Home Assistant“ ist eine Marke der Open Home Foundation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister ist ein inoffizielles Community-Projekt und nicht mit Home Assistant, der Open Home Foundation oder Nabu Casa verbunden. „Home Assistant“ ist eine Marke der Open Home Foundation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister is an unofficial community project and isn’t affiliated with Home Assistant, the Open Home Foundation or Nabu Casa. “Home Assistant” is a trademark of the Open Home Foundation."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister est un projet communautaire non officiel, sans lien avec Home Assistant, l’Open Home Foundation ou Nabu Casa. « Home Assistant » est une marque de l’Open Home Foundation."
+          }
+        }
+      }
+    },
+    "Hausmeister sammelt keine Daten über dich. Es gibt kein Konto beim Entwickler, keine Analyse, keine Werbung und kein Tracking. Die App spricht nur mit deinem eigenen Home-Assistant-Server und mit den wenigen Diensten, die unten genannt sind." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister sammelt keine Daten über dich. Es gibt kein Konto beim Entwickler, keine Analyse, keine Werbung und kein Tracking. Die App spricht nur mit deinem eigenen Home-Assistant-Server und mit den wenigen Diensten, die unten genannt sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister doesn’t collect any data about you. There’s no account with the developer, no analytics, no advertising and no tracking. The app only talks to your own Home Assistant server and to the few services listed below."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister ne collecte aucune donnée vous concernant. Il n’y a ni compte chez le développeur, ni analyse, ni publicité, ni suivi. L’app communique uniquement avec votre propre serveur Home Assistant et avec les quelques services indiqués ci-dessous."
+          }
+        }
+      }
+    },
     "Hell" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4423,6 +4722,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        }
+      }
+    },
+    "Hinweise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweise"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remarques"
           }
         }
       }
@@ -4588,6 +4910,29 @@
         }
       }
     },
+    "Im Browser öffnen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Browser öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in browser"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir dans le navigateur"
+          }
+        }
+      }
+    },
     "In Batterie" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4703,6 +5048,52 @@
         }
       }
     },
+    "Info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
+          }
+        }
+      }
+    },
+    "Inhalte von anderen Anbietern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhalte von anderen Anbietern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Content from other providers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenus d’autres fournisseurs"
+          }
+        }
+      }
+    },
     "Installiert" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4814,6 +5205,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caméra indisponible"
+          }
+        }
+      }
+    },
+    "Kartenansichten nutzen Apple Karten. Bild-, Webseiten- und benutzerdefinierte Karten laden Inhalte von den Adressen, die in deinem Dashboard eingetragen sind. Diese Anbieter sehen dabei deine IP-Adresse, und es gelten ihre Datenschutzbestimmungen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartenansichten nutzen Apple Karten. Bild-, Webseiten- und benutzerdefinierte Karten laden Inhalte von den Adressen, die in deinem Dashboard eingetragen sind. Diese Anbieter sehen dabei deine IP-Adresse, und es gelten ihre Datenschutzbestimmungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map views use Apple Maps. Picture, web page and custom cards load content from the addresses set in your dashboard. These providers see your IP address, and their privacy policies apply."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vues cartographiques utilisent Plans d’Apple. Les cartes image, page web et personnalisées chargent du contenu depuis les adresses indiquées dans votre tableau de bord. Ces fournisseurs voient votre adresse IP et leurs politiques de confidentialité s’appliquent."
           }
         }
       }
@@ -5416,6 +5830,29 @@
         }
       }
     },
+    "Kontakt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        }
+      }
+    },
     "Kosten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5435,6 +5872,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coût"
+          }
+        }
+      }
+    },
+    "Kurz gesagt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurz gesagt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In short"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En bref"
           }
         }
       }
@@ -6934,6 +7394,29 @@
         }
       }
     },
+    "Quellcode auf GitHub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellcode auf GitHub"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source code on GitHub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code source sur GitHub"
+          }
+        }
+      }
+    },
     "Quelle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7394,6 +7877,29 @@
         }
       }
     },
+    "Stand: 24. Dezember 2026" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: 24. Dezember 2026"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated: December 24, 2026"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière mise à jour : 24 décembre 2026"
+          }
+        }
+      }
+    },
     "Standard von Home Assistant verwenden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7804,6 +8310,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne Anmeldung die öffentliche Datei version.home-assistant.io/stable.json ab, falls dein Server die Information nicht selbst liefert. Wie bei jedem Webseitenaufruf sieht der Betreiber dabei deine IP-Adresse. Daten über dich oder deinen Server werden nicht mitgeschickt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne Anmeldung die öffentliche Datei version.home-assistant.io/stable.json ab, falls dein Server die Information nicht selbst liefert. Wie bei jedem Webseitenaufruf sieht der Betreiber dabei deine IP-Adresse. Daten über dich oder deinen Server werden nicht mitgeschickt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To show whether your Home Assistant version is up to date, the app fetches the public file version.home-assistant.io/stable.json without signing in, if your server doesn’t provide this itself. As with any website visit, its operator sees your IP address. No data about you or your server is sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour indiquer si votre version de Home Assistant est à jour, l’app récupère sans connexion le fichier public version.home-assistant.io/stable.json, si votre serveur ne fournit pas lui-même cette information. Comme pour toute visite de site web, son exploitant voit votre adresse IP. Aucune donnée sur vous ou votre serveur n’est envoyée."
           }
         }
       }
@@ -8383,6 +8912,29 @@
         }
       }
     },
+    "Version %@ (%@)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ (%@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ (%@)"
+          }
+        }
+      }
+    },
     "Version des Servers unbekannt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8471,6 +9023,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liste des versions illisible"
+          }
+        }
+      }
+    },
+    "Versionsprüfung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionsprüfung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de version"
           }
         }
       }
@@ -9679,6 +10254,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les statistiques détaillées"
+          }
+        }
+      }
+    },
+    "Über Hausmeister" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über Hausmeister"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About Hausmeister"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de Hausmeister"
           }
         }
       }

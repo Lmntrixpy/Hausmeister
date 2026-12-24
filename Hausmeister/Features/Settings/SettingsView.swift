@@ -70,6 +70,7 @@ struct SettingsView: View {
                     Text(error).foregroundStyle(.red)
                 }
             }
+            AboutSection()
             Section {
                 Button("Abmelden", role: .destructive) { confirmSignOut = true }
             }

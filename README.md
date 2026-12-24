@@ -57,6 +57,7 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache. Texte aus Home Assistant
   (Zustände, Reparaturen) kommen in derselben Sprache vom Server.
 - **Willkommensbildschirm:** Beim ersten Start vor der Einrichtung.
+- **Über die App:** Version, Link zum Quellcode und zu den Issues, Datenschutzerklärung (offline lesbar).
 
 ## Voraussetzungen
 
@@ -141,6 +142,11 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
   Verteilungsdiagramm ist vereinfacht.
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
   angezeigt.
+
+## Datenschutz
+
+Die App sammelt keine Daten. Sie verbindet sich nur mit deinem Home Assistant; Details stehen in der
+[Datenschutzerklärung](PRIVACY.md), die auch in der App unter Einstellungen → Info zu finden ist.
 
 ## Lizenz
 
