@@ -28,6 +28,12 @@ public struct DashboardParser: Sendable {
                     mode: .energy, requireAdmin: panel["require_admin"]?.boolValue ?? false, showInSidebar: true))
                 continue
             }
+            if let component = panel["component_name"]?.stringValue, let title = Self.builtInPanelTitle(component) {
+                result.append(DashboardSummary(
+                    urlPath: panel["url_path"]?.stringValue ?? key, title: title, icon: panel["icon"]?.stringValue,
+                    mode: .panel, requireAdmin: panel["require_admin"]?.boolValue ?? false, showInSidebar: true))
+                continue
+            }
             guard panel["component_name"]?.stringValue == "lovelace" else { continue }
             let urlPath = panel["url_path"]?.stringValue ?? key
             let extra = listed[urlPath]
@@ -46,10 +52,33 @@ public struct DashboardParser: Sendable {
         }
         return result.sorted { lhs, rhs in
             if (lhs.urlPath == "lovelace") != (rhs.urlPath == "lovelace") { return lhs.urlPath == "lovelace" }
-            // Built-in panels like the energy panel come after the dashboards, as in the sidebar.
-            if (lhs.mode == .energy) != (rhs.mode == .energy) { return rhs.mode == .energy }
+            // Built-in panels come after the dashboards, in the order of the HA sidebar.
+            let lhsRank = Self.builtInRank(lhs), rhsRank = Self.builtInRank(rhs)
+            if lhsRank != rhsRank { return lhsRank < rhsRank }
             return lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
         }
+    }
+
+    /// Titles of the built-in strategy panels (the frontend's `panel.<name>` translations).
+    static func builtInPanelTitle(_ component: String) -> String? {
+        switch component {
+        case "home": String(localized: "Übersicht")
+        case "light": String(localized: "Beleuchtung")
+        case "climate": String(localized: "Raumklima")
+        case "security": String(localized: "Sicherheit")
+        case "maintenance": String(localized: "Wartung")
+        default: nil
+        }
+    }
+
+    static let builtInOrder = ["home", "light", "climate", "security", "maintenance", "energy"]
+
+    /// 0 for dashboards; built-in panels after them in sidebar order. The new Home panel
+    /// comes first, before the dashboards, like in the HA sidebar.
+    static func builtInRank(_ dashboard: DashboardSummary) -> Int {
+        guard dashboard.mode == .panel || dashboard.mode == .energy else { return 1 }
+        if dashboard.urlPath == "home" { return 0 }
+        return 2 + (builtInOrder.firstIndex(of: dashboard.urlPath) ?? builtInOrder.count)
     }
 
     // MARK: - Dashboard config

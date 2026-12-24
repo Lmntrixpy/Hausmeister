@@ -5,14 +5,14 @@ import HADashboard
 extension StrategyContext {
     /// A snapshot of the client's states, registries, config and user for strategy generation.
     @MainActor
-    public init(client: HomeAssistantClient) {
+    public init(client: HomeAssistantClient, panels: Set<String> = []) {
         var states: [String: HAEntityState] = [:]
         for id in client.entities.entityIDs {
             if let state = client.entities.state(id) { states[id] = state }
         }
         self.init(states: states, registry: client.registry, translations: client.translations, config: client.config,
                   isAdmin: client.currentUser?.isAdmin ?? false, userName: client.currentUser?.name,
-                  loader: ClientStrategyLoader(client: client))
+                  loader: ClientStrategyLoader(client: client), panels: panels)
     }
 }
 

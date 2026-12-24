@@ -21,6 +21,9 @@ public struct HATranslations: Sendable, Equatable {
     public subscript(key: String) -> String? { resources[key] }
 
     /// Name of an integration (`component.<domain>.title`), as the frontend's `domainToName`.
+    /// Any loaded translation by key.
+    public func string(_ key: String) -> String? { resources[key] }
+
     public func domainName(_ domain: String) -> String { resources["component.\(domain).title"] ?? domain }
 
     /// Human-readable state, including unit and locale-aware number formatting.

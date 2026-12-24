@@ -17,11 +17,18 @@ public struct DashboardNavigationRequest: Sendable, Equatable {
     }
 
     /// Parses `navigation_path` values. Paths outside dashboards (`/config/...`, `/history`) yield nil.
+    /// A path without leading slash (`areas-kitchen`) is relative to the current dashboard,
+    /// like a relative URL in the frontend; query parameters (`?historyBack=1`) are ignored.
     public init?(path: String, currentDashboard: String) {
-        let trimmed = path.split(separator: "#").first.map(String.init) ?? path
+        let trimmed = path.split(whereSeparator: { $0 == "#" || $0 == "?" }).first.map(String.init) ?? ""
         let parts = trimmed.split(separator: "/").map(String.init)
         guard let first = parts.first else { return nil }
-        if ["config", "history", "logbook", "map", "energy", "profile", "developer-tools", "media-browser", "todo", "calendar", "home"].contains(first),
+        if !trimmed.hasPrefix("/") {
+            dashboard = nil
+            view = first
+            return
+        }
+        if ["config", "history", "logbook", "map", "profile", "developer-tools", "media-browser", "todo", "calendar"].contains(first),
            first != currentDashboard {
             return nil
         }

@@ -5,6 +5,7 @@ import SwiftUI
 /// `type: heading` – section title with optional icon, action and entity badges.
 struct HeadingCardView: View {
     @Environment(DashboardContext.self) private var context
+    @Environment(\.dashboardLayout) private var layout
     let card: CardConfig
 
     var body: some View {
@@ -30,7 +31,13 @@ struct HeadingCardView: View {
             .onTapGesture { context.perform(action, entity: nil) }
             Spacer(minLength: 4)
             ForEach(Array(badges.enumerated()), id: \.offset) { _, badge in
-                HeadingBadge(config: badge)
+                if isVisible(badge) {
+                    if badge["type"]?.stringValue == "button" {
+                        HeadingButtonBadge(config: badge)
+                    } else {
+                        HeadingBadge(config: badge)
+                    }
+                }
             }
         }
         .padding(.horizontal, 4)
@@ -38,6 +45,44 @@ struct HeadingCardView: View {
         .padding(.bottom, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension HeadingCardView {
+    private func isVisible(_ badge: JSONValue) -> Bool {
+        let conditions = badge["visibility"]?.arrayValue ?? []
+        guard !conditions.isEmpty else { return true }
+        return VisibilityCondition.allMet(
+            VisibilityCondition.parse(conditions),
+            in: context.conditionContext(width: layout.width, viewColumns: layout.viewColumns, hostEntity: badge["entity"]?.stringValue)
+        )
+    }
+}
+
+/// `type: button` heading badge: icon and text that run an action (e.g. "turn on area").
+private struct HeadingButtonBadge: View {
+    @Environment(DashboardContext.self) private var context
+    let config: JSONValue
+
+    var body: some View {
+        let color = config["color"]?.stringValue.flatMap { context.namedColor($0) } ?? .secondary
+        Button {
+            context.perform(CardAction.parse(config["tap_action"], fallback: CardAction(kind: .none)), entity: nil)
+        } label: {
+            HStack(spacing: 4) {
+                if let icon = config["icon"]?.stringValue {
+                    Image(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: nil)).foregroundStyle(color)
+                }
+                if let text = config["text"]?.stringValue { Text(text) }
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.secondary.opacity(0.12), in: Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .foregroundStyle(.primary)
+        .accessibilityLabel(config["label"]?.stringValue ?? config["text"]?.stringValue ?? "")
     }
 }
 

@@ -66,3 +66,13 @@ struct TranslationTests {
         #expect(translations.displayState(HAEntityState(entityID: "sensor.h", state: "48", attributes: ["unit_of_measurement": "%"]), locale: Locale(identifier: "de_DE")) == "48 %")
     }
 }
+
+@Suite("Relative navigation")
+struct RelativeNavigationTests {
+    @Test func relativePathsTargetTheCurrentDashboard() {
+        #expect(DashboardNavigationRequest(path: "areas-living", currentDashboard: "home") == DashboardNavigationRequest(dashboard: nil, view: "areas-living"))
+        #expect(DashboardNavigationRequest(path: "media-players?historyBack=1", currentDashboard: "home")?.view == "media-players")
+        #expect(DashboardNavigationRequest(path: "/light?historyBack=1", currentDashboard: "home") == DashboardNavigationRequest(dashboard: "light", view: nil))
+        #expect(DashboardNavigationRequest(path: "/home/areas-living", currentDashboard: "light") == DashboardNavigationRequest(dashboard: "home", view: "areas-living"))
+    }
+}

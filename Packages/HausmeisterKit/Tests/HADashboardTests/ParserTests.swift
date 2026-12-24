@@ -177,11 +177,13 @@ struct DashboardListTests {
             "home": ["component_name": "home", "url_path": "home", "title": "Home"],
         ]
         let dashboards = DashboardParser().parseDashboards(panels: panels, dashboards: [["url_path": "dashboard-energie", "mode": "yaml", "title": "Energie"]])
-        #expect(dashboards.map(\.urlPath) == ["lovelace", "dashboard-energie", "map"])
+        // The built-in Home panel follows the default dashboard, like in the HA sidebar.
+        #expect(dashboards.map(\.urlPath) == ["lovelace", "home", "dashboard-energie", "map"])
         #expect(dashboards[0].title == "Übersicht")
-        #expect(dashboards[1].mode == .yaml)
-        #expect(dashboards[1].requireAdmin)
-        #expect(!dashboards[2].showInSidebar)
+        #expect(dashboards[1].mode == .panel)
+        #expect(dashboards[2].mode == .yaml)
+        #expect(dashboards[2].requireAdmin)
+        #expect(!dashboards[3].showInSidebar)
     }
 }
 

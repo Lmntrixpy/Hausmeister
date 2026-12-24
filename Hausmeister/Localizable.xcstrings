@@ -931,6 +931,29 @@
         }
       }
     },
+    "Aktive Warnmeldungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Warnmeldungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active alerts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes actives"
+          }
+        }
+      }
+    },
     "Aktivieren" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -950,6 +973,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer"
+          }
+        }
+      }
+    },
+    "Aktivität" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité"
           }
         }
       }
@@ -1088,6 +1134,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout"
+          }
+        }
+      }
+    },
+    "Alle Geräte sind organisiert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Geräte sind organisiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All devices are organized"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les appareils sont organisés"
           }
         }
       }
@@ -1318,6 +1387,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autre couleur"
+          }
+        }
+      }
+    },
+    "Andere Geräte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other devices"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres appareils"
+          }
+        }
+      }
+    },
+    "Andere Leuchten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Leuchten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other lights"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres lumières"
+          }
+        }
+      }
+    },
+    "Andere Mediaplayer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Mediaplayer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other media players"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres lecteurs multimédias"
           }
         }
       }
@@ -1644,6 +1782,29 @@
         }
       }
     },
+    "Anwesenheit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anwesenheit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Présence"
+          }
+        }
+      }
+    },
     "Attribute" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1755,6 +1916,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Éteint"
+          }
+        }
+      }
+    },
+    "Aus, alle Leuchten in %@ einschalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus, alle Leuchten in %@ einschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off, turn on all lights in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éteint, allumer toutes les lumières de %@"
           }
         }
       }
@@ -2330,6 +2514,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pièces"
+          }
+        }
+      }
+    },
+    "Bereiche bearbeiten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereiche bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit areas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les pièces"
           }
         }
       }
@@ -3139,6 +3346,29 @@
         }
       }
     },
+    "Diagnose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnose"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic"
+          }
+        }
+      }
+    },
     "Die Anmeldung ist abgelaufen. Bitte erneut versuchen." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3231,6 +3461,29 @@
         }
       }
     },
+    "Die Nutzungsprognose-Integration ist nicht geladen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nutzungsprognose-Integration ist nicht geladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage Prediction integration is not loaded."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'intégration de la prédiction d'utilisation n'est pas chargée."
+          }
+        }
+      }
+    },
     "Die Sitzung ist abgelaufen. Bitte erneut anmelden." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3250,6 +3503,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La session a expiré. Veuillez vous reconnecter."
+          }
+        }
+      }
+    },
+    "Die Strategie „%@“ stammt aus einer Erweiterung und wird nicht nativ erzeugt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Strategie „%@“ stammt aus einer Erweiterung und wird nicht nativ erzeugt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The strategy “%@” comes from an extension and is not generated natively."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La stratégie « %@ » provient d’une extension et n’est pas générée nativement."
           }
         }
       }
@@ -3300,6 +3576,52 @@
         }
       }
     },
+    "Dies ist eine leere Arbeitsfläche" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dies ist eine leere Arbeitsfläche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a blank canvas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet espace est vide"
+          }
+        }
+      }
+    },
+    "Dieser Platz wird sich bald mit den am häufigsten genutzten Entitäten füllen, basierend auf deiner Aktivität." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Platz wird sich bald mit den am häufigsten genutzten Entitäten füllen, basierend auf deiner Aktivität."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This place will soon fill up with the entities you use most often, based on your activity."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet espace se remplira rapidement des entités que vous utilisez le plus souvent, en fonction de votre activité."
+          }
+        }
+      }
+    },
     "Dieses Dashboard enthält keine sichtbaren Ansichten." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3342,6 +3664,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce tableau de bord est sélectionné au démarrage de l’app. « Comme dans Home Assistant » utilise le tableau de bord par défaut défini dans Home Assistant. Vous pouvez aussi appuyer longuement sur un tableau de bord dans la barre latérale."
+          }
+        }
+      }
+    },
+    "Dieses Gerät gibt es nicht mehr." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät gibt es nicht mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device no longer exists."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil n'existe plus."
           }
         }
       }
@@ -3503,6 +3848,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allumé"
+          }
+        }
+      }
+    },
+    "Ein, alle Leuchten in %@ ausschalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein, alle Leuchten in %@ ausschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On, turn off all lights in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allumé, éteindre toutes les lumières de %@"
           }
         }
       }
@@ -4013,6 +4381,29 @@
         }
       }
     },
+    "Ereignisse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ereignisse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événements"
+          }
+        }
+      }
+    },
     "Erhöhen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4197,6 +4588,29 @@
         }
       }
     },
+    "Es gibt keine nicht zugeordneten Geräte mehr. Alle Geräte sind in Bereichen organisiert." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine nicht zugeordneten Geräte mehr. Alle Geräte sind in Bereichen organisiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no unassigned devices left. All devices are organized into areas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun orphelin. Tous les appareils sont affectés à une pièce."
+          }
+        }
+      }
+    },
     "Es wurden keine neuen Geräte gefunden." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4354,6 +4768,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teinte"
+          }
+        }
+      }
+    },
+    "Favoriten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoriten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
           }
         }
       }
@@ -4519,6 +4956,52 @@
         }
       }
     },
+    "Füge Leuchten, Schalter, Sensoren oder andere Smarthome-Geräte hinzu, um loszulegen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge Leuchten, Schalter, Sensoren oder andere Smarthome-Geräte hinzu, um loszulegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add lights, switches, sensors, or other smart home devices to get started."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez vos éclairages, interrupteurs, capteurs ou autres appareils domotiques pour commencer."
+          }
+        }
+      }
+    },
+    "Füge deine smarten Leuchten, Schalter oder Sensoren in diesem Bereich hinzu, um loszulegen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge deine smarten Leuchten, Schalter oder Sensoren in diesem Bereich hinzu, um loszulegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your smart lights, switches, or sensors to this area to get started."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez vos éclairages, interrupteurs ou capteurs connectés à cette pièce pour commencer."
+          }
+        }
+      }
+    },
     "Ganztägig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4676,6 +5159,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appareil indisponible"
+          }
+        }
+      }
+    },
+    "Geräte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareils"
           }
         }
       }
@@ -5044,6 +5550,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd’hui"
+          }
+        }
+      }
+    },
+    "Heutige Energie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heutige Energie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's energy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie du jour"
+          }
+        }
+      }
+    },
+    "Hier sind noch keine Geräte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier sind noch keine Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No devices here yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore d'appareils ici"
           }
         }
       }
@@ -5738,6 +6290,29 @@
         }
       }
     },
+    "Kein Typ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Typ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun type"
+          }
+        }
+      }
+    },
     "Kein Wasserzähler eingerichtet." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5872,6 +6447,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune entrée"
+          }
+        }
+      }
+    },
+    "Keine Entitäten passen zu diesem Abschnitt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Entitäten passen zu diesem Abschnitt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entities match this section."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune entité ne correspond à cette section."
           }
         }
       }
@@ -6290,6 +6888,29 @@
         }
       }
     },
+    "Konfiguration" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration"
+          }
+        }
+      }
+    },
     "Konfigurationsfehler" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6516,6 +7137,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puissance"
+          }
+        }
+      }
+    },
+    "Leuchten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leuchten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lights"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumières"
           }
         }
       }
@@ -8567,6 +9211,29 @@
         }
       }
     },
+    "Sensoren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensoren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensors"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capteurs"
+          }
+        }
+      }
+    },
     "Server" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8912,6 +9579,29 @@
         }
       }
     },
+    "Steuerung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuerung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controls"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôles"
+          }
+        }
+      }
+    },
     "Stopp" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8954,29 +9644,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter"
-          }
-        }
-      }
-    },
-    "Strategie „%@“. Strategie-Dashboards werden vom Frontend aus Bereichen und Entitäten erzeugt; die native Generierung ist noch nicht umgesetzt." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strategie „%@“. Strategie-Dashboards werden vom Frontend aus Bereichen und Entitäten erzeugt; die native Generierung ist noch nicht umgesetzt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strategy “%@”. Strategy dashboards are generated by the frontend from areas and entities; native generation isn’t implemented yet."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stratégie « %@ ». Les tableaux de bord à stratégie sont générés par l’interface à partir des pièces et des entités ; la génération native n’est pas encore disponible."
           }
         }
       }
@@ -10292,6 +10959,29 @@
         }
       }
     },
+    "Warnmeldungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnmeldungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes"
+          }
+        }
+      }
+    },
     "Wartung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10453,6 +11143,29 @@
         }
       }
     },
+    "Wetter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weather"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Météo"
+          }
+        }
+      }
+    },
     "Wetter-Entität nicht gefunden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10591,6 +11304,29 @@
         }
       }
     },
+    "Willkommen %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue %@"
+          }
+        }
+      }
+    },
     "Willkommen bei Hausmeister" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10702,6 +11438,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semaine"
+          }
+        }
+      }
+    },
+    "Wähle ein Gerät aus, um dessen Entitäten anzuzeigen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein Gerät aus, um dessen Entitäten anzuzeigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a device to show its entities."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez un appareil pour afficher ses entités."
+          }
+        }
+      }
+    },
+    "Wähle mindestens einen Typ und ein Ziel aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle mindestens einen Typ und ein Ziel aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick at least one type and one target."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez au moins un type et une cible."
           }
         }
       }
@@ -11139,6 +11921,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résumé"
+          }
+        }
+      }
+    },
+    "Zusammenfassungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summaries"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumés"
           }
         }
       }

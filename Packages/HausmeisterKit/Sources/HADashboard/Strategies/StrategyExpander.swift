@@ -6,9 +6,10 @@ import HACore
 /// `{...base, ...generated}`. The result is a plain Lovelace config for `DashboardParser`.
 /// Strategies that need no hass data (iframe) are still handled by the parser.
 public enum StrategyExpander {
-    static let dashboardTypes: Set<String> = ["original-states", "map", "areas"]
-    static let viewTypes: Set<String> = ["original-states", "map", "areas-overview", "area"]
-    static let sectionTypes: Set<String> = []
+    static let dashboardTypes: Set<String> = ["original-states", "map", "areas", "home"]
+    static let viewTypes: Set<String> = ["original-states", "map", "areas-overview", "area", "light", "climate", "security", "maintenance",
+                                         "home-overview", "home-area", "home-media-players", "home-other-devices"]
+    static let sectionTypes: Set<String> = ["common-controls", "device", "entities"]
 
     /// True when the config contains a strategy this expander generates.
     public static func needsExpansion(_ json: JSONValue) -> Bool {
@@ -68,6 +69,7 @@ public enum StrategyExpander {
         case "original-states": OriginalStatesStrategy.dashboard(options)
         case "map": MapStrategy.dashboard(options)
         case "areas": AreasStrategy.dashboard(options, context: context)
+        case "home": HomeStrategy.dashboard(options, context: context)
         default: ["views": []]
         }
     }
@@ -78,11 +80,24 @@ public enum StrategyExpander {
         case "map": MapStrategy.view()
         case "areas-overview": AreasStrategy.overview(options, context: context)
         case "area": AreasStrategy.areaView(options, context: context)
+        case "light": PanelStrategies.light(context: context)
+        case "climate": PanelStrategies.climate(context: context)
+        case "security": PanelStrategies.security(options, context: context)
+        case "maintenance": PanelStrategies.maintenance(context: context)
+        case "home-overview": await HomeStrategy.overview(options, context: context)
+        case "home-area": HomeStrategy.areaView(options, context: context)
+        case "home-media-players": HomeStrategy.mediaPlayers(context: context)
+        case "home-other-devices": HomeStrategy.otherDevices(context: context)
         default: ["cards": []]
         }
     }
 
     static func section(type: String, options: JSONValue, context: StrategyContext) async -> JSONValue {
-        ["cards": []]
+        switch type {
+        case "common-controls": await HomeStrategy.commonControls(options, context: context)
+        case "device": SectionStrategies.device(options, context: context)
+        case "entities": SectionStrategies.entities(options, context: context)
+        default: ["cards": []]
+        }
     }
 }

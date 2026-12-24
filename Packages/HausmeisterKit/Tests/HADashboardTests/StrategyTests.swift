@@ -111,8 +111,13 @@ struct RealStrategyFixtureTests {
         let registry = HARegistry(entitiesForDisplay: json["entities"] ?? [:], devices: json["devices"] ?? [], areas: json["areas"] ?? [], floors: json["floors"] ?? [])
         let context = StrategyContext(states: Dictionary(uniqueKeysWithValues: states.map { ($0.entityID, $0) }), registry: registry,
                                       translations: HATranslations(language: "de", json: json["titles"] ?? [:]), config: HAConfig(json: json["config"] ?? [:]))
-        for type in ["original-states", "areas"] {
-            let expanded = await StrategyExpander.expand(["strategy": ["type": .string(type)]], context: context)
+        var full = context
+        full.panels = ["home", "light", "climate", "security", "maintenance", "energy"]
+        let configs: [(String, JSONValue)] = [("original-states", ["strategy": ["type": "original-states"]]), ("areas", ["strategy": ["type": "areas"]]),
+                                              ("home", ["strategy": ["type": "home", "home_panel": true]])]
+            + ["light", "climate", "security", "maintenance"].map { ($0, ["views": [["strategy": ["type": .string($0)]]]]) }
+        for (type, raw) in configs {
+            let expanded = await StrategyExpander.expand(raw, context: full)
             let parsed = DashboardParser().parse(expanded)
             print("== \(type): \(parsed.views.count) views")
             for view in parsed.views.prefix(4) {

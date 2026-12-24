@@ -19,7 +19,8 @@ struct TileCardView: View {
         let color = TileStyle.color(card: card, state: state, entityID: entityID, active: isActive, context: context)
         let symbol = EntityIcon.symbol(icon: card["icon"]?.stringValue, state: state, entityID: entityID)
         let name = card["name"] == nil && card["primary"]?.stringValue != nil ? TileStyle.name(card: card, state: state, entityID: entityID) : context.name(card["name"], entityID: entityID)
-        let secondary = TileStyle.secondary(card: card, state: state, translations: context.client.translations, precision: state.flatMap { context.client.registry.entities[$0.entityID]?.displayPrecision })
+        let secondary = TileStyle.secondary(card: card, state: state, translations: context.client.translations, precision: state.flatMap { context.client.registry.entities[$0.entityID]?.displayPrecision },
+                                            registry: context.client.registry)
         let vertical = card["vertical"]?.boolValue ?? false
 
         let iconAction = CardAction.parse(
@@ -155,7 +156,8 @@ enum TileStyle {
     }
 
     /// Secondary line: `state_content` (legacy) / `hide_state`, else the frontend's defaults.
-    static func secondary(card: CardConfig, state: HAEntityState?, translations: HATranslations, precision: Int? = nil) -> String? {
+    static func secondary(card: CardConfig, state: HAEntityState?, translations: HATranslations, precision: Int? = nil,
+                          registry: HARegistry? = nil) -> String? {
         if card["hide_state"]?.boolValue == true { return nil }
         guard let state else { return "—" }
         let content = card["state_content"] ?? card["secondary"]
@@ -166,6 +168,8 @@ enum TileStyle {
                 case "state": return translations.displayState(state, precision: precision)
                 case "last-changed", "last_changed": return state.lastChanged?.formatted(.relative(presentation: .named))
                 case "last-updated", "last_updated": return state.lastUpdated?.formatted(.relative(presentation: .named))
+                case "area_name": return registry?.areaName(of: state.entityID)
+                case "device_name": return registry?.device(of: state.entityID).flatMap { $0.isUnnamed ? nil : $0.name }
                 default: return attributeText(item, state: state, translations: translations)
                 }
             }

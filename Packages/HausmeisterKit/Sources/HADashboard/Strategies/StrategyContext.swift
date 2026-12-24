@@ -17,9 +17,13 @@ public struct StrategyContext: Sendable {
     public var isAdmin: Bool
     public var userName: String?
     public var loader: (any StrategyDataLoader)?
+    /// Built-in panels the user can open (`hass.panels`), e.g. `home`.
+    public var panels: Set<String>
 
     public init(states: [String: HAEntityState], registry: HARegistry, translations: HATranslations = .empty,
-                config: HAConfig? = nil, isAdmin: Bool = false, userName: String? = nil, loader: (any StrategyDataLoader)? = nil) {
+                config: HAConfig? = nil, isAdmin: Bool = false, userName: String? = nil, loader: (any StrategyDataLoader)? = nil,
+                panels: Set<String> = []) {
+        self.panels = panels
         self.states = states
         self.registry = registry
         self.translations = translations
@@ -43,6 +47,7 @@ public struct StrategyContext: Sendable {
         areaID(of: entityID).flatMap { registry.areaDetails[$0]?.floorID }
     }
 
+    var hasHomePanel: Bool { panels.contains("home") }
     var isNotRunning: Bool { config?.state == "NOT_RUNNING" }
     var isRecoveryMode: Bool { config?.raw["recovery_mode"]?.boolValue == true }
     func isComponentLoaded(_ component: String) -> Bool { config?.components.contains(component) ?? false }

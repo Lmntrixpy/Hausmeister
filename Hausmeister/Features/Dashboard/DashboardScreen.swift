@@ -12,6 +12,8 @@ struct DashboardScreen: View {
     let navigate: (DashboardNavigationRequest) -> Void
 
     @State private var selectedViewID: StableID?
+    /// The views a subview was opened from, for its back button.
+    @State private var viewHistory: [StableID] = []
     @State private var context: DashboardContext?
     /// The config with its strategies expanded, for the raw config it was generated from.
     @State private var generated: (urlPath: String, config: DashboardConfig)?
@@ -29,6 +31,13 @@ struct DashboardScreen: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
+            .toolbar {
+                if let current = config?.views.first(where: { $0.id == selectedViewID }), current.isSubview {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Zurück", systemImage: "chevron.backward") { goBack(views) }
+                    }
+                }
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if views.count > 1 {
                     ViewTabBar(views: views, selection: $selectedViewID)
@@ -72,7 +81,7 @@ struct DashboardScreen: View {
     /// the frontend does when it shows them.
     private func expandStrategies(_ config: DashboardConfig?) async {
         guard let raw = config?.raw, StrategyExpander.needsExpansion(raw), session.client.entities.hasSnapshot else { return }
-        let strategyContext = StrategyContext(client: session.client)
+        let strategyContext = StrategyContext(client: session.client, panels: Set(session.dashboards.dashboards.map(\.urlPath)))
         let expanded = await StrategyExpander.expand(raw, context: strategyContext)
         let parsed = await Task.detached(priority: .userInitiated) { DashboardParser().parse(expanded) }.value
         guard !Task.isCancelled else { return }
@@ -97,7 +106,7 @@ struct DashboardScreen: View {
                 ContentUnavailableView(
                     "Automatisch generiertes Dashboard",
                     systemImage: "wand.and.stars",
-                    description: Text("Strategie „\(type)“. Strategie-Dashboards werden vom Frontend aus Bereichen und Entitäten erzeugt; die native Generierung ist noch nicht umgesetzt.")
+                    description: Text("Die Strategie „\(type)“ stammt aus einer Erweiterung und wird nicht nativ erzeugt.")
                 )
             }
         } else if document.config != nil {
@@ -124,9 +133,26 @@ struct DashboardScreen: View {
     private func applyRequestedView(_ visible: [ViewConfig]) {
         guard let requested = requestedView, let all = resolvedConfig(session.dashboards.document(for: urlPath))?.views, !all.isEmpty else { return }
         if let match = all.first(where: { $0.path == requested }) ?? Int(requested).flatMap({ index in all.first { $0.index == index } }) {
+            if match.isSubview, let current = selectedViewID, current != match.id { viewHistory.append(current) }
+            if !match.isSubview { viewHistory.removeAll() }
             selectedViewID = match.id
         }
         requestedView = nil
+    }
+
+    /// Back from a subview: its `back_path`, else the view it was opened from, else the first tab.
+    private func goBack(_ visible: [ViewConfig]) {
+        let all = resolvedConfig(session.dashboards.document(for: urlPath))?.views ?? []
+        if let current = all.first(where: { $0.id == selectedViewID }), let back = current.backPath,
+           let request = DashboardNavigationRequest(path: back, currentDashboard: urlPath) {
+            if request.dashboard == nil || request.dashboard == urlPath, let view = request.view {
+                if let match = all.first(where: { $0.path == view }) { selectedViewID = match.id; return }
+            } else {
+                navigate(request)
+                return
+            }
+        }
+        withAnimation { selectedViewID = viewHistory.popLast() ?? visible.first?.id }
     }
 }
 

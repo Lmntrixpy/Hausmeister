@@ -201,6 +201,31 @@ public final class DashboardRepository {
 
     // MARK: - Internals
 
+    /// The strategy config the frontend's built-in panel generates its views from
+    /// (ha-panel-home / -light / -climate / -security / -maintenance).
+    private func panelConfig(_ panel: String) async throws -> JSONValue {
+        switch panel {
+        case "home":
+            async let home = api.fetchSystemData(key: "home")
+            async let security = api.fetchSystemData(key: "security")
+            let homeData: JSONValue? = (try? await home) ?? nil
+            let securityData: JSONValue? = (try? await security) ?? nil
+            var strategy: [String: JSONValue] = ["type": "home", "home_panel": true]
+            if let alerts = securityData?["alert_entities"] { strategy["alert_entities"] = alerts }
+            for key in ["favorite_entities", "hide_welcome_message", "hide_suggested_entities", "shortcuts"] {
+                if let value = homeData?[key] { strategy[key] = value }
+            }
+            return ["strategy": .object(strategy)]
+        case "security":
+            let data: JSONValue? = (try? await api.fetchSystemData(key: "security")) ?? nil
+            var strategy: [String: JSONValue] = ["type": "security"]
+            for key in ["alert_entities", "favorite_entities"] { if let value = data?[key] { strategy[key] = value } }
+            return ["views": [["strategy": .object(strategy)]]]
+        default:
+            return ["views": [["strategy": ["type": .string(panel)]]]]
+        }
+    }
+
     /// Reloads the list and every dashboard that has been opened.
     func resynchronize() async {
         await refreshDashboards()
@@ -221,6 +246,9 @@ public final class DashboardRepository {
     }
 
     private func fetchConfig(urlPath: String, force: Bool) async throws -> JSONValue {
+        if dashboards.first(where: { $0.urlPath == urlPath })?.mode == .panel {
+            return try await panelConfig(urlPath)
+        }
         if dashboards.first(where: { $0.urlPath == urlPath })?.mode == .energy {
             let prefs: EnergyPreferences
             do {

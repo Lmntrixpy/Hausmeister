@@ -309,6 +309,23 @@ Frontend selbst.
   gehen alle aus; fahrende Abdeckungen werden gestoppt.
 - **Alarmcode:** Wird nur abgefragt, wenn die Zentrale einen verlangt, und nie gespeichert.
 
+**ADR-32 – Eingebaute Panels und Home-Strategie.**
+- **Panels als Dashboards:** `home`, `light`, `climate`, `security` und `maintenance` aus `get_panels`
+  erscheinen als `DashboardSummary.Mode.panel`. Das Repository baut ihre Konfiguration wie die
+  `ha-panel-*`-Komponenten des Frontends: Licht, Raumklima und Wartung sind je eine View-Strategie, Sicherheit
+  und Home lesen ihre Einstellungen (Warnungen, Favoriten, Kurzbefehle) aus
+  `frontend/get_system_data` (`security`, `home`).
+- **Portiert:** `home` mit `home-overview`, `home-area`, `home-media-players`, `home-other-devices`; die
+  View-Strategien `light`, `climate`, `security`, `maintenance`; die Abschnitts-Strategien
+  `common-controls` (Vorschläge über `usage_prediction/common_control`), `device` und `entities`.
+- **Navigation:** Pfade ohne führenden Schrägstrich (`areas-living_room`) sind wie im Frontend relativ zum
+  aktuellen Dashboard; Query-Parameter (`?historyBack=1`) werden ignoriert. Unteransichten bekommen einen
+  Zurück-Knopf (`back_path`, sonst die Ansicht, aus der sie geöffnet wurden).
+- **Bewusst weggelassen:** Knöpfe, die Frontend-Dialoge öffnen (Gerät hinzufügen, Bereich zuordnen). Die
+  App richtet keine Geräte ein; Links in die HA-Einstellungen bleiben erhalten.
+- **Stolperfalle:** `JSONValue` ist `ExpressibleByNilLiteral`. Ein `nil` in einem Ausdruck vom Typ
+  `JSONValue` wird zu `.null`, nicht zu „kein Wert“. Generierte Listen filtern `.null` deshalb heraus.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

@@ -21,11 +21,14 @@ public protocol DashboardAPI: Sendable {
     func fetchDefaultPanel() async throws -> String?
     /// `energy/get_prefs` for the energy panel.
     func fetchEnergyPreferences() async throws -> JSONValue
+    /// `frontend/get_system_data` value for `key` (e.g. `home`, `security`), nil when unset.
+    func fetchSystemData(key: String) async throws -> JSONValue?
 }
 
 extension DashboardAPI {
     public func fetchDefaultPanel() async throws -> String? { nil }
     public func fetchEnergyPreferences() async throws -> JSONValue { throw HAError.server(code: "not_found", message: "") }
+    public func fetchSystemData(key: String) async throws -> JSONValue? { nil }
 }
 
 public struct LiveDashboardAPI: DashboardAPI {
@@ -53,6 +56,11 @@ public struct LiveDashboardAPI: DashboardAPI {
 
     public func fetchEnergyPreferences() async throws -> JSONValue {
         try await connection.send(["type": "energy/get_prefs"])
+    }
+
+    public func fetchSystemData(key: String) async throws -> JSONValue? {
+        let result = try await connection.send(["type": "frontend/get_system_data", "key": .string(key)])
+        return result["value"].flatMap { $0 == .null ? nil : $0 }
     }
 
     public func fetchDefaultPanel() async throws -> String? {

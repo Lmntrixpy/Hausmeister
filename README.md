@@ -136,9 +136,10 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 
 - Alle Standardkarten und alle Tile-Features (Schieberegler, Modi, Knöpfe, Trend, Vorhersage) sind nativ. Unbekannte Kartentypen erscheinen als Hinweiskarte und brechen das
   Dashboard nicht.
-- Automatisch erzeugte Dashboards: `original-states` (die Standard-Übersicht), `map` und `areas` (Bereiche)
-  werden nativ erzeugt, ebenso das Energie-Panel. Das neue Home-Panel (`home`) und die Abschnitts-Strategien
-  folgen.
+- Automatisch erzeugte Dashboards werden nativ erzeugt: `original-states` (die Standard-Übersicht), `map`,
+  `areas` (Bereiche), das Home-Panel mit Bereichs-Unteransichten, die Panels Beleuchtung, Raumklima,
+  Sicherheit, Wartung und Energie sowie die Abschnitts-Strategien `common-controls`, `device` und `entities`.
+  Strategien aus Erweiterungen (`custom:…`) zeigen einen Hinweis.
 - Energie: Gruppierung nach Etagen im Sankey und die Kombinieren-Option der Zeitraumauswahl fehlen; das
   Verteilungsdiagramm ist vereinfacht.
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht

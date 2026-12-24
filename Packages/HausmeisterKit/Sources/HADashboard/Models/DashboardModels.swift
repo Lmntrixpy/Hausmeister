@@ -23,6 +23,9 @@ public struct DashboardSummary: Sendable, Hashable, Identifiable {
         case storage, yaml, unknown
         /// The energy panel, generated natively from the energy preferences.
         case energy
+        /// A built-in strategy panel (`home`, `light`, `climate`, `security`, `maintenance`),
+        /// generated natively like the frontend's panel of the same name.
+        case panel
     }
 
     public init(urlPath: String, title: String, icon: String?, mode: Mode, requireAdmin: Bool, showInSidebar: Bool) {
