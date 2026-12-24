@@ -209,6 +209,17 @@ Frontend selbst.
   aus `finishes_at` per `TimelineView`; Aktionen über die `timer_list`-Dienste. Ohne Testgerät nicht live
   geprüft.
 
+**ADR-24 – Detailansichten mit Verlauf.**
+- **Wie im Frontend (`ha-more-info-history`):** Entitäten mit `state_class` nutzen Langzeitstatistiken
+  (24 Std. in 5 Minuten, 7 Tage stündlich, 30 Tage täglich; Mittelwert mit Min/Max-Band), andere den
+  Zustandsverlauf (`history/history_during_period`). Eine Stunde nutzt immer den Verlauf, weil er feiner ist.
+  Nicht numerische Entitäten erscheinen als Zeitleiste. Szenen, Skripte, Buttons u. Ä. haben keinen Verlauf.
+- **Erweiterung gegenüber HA:** Zeitraumwahl, Blättern und eine Werteanzeige beim Berühren
+  (`chartXSelection`). Die Detailansicht zeigt im Frontend nur 24 Stunden.
+- **Graph-Karten:** `history-graph` und `statistics-graph` öffnen `GraphDetailSheet` mit allen Entitäten der
+  Karte, der passenden Zeitspanne (`hours_to_show` / `days_to_show`) und Links in die Details. Bei nur einer
+  Entität eines Verlaufsgraphen öffnen sich direkt deren Details.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

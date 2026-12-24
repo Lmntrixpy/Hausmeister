@@ -2,17 +2,34 @@ import HACore
 import HADashboard
 import SwiftUI
 
-/// Native "more info" dialog: live state, primary control and attributes.
+/// Native "more info" dialog: live state, primary control, history and attributes.
 struct MoreInfoSheet: View {
     @Environment(DashboardContext.self) private var context
     @Environment(\.dismiss) private var dismiss
     let entityID: String
 
     var body: some View {
+        NavigationStack {
+            MoreInfoContent(entityID: entityID)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// The content of the more-info dialog; also pushed from the graph detail.
+struct MoreInfoContent: View {
+    @Environment(DashboardContext.self) private var context
+    let entityID: String
+    @State private var range: HistoryRange = .day
+    @State private var end = Date()
+
+    var body: some View {
         let state = context.entities.state(entityID)
         let domain = HAEntityID.domain(of: entityID)
         let translations = context.client.translations
-        NavigationStack {
             Form {
                 Section {
                     VStack(spacing: 10) {
@@ -48,6 +65,13 @@ struct MoreInfoSheet: View {
                         }
                     }
                 }
+                if Self.hasHistory(domain) {
+                    Section("Verlauf") {
+                        HistoryRangeControls(range: $range, end: $end)
+                        DetailedHistoryChart(entities: [GraphEntity(entityID: entityID, name: nil, color: nil)], range: range, end: end, chartHeight: 200)
+                            .padding(.vertical, 4)
+                    }
+                }
                 if let attributes = state?.attributes, !attributes.isEmpty {
                     Section("Attribute") {
                         ForEach(attributes.keys.sorted().filter { !Self.hidden.contains($0) }, id: \.self) { key in
@@ -65,12 +89,12 @@ struct MoreInfoSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
-            }
             .onChange(of: state) { context.stateDidChange(entityID) }
-        }
-        .presentationDetents([.medium, .large])
+    }
+
+    /// Domains the frontend shows no history for (`DOMAINS_NO_INFO` / stateless ones).
+    nonisolated static func hasHistory(_ domain: String) -> Bool {
+        !["scene", "script", "button", "input_button", "event", "automation", "update", "image", "camera", "notify", "tts", "stt", "conversation", "assist_satellite"].contains(domain)
     }
 
     static let hidden: Set<String> = ["friendly_name", "icon", "entity_picture", "supported_features", "supported_color_modes", "attribution"]

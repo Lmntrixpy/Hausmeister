@@ -64,6 +64,10 @@ struct HistoryGraphCardView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .cardSurface(padding: 14)
+        .contentShape(Rectangle())
+        .onTapGesture { context.showGraphDetail(title: card["title"]?.stringValue, entities: entities, statistics: false, hours: hours) }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Öffnet den detaillierten Verlauf")
         .task(id: "\(entities.map(\.entityID))|\(hours)|\(context.client.connectionEpoch)") {
             while !Task.isCancelled {
                 let end = Date()
@@ -141,7 +145,9 @@ struct StateTimeline: View {
                 ForEach(Array(points.enumerated()), id: \.offset) { index, point in
                     let from = max(point.lastChanged, start)
                     let to = index + 1 < points.count ? points[index + 1].lastChanged : end
-                    let state = HAEntityState(entityID: entity.entityID, state: point.state)
+                    // Current attributes (device class, unit) so states are translated like now.
+                    let state = HAEntityState(entityID: entity.entityID, state: point.state,
+                                              attributes: context.entities.state(entity.entityID)?.attributes ?? [:])
                     BarMark(xStart: .value("Von", from), xEnd: .value("Bis", to), y: .value("Entität", name))
                         .foregroundStyle(HAColor.isActive(state) ? context.stateColor(state, entityID: entity.entityID) : Color.secondary.opacity(0.35))
                         .cornerRadius(3)
@@ -225,6 +231,10 @@ struct StatisticsGraphCardView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .cardSurface(padding: 14)
+        .contentShape(Rectangle())
+        .onTapGesture { context.showGraphDetail(title: card["title"]?.stringValue, entities: entities, statistics: true, hours: days * 24) }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Öffnet die detaillierte Statistik")
         .task(id: "\(entities.map(\.entityID))|\(days)|\(context.client.connectionEpoch)") {
             let period = Self.period(card["period"]?.stringValue, days: days)
             while !Task.isCancelled {

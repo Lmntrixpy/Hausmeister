@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks commits that put signing settings into the Xcode project.
+# Team and bundle ID belong in Config/Signing.local.xcconfig (git-ignored); see README.
+project="HaNative.xcodeproj/project.xcproj"
+git diff --cached --quiet -- "$project" && exit 0
+if git diff --cached -U0 -- "$project" | grep -E '^\+' | grep -q -E '"(DEVELOPMENT_TEAM|PRODUCT_BUNDLE_IDENTIFIER)"'; then
+    echo "pre-commit: $project enthält DEVELOPMENT_TEAM oder PRODUCT_BUNDLE_IDENTIFIER." >&2
+    echo "Diese Werte gehören in Config/Signing.local.xcconfig. Zurücksetzen mit:" >&2
+    echo "  git checkout $project   (oder die Zeilen entfernen und neu stagen)" >&2
+    exit 1
+fi
+exit 0

@@ -51,6 +51,10 @@ public struct LovelaceViewRenderer: View {
             MoreInfoSheet(entityID: target.entityID)
                 .environment(context)
         }
+        .sheet(item: $context.graphDetail) { target in
+            GraphDetailSheet(target: target)
+                .environment(context)
+        }
         .confirmationDialog(
             context.pendingConfirmation?.text ?? "",
             isPresented: Binding(get: { context.pendingConfirmation != nil }, set: { if !$0 { context.pendingConfirmation = nil } }),

@@ -27,6 +27,9 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Echte Steuerung:** Schalten, Dimmen, Farben, Temperatur, Medien, Szenen, Skripte und Automationen,
   jeweils über die passenden Home-Assistant-Dienste. Den neuen Zustand liefert Home Assistant, die App
   simuliert nichts.
+- **Detailansicht:** Ein Tipp auf eine Karte öffnet wie in Home Assistant die Details der Entität mit
+  Verlauf (1 Std. bis 30 Tage, Statistiken mit Min/Max-Band für Sensoren mit `state_class`, Werte beim
+  Berühren des Graphen). Verlaufs- und Statistik-Graphen öffnen eine große Ansicht aller ihrer Entitäten.
 - **Live-Updates:** `state_changed` aktualisiert nur die betroffene Karte. Die Verbindung wird nach
   Unterbrechungen automatisch wiederhergestellt.
 - **Andere Custom Cards:** Laufen in einer isolierten WebView mit der offiziellen Frontend-Runtime und dem
@@ -77,6 +80,13 @@ cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
 
 Wähle das Team nicht im Signing-Tab von Xcode aus: Xcode schreibt es sonst wieder in `project.xcproj`. Für den
 Simulator ist kein Team nötig.
+
+Ein Pre-commit-Hook in `.githooks/` blockiert Commits, die Team oder Bundle-ID in die Projektdatei schreiben.
+Einmal pro Klon aktivieren:
+
+```sh
+git config core.hooksPath .githooks
+```
 
 Für Adressen im lokalen Netz per `http://` erlaubt `Config/Info.plist` unverschlüsselte Verbindungen, weil die
 Adresse erst zur Laufzeit feststeht.

@@ -54,6 +54,8 @@ public final class DashboardContext {
 
     /// Entity shown in the more-info sheet.
     public var moreInfoEntity: MoreInfoTarget?
+    /// Graph card opened in the full-size detail view.
+    public var graphDetail: GraphDetailTarget?
     /// Hash (`#kitchen`) of the Bubble Card pop-up currently presented as a sheet.
     public var presentedPopup: PopupTarget?
     public var pendingConfirmation: PendingConfirmation?
@@ -73,6 +75,31 @@ public final class DashboardContext {
     public struct MoreInfoTarget: Identifiable, Equatable {
         public let entityID: String
         public var id: String { entityID }
+    }
+
+    public struct GraphDetailTarget: Identifiable, Equatable {
+        public struct Entity: Equatable {
+            public let entityID: String
+            public let name: JSONValue?
+            public let color: String?
+        }
+        public let title: String?
+        public let entities: [Entity]
+        /// `statistics-graph`: long-term statistics for every range.
+        public let statistics: Bool
+        let range: HistoryRange
+        public var id: String { entities.map(\.entityID).joined(separator: ",") + (statistics ? "|stat" : "") }
+    }
+
+    /// Opens the full-size graph detail for a graph card's entities.
+    func showGraphDetail(title: String?, entities: [GraphEntity], statistics: Bool, hours: Double) {
+        guard !entities.isEmpty else { return }
+        if entities.count == 1, !statistics {
+            moreInfoEntity = MoreInfoTarget(entityID: entities[0].entityID)
+            return
+        }
+        graphDetail = GraphDetailTarget(title: title, entities: entities.map { .init(entityID: $0.entityID, name: $0.name, color: $0.color) },
+                                        statistics: statistics, range: .closest(hours: hours))
     }
 
     /// Render `custom:` cards with the official frontend (web view) even where a native version

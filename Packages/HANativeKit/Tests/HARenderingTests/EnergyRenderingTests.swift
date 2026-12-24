@@ -46,3 +46,35 @@ struct EnergyCollectionPeriodTests {
         #expect(calendar.component(.day, from: month.end) == 31)
     }
 }
+
+@Suite("Detailed history")
+struct DetailedHistoryTests {
+    private let t0 = Date(timeIntervalSince1970: 1_767_225_600)
+
+    @Test func picksTheClosestRange() {
+        #expect(HistoryRange.closest(hours: 24) == .day)
+        #expect(HistoryRange.closest(hours: 2) == .hour)
+        #expect(HistoryRange.closest(hours: 24 * 5) == .week)
+        #expect(HistoryRange.closest(hours: 24 * 90) == .month)
+        #expect(HistoryRange.hour.statisticPeriod == nil && HistoryRange.week.statisticPeriod == "hour")
+    }
+
+    @Test func looksUpValuesAtATime() {
+        let history = [HAHistoryPoint(state: "20.5", lastChanged: t0), HAHistoryPoint(state: "unavailable", lastChanged: t0 + 600),
+                       HAHistoryPoint(state: "21", lastChanged: t0 + 1200)]
+        #expect(DetailedHistoryChart.value(at: t0 + 300, in: history) == 20.5)
+        #expect(DetailedHistoryChart.value(at: t0 + 900, in: history) == nil)
+        #expect(DetailedHistoryChart.value(at: t0 - 1, in: history) == nil)
+        let points = DetailedHistoryChart.numericPoints(history, end: t0 + 3600)
+        #expect(points.map(\.value) == [20.5, 21, 21])
+        #expect(points.last?.date == t0 + 3600)
+        let rows = [HAStatisticPoint(start: t0, mean: 1), HAStatisticPoint(start: t0 + 300, mean: 2)]
+        #expect(DetailedHistoryChart.row(at: t0 + 299, in: rows)?.mean == 1)
+        #expect(DetailedHistoryChart.row(at: t0 + 400, in: rows)?.mean == 2)
+    }
+
+    @Test func skipsHistoryForStatelessDomains() {
+        #expect(MoreInfoContent.hasHistory("sensor"))
+        #expect(!MoreInfoContent.hasHistory("scene"))
+    }
+}
