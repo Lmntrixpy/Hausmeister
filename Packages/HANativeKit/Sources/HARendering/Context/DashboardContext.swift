@@ -108,6 +108,7 @@ public final class DashboardContext {
 
     /// Energy collections of this dashboard by key (shared period of the energy cards).
     @ObservationIgnored var energyCollections: [String: EnergyCollection] = [:]
+    @ObservationIgnored var adminStatus: AdminStatus?
 
     /// Theme of the view currently shown (set by `LovelaceViewRenderer`).
     public internal(set) var palette: ThemePalette = .standard

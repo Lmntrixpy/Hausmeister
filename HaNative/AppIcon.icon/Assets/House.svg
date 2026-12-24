@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- House silhouette: roof and body as one shape with rounded joins. -->
+  <path d="M512 226 L812 478 L742 478 L742 782 L282 782 L282 478 L212 478 Z"
+        fill="#FFFFFF" stroke="#FFFFFF" stroke-width="56" stroke-linejoin="round"/>
+</svg>

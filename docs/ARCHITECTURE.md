@@ -229,6 +229,26 @@ Frontend selbst.
   sie nicht zu den Backend-Übersetzungen gehören, die die App lädt.
 - **Energie:** Eigene Collection `energy_home_dashboard`, fest auf heute, wie im Frontend.
 
+**ADR-26 – Admin-Karten.**
+- **Daten:** Reparaturen über `repairs/list_issues`, neu geladen (500 ms entprellt) bei
+  `repairs_issue_registry_updated`, ohne ignorierte. Entdeckte Geräte über `config_entries/flow/subscribe`
+  (nur Admins, sonst `unauthorized`), gefiltert auf `DISCOVERY_SOURCES`. Titel aus den Backend-Übersetzungen
+  der Kategorien `issues` und `title`.
+- **Sichtbarkeit:** Wie im Frontend nur für Administratoren, mit `hide_empty` nur solange es Einträge gibt.
+  Ein gemeinsames `AdminStatus` im `DashboardContext` hält die Abos, damit `CardVisibility` ausgeblendete
+  Karten aus dem Raster nimmt.
+- **Tippen:** Ohne eigene `tap_action` öffnet die Karte eine native Liste. Reparaturen beheben und Geräte
+  einrichten sind Datenfluss-Assistenten des Frontends; die Liste verlinkt dorthin.
+
+**ADR-27 – App-Icon.**
+- **Format:** `HaNative/AppIcon.icon` aus Icon Composer (iOS 26+): zwei SVG-Ebenen (Haus, Kacheln) auf einem
+  Verlauf. Das System rendert daraus Liquid Glass sowie die Varianten Dunkel, Klar und Getönt.
+- **Motiv:** Eigenes Motiv statt des Home-Assistant-Logos (Marke der Open Home Foundation): ein Haus mit
+  einem Raster aus Dashboard-Kacheln, eine davon „eingeschaltet“. Ohne Text, zentriert, nach den
+  Human Interface Guidelines für App-Icons.
+- **Prüfen:** `ictool HaNative/AppIcon.icon --export-image …` (in Icon Composer enthalten) rendert alle
+  Varianten ohne Xcode.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

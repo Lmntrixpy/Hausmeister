@@ -78,6 +78,8 @@ public struct CardRegistry {
         registry.register("entity-filter") { AnyView(EntityFilterCardView(card: $0)) }
         registry.register("timer-list") { AnyView(TimerListCardView(card: $0)) }
         registry.register("home-summary") { AnyView(HomeSummaryCardView(card: $0)) }
+        registry.register("repairs") { AnyView(AdminSummaryCardView(card: $0, kind: .repairs)) }
+        registry.register("discovered-devices") { AnyView(AdminSummaryCardView(card: $0, kind: .discovered)) }
         registry.registerEnergyCards()
         registry.registerCustomCards()
         return registry
@@ -177,6 +179,10 @@ enum CardVisibility {
             return !EntityFilter.isHidden(card, context: context)
         case "energy-compare":
             return context.energyCollection(for: card).compare != .none
+        case "repairs":
+            return context.isAdminCardVisible(card, kind: .repairs)
+        case "discovered-devices":
+            return context.isAdminCardVisible(card, kind: .discovered)
         default:
             return true
         }
