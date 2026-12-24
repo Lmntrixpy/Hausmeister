@@ -2,10 +2,10 @@
 //
 // Put your own values in Config/Signing.local.xcconfig (ignored by git), e.g.
 //   DEVELOPMENT_TEAM = ABCDE12345
-//   PRODUCT_BUNDLE_IDENTIFIER = com.example.HaNative
+//   PRODUCT_BUNDLE_IDENTIFIER = com.example.Hausmeister
 // Copy Config/Signing.local.xcconfig.example to start. Do not pick the team in
 // Xcode's Signing tab: Xcode would write it into project.xcproj again.
 
-PRODUCT_BUNDLE_IDENTIFIER = io.github.lmntrixpy.HaNative
+PRODUCT_BUNDLE_IDENTIFIER = io.github.lmntrixpy.Hausmeister
 
 #include? "Signing.local.xcconfig"

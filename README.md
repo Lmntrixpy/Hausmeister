@@ -1,4 +1,4 @@
-# HA Native
+# Hausmeister
 
 Eine native iOS- und iPadOS-App für [Home Assistant](https://www.home-assistant.io), die deine vorhandenen
 Lovelace-Dashboards live lädt und mit SwiftUI darstellt. Sie ist kein Web-Wrapper: Layout, Reihenfolge und
@@ -71,12 +71,12 @@ Es gibt keine Abhängigkeiten von Drittanbietern.
 ## Loslegen
 
 ```sh
-git clone https://github.com/Lmntrixpy/HaNative.git
-cd HaNative
-open HaNative.xcodeproj
+git clone https://github.com/Lmntrixpy/Hausmeister.git
+cd Hausmeister
+open Hausmeister.xcodeproj
 ```
 
-Wähle das Schema **HaNative** und einen iPhone- oder iPad-Simulator und starte die App. Beim ersten Start gibst
+Wähle das Schema **Hausmeister** und einen iPhone- oder iPad-Simulator und starte die App. Beim ersten Start gibst
 du die externe und/oder lokale Adresse deines Servers ein und meldest dich an. Die Zugangsdaten liegen nur im
 Schlüsselbund des Geräts. Abmelden widerruft den Token auf dem Server.
 
@@ -106,22 +106,22 @@ Adresse erst zur Laufzeit feststeht.
 ## Tests
 
 Die gesamte Logik (Netzwerk, Parser, Layout-Engine, Synchronisierung, Themes) liegt im lokalen Package
-`Packages/HANativeKit` und lässt sich ohne Simulator testen:
+`Packages/HausmeisterKit` und lässt sich ohne Simulator testen:
 
 ```sh
-cd Packages/HANativeKit
+cd Packages/HausmeisterKit
 swift test
 ```
 
 Optional prüft ein Test den Parser gegen den Export einer echten Instanz:
-`HANATIVE_FIXTURE=/pfad/zu/export.json swift test`. Solche Exporte enthalten private Daten und gehören nicht
+`HAUSMEISTER_FIXTURE=/pfad/zu/export.json swift test`. Solche Exporte enthalten private Daten und gehören nicht
 ins Repository.
 
 ## Aufbau
 
 ```
-HaNative/                 App: Komposition, Navigation, Einstellungen, Onboarding
-Packages/HANativeKit/
+Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding
+Packages/HausmeisterKit/
   HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen
   HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine
   HARendering/            SwiftUI-Karten, Karten-Registry, Layouts, Custom-Card-Runtime, Designsystem

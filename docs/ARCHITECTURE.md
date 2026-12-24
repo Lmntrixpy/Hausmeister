@@ -1,14 +1,14 @@
-# HA Native – Architektur
+# Hausmeister – Architektur
 
 ## Struktur
 
 ```
-HaNative/                     App-Target (nur UI + Komposition)
-  App/                        HaNativeApp, AppModel (DI / Composition Root), RootView, NetworkMonitor
+Hausmeister/                     App-Target (nur UI + Komposition)
+  App/                        HausmeisterApp, AppModel (DI / Composition Root), RootView, NetworkMonitor
   Persistence/                ServerStore (nicht-geheime Serverkonfiguration, UserDefaults)
   Features/                   Onboarding, Main, Dashboard, Entities, Settings
 Config/Info.plist             ATS-Ausnahmen (HTTP im LAN)
-Packages/HANativeKit/         lokales Swift-6-Package, per `swift test` testbar
+Packages/HausmeisterKit/         lokales Swift-6-Package, per `swift test` testbar
   HACore/                     JSON, Authentication, Networking, API (REST), WebSocket, Models, Entities, Session
   HADashboard/                Models, Parser, Repository, Synchronization,
                               LayoutEngine (CardSizing, GridAutoPlacement, SectionsViewMetrics, Masonry),
@@ -30,7 +30,7 @@ concurrency) bräuchte es `@preconcurrency`/`@unchecked`-Wrapper. Der eigene `HA
 
 **ADR-2 – Nativer OAuth-Login-Flow.** Statt einer Weboberfläche läuft der Login-Flow von HA
 (`/auth/providers`, `/auth/login_flow`, PKCE S256) nativ, danach `/auth/token` (Code → Access/Refresh Token).
-Die `client_id` liegt auf dem Origin des Servers (`<origin>/hanative-ios/`). HA akzeptiert das laut
+Die `client_id` liegt auf dem Origin des Servers (`<origin>/hausmeister-ios/`). HA akzeptiert das laut
 `indieauth.verify_redirect_uri`, ohne eine externe Seite abzurufen, weil die `redirect_uri` denselben Host
 hat. Das Web-Frontend macht es genauso. MFA-Schritte und andere Provider werden über das generische
 `data_schema` gerendert. Alternativ wird ein Long-Lived Access Token unterstützt.
@@ -243,12 +243,12 @@ Frontend selbst.
   einrichten sind Datenfluss-Assistenten des Frontends; die Liste verlinkt dorthin.
 
 **ADR-27 – App-Icon.**
-- **Format:** `HaNative/AppIcon.icon` aus Icon Composer (iOS 26+): zwei SVG-Ebenen (Haus, Kacheln) auf einem
+- **Format:** `Hausmeister/AppIcon.icon` aus Icon Composer (iOS 26+): zwei SVG-Ebenen (Haus, Kacheln) auf einem
   Verlauf. Das System rendert daraus Liquid Glass sowie die Varianten Dunkel, Klar und Getönt.
 - **Motiv:** Eigenes Motiv statt des Home-Assistant-Logos (Marke der Open Home Foundation): ein Haus mit
   einem Raster aus Dashboard-Kacheln, eine davon „eingeschaltet“. Ohne Text, zentriert, nach den
   Human Interface Guidelines für App-Icons.
-- **Prüfen:** `ictool HaNative/AppIcon.icon --export-image …` (in Icon Composer enthalten) rendert alle
+- **Prüfen:** `ictool Hausmeister/AppIcon.icon --export-image …` (in Icon Composer enthalten) rendert alle
   Varianten ohne Xcode.
 
 **ADR-28 – Automationen, Szenen und Skripte ausführen.**
@@ -263,7 +263,7 @@ Frontend selbst.
 **ADR-29 – Sprachen und Willkommensbildschirm.**
 - **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache (`CFBundleLocalizations`).
   Andere Sprachen fallen auf Englisch zurück (`DEVELOPMENT_LANGUAGE = en`).
-- **Ein String Catalog:** `HaNative/Localizable.xcstrings` im App-Target, Schlüssel sind die deutschen
+- **Ein String Catalog:** `Hausmeister/Localizable.xcstrings` im App-Target, Schlüssel sind die deutschen
   Texte. SwiftUI-Literale in den Package-Views lösen aus `Bundle.main` auf; `String`-Texte im Package
   nutzen `String(localized:)`, das ebenfalls `Bundle.main` liest. So gibt es nur eine Übersetzungsdatei.
 - **Mengen:** Einzahl und Mehrzahl stehen als ganze Sätze im Code („1 Problem“ / „%lld Probleme“), weil
@@ -272,14 +272,14 @@ Frontend selbst.
   Server (`frontend/get_translations` mit `Bundle.main.preferredLocalizations`).
 - **Gespeicherte Werte sind sprachunabhängig:** Akzentfarben werden über eine feste ID gespeichert
   (`system:purple`), alte deutsche Namen werden weiter gelesen.
-- **Willkommensbildschirm:** Erscheint einmal vor der ersten Einrichtung (`HANative.welcomeSeen`),
+- **Willkommensbildschirm:** Erscheint einmal vor der ersten Einrichtung (`Hausmeister.welcomeSeen`),
   mit App-Icon und drei Punkten nach dem Muster der Apple-Onboarding-Bildschirme.
 
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):
 ```
-"packages": [ { "kind": "local", "path": "Packages/HANativeKit" } ],
+"packages": [ { "kind": "local", "path": "Packages/HausmeisterKit" } ],
 target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
         "package-product-members": [ { "build-phase": { "build-phase": "frameworks" }, "product-name": "HACore" } ]
 ```
@@ -287,7 +287,7 @@ target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
 
 Eine xcconfig als Basis einer Konfiguration heißt im neuen Format `specialized-configurations` und die
 Datei muss im Gruppenbaum stehen. Am einfachsten setzt man das mit dem mitgelieferten Werkzeug
-`xcrun xcodeproj` (`group add`, `group add-file`, `config set … --target HaNative`):
+`xcrun xcodeproj` (`group add`, `group add-file`, `config set … --target Hausmeister`):
 ```
 "specialized-configurations": [ { "name": "Debug", "file": "Config/Signing.xcconfig" }, … ]
 ```
@@ -297,7 +297,7 @@ Target-Einstellungen gehen der xcconfig vor. Deshalb stehen `DEVELOPMENT_TEAM` u
 
 ## Tests
 
-`cd Packages/HANativeKit && swift test`: 57 Tests (Parser, Stable IDs, Diff, Repository/Sync, WebSocket
+`cd Packages/HausmeisterKit && swift test`: 57 Tests (Parser, Stable IDs, Diff, Repository/Sync, WebSocket
 inkl. Reconnect/Replay, Auth/Refresh, REST, Entity Store).
 
 **ADR-19 – Start-Dashboard und Offline-Start.**
