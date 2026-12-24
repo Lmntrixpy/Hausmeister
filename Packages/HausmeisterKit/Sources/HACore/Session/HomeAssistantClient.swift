@@ -217,8 +217,11 @@ public final class HomeAssistantClient {
         let language = Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? fallbackLanguage ?? "en"
         guard translations.language != language || translations == .empty else { return }
         do {
+            async let titlesJSON = connection.send(["type": "frontend/get_translations", "language": .string(language), "category": "title"])
             let json = try await connection.send(["type": "frontend/get_translations", "language": .string(language), "category": "entity_component"])
-            translations = HATranslations(language: language, json: json)
+            let titles = ((try? await titlesJSON)?["resources"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
+            translations = HATranslations(language: language, resources: ((json["resources"]?.objectValue ?? [:]).compactMapValues(\.stringValue))
+                .merging(titles) { current, _ in current })
         } catch {
             HALog.entities.error("Loading translations failed: \(error.localizedDescription, privacy: .public)")
         }
@@ -293,9 +296,11 @@ public final class HomeAssistantClient {
             async let entitiesJSON = connection.send(["type": "config/entity_registry/list_for_display"], timeout: .seconds(60))
             async let devicesJSON = connection.send(["type": "config/device_registry/list"], timeout: .seconds(60))
             async let areasJSON = connection.send(["type": "config/area_registry/list"])
+            async let floorsJSON = connection.send(["type": "config/floor_registry/list"])
             let (e, d) = try await (entitiesJSON, devicesJSON)
             let a = (try? await areasJSON) ?? []
-            let parsed = await Task.detached { HARegistry(entitiesForDisplay: e, devices: d, areas: a) }.value
+            let f = (try? await floorsJSON) ?? []
+            let parsed = await Task.detached { HARegistry(entitiesForDisplay: e, devices: d, areas: a, floors: f) }.value
             if parsed != registry { registry = parsed }
         } catch {
             HALog.entities.error("Loading registries failed: \(error.localizedDescription, privacy: .public)")

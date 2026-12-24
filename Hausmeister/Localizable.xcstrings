@@ -678,6 +678,29 @@
         }
       }
     },
+    "Abdeckungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdeckungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Covers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvertures"
+          }
+        }
+      }
+    },
     "Abgebrochen." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -858,6 +881,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exécuter l’action ?"
+          }
+        }
+      }
+    },
+    "Aktionen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions"
           }
         }
       }
@@ -1203,6 +1249,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sécurisé"
+          }
+        }
+      }
+    },
+    "Andere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Others"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres"
+          }
+        }
+      }
+    },
+    "Andere Bereiche" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Bereiche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other areas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres pièces"
           }
         }
       }
@@ -1617,6 +1709,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À jour"
+          }
+        }
+      }
+    },
+    "Auf dieser Seite kannst du deine Geräte steuern, allerdings scheinst du noch keine Geräte eingerichtet zu haben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dieser Seite kannst du deine Geräte steuern, allerdings scheinst du noch keine Geräte eingerichtet zu haben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This page allows you to control your devices, however it looks like you have no devices set up yet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette page vous permet de contrôler vos appareils, mais il semble que vous n'ayez encore configuré aucun appareil."
           }
         }
       }
@@ -2169,6 +2284,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autorisations"
+          }
+        }
+      }
+    },
+    "Bereich nicht gefunden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich nicht gefunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area not found"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pièce introuvable"
+          }
+        }
+      }
+    },
+    "Bereiche" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereiche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Areas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pièces"
           }
         }
       }
@@ -3530,6 +3691,29 @@
         }
       }
     },
+    "Energieverteilung heute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energieverteilung heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energy distribution today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribution d'énergie aujourd'hui"
+          }
+        }
+      }
+    },
     "Entdeckte Geräte" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4657,6 +4841,29 @@
         }
       }
     },
+    "Helfer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helfer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helpers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrées"
+          }
+        }
+      }
+    },
     "Hell" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4818,6 +5025,29 @@
         }
       }
     },
+    "Home Assistant ist beim Laden deiner Konfiguration auf Probleme gestoßen und wird jetzt im Wiederherstellungsmodus ausgeführt. Wirf einen Blick auf das Fehlerprotokoll, um zu sehen, was schiefgelaufen ist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant ist beim Laden deiner Konfiguration auf Probleme gestoßen und wird jetzt im Wiederherstellungsmodus ausgeführt. Wirf einen Blick auf das Fehlerprotokoll, um zu sehen, was schiefgelaufen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant ran into trouble while loading your configuration and is now running in recovery mode. Take a look at the error log to see what went wrong."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant a rencontré des problèmes lors du chargement de votre configuration et fonctionne désormais en mode de récupération. Jetez un œil au journal des erreurs pour voir ce qui ne va pas."
+          }
+        }
+      }
+    },
     "Home Assistant ist unter keiner der angegebenen Adressen erreichbar." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4883,6 +5113,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Home Assistant ne signale aucune réparation en attente."
+          }
+        }
+      }
+    },
+    "Home Assistant wird gestartet, bitte warten …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant wird gestartet, bitte warten …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant is starting, please wait…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant est en train de démarrer, veuillez patienter…"
           }
         }
       }
@@ -5830,6 +6083,29 @@
         }
       }
     },
+    "Konfigurationsfehler" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurationsfehler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur de configuration"
+          }
+        }
+      }
+    },
     "Kontakt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5918,6 +6194,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus froid"
+          }
+        }
+      }
+    },
+    "Landkarte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Landkarte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte"
           }
         }
       }
@@ -6286,6 +6585,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maximum"
+          }
+        }
+      }
+    },
+    "Mediaplayer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediaplayer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media players"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecteurs multimédias"
           }
         }
       }
@@ -8452,6 +8774,52 @@
         }
       }
     },
+    "Unbenannter Dienst" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbenannter Dienst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed service"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service sans nom"
+          }
+        }
+      }
+    },
+    "Unbenanntes Gerät" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbenanntes Gerät"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil sans nom"
+          }
+        }
+      }
+    },
     "Unerwartete Antwort von Home Assistant: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9487,6 +9855,29 @@
         }
       }
     },
+    "Wiederherstellungsmodus aktiviert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellungsmodus aktiviert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery mode activated"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de récupération activé"
+          }
+        }
+      }
+    },
     "Willkommen bei Hausmeister" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9506,6 +9897,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bienvenue dans Hausmeister"
+          }
+        }
+      }
+    },
+    "Willkommen zuhause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen zuhause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome Home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue à la maison"
           }
         }
       }
@@ -9828,6 +10242,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aller au tableau de bord Énergie"
+          }
+        }
+      }
+    },
+    "Zur Integrationen-Seite gehen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Integrationen-Seite gehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the integrations page"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aller sur la page des intégrations"
           }
         }
       }

@@ -275,6 +275,23 @@ Frontend selbst.
 - **Willkommensbildschirm:** Erscheint einmal vor der ersten Einrichtung (`Hausmeister.welcomeSeen`),
   mit App-Icon und drei Punkten nach dem Muster der Apple-Onboarding-Bildschirme.
 
+**ADR-30 – Automatisch erzeugte Dashboards (Strategien).**
+- **Vorbild:** `expandLovelaceConfigStrategies` im Frontend. Dashboard-, View- und Section-Strategien werden
+  nacheinander aufgelöst und jeweils als `{...basis, ...erzeugt}` zusammengeführt. Das Ergebnis ist eine
+  normale Lovelace-Konfiguration, die durch denselben Parser und dieselben Karten läuft wie ein
+  gespeichertes Dashboard.
+- **Portiert:** `original-states` (`generate-lovelace-config.ts`), `map`, `areas` mit `areas-overview` und
+  `area`, dazu `generateEntityFilter` und die `supportsXCardFeature`-Prüfungen als `CardFeatureSupport`.
+  Iframe- und Energie-Strategie bleiben wie bisher im Parser bzw. Repository.
+- **Wann neu erzeugt wird:** `StrategyExpansionKey` aus gespeicherter Konfiguration, Registries
+  (Entitäten, Geräte, Bereiche, Etagen), der Menge der Entitäts-IDs und der Sprache. Zustandsänderungen
+  allein erzeugen nichts neu, wie im Frontend; Live-Werte kommen über die Karten. Das alte Ergebnis bleibt
+  sichtbar, bis das neue fertig ist.
+- **Neue Daten:** Etagen-Registry (`config/floor_registry/list`), Entitäts-Labels und die
+  `title`-Übersetzungen für Domainnamen („Licht“, „Sensor“), nach denen das Frontend sortiert.
+- **Neue Karten dafür:** `empty-state`, `starting`, `recovery-mode`, `error`, `entity-button` (Alias von
+  `button`) und Kopf-/Fußzeilen der Entities-Karte (`buttons`, `graph`, `picture`).
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

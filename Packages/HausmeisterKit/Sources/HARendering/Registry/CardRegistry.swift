@@ -38,6 +38,11 @@ public struct CardRegistry {
         registry.register("heading") { AnyView(HeadingCardView(card: $0)) }
         registry.register("entities") { AnyView(EntitiesCardView(card: $0)) }
         registry.register("button") { AnyView(ButtonCardView(card: $0)) }
+        registry.register("entity-button") { AnyView(ButtonCardView(card: $0)) }
+        registry.register("empty-state") { AnyView(EmptyStateCardView(card: $0)) }
+        registry.register("starting") { _ in AnyView(StartingCardView()) }
+        registry.register("recovery-mode") { _ in AnyView(RecoveryModeCardView()) }
+        registry.register("error") { AnyView(ErrorCardView(card: $0)) }
         registry.register("markdown") { AnyView(MarkdownCardView(card: $0)) }
         registry.register("vertical-stack") { AnyView(StackCardView(card: $0, axis: .vertical)) }
         registry.register("horizontal-stack") { AnyView(StackCardView(card: $0, axis: .horizontal)) }

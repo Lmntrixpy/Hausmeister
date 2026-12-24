@@ -20,6 +20,8 @@ public struct HARegistry: Sendable, Equatable {
         public var entityCategory: String? = nil
         /// Hidden in the registry (`hb`).
         public var isHidden: Bool = false
+        /// Label ids (`lb`).
+        public var labels: [String] = []
     }
 
     public struct Area: Sendable, Equatable {
@@ -30,24 +32,47 @@ public struct HARegistry: Sendable, Equatable {
         /// Sensors chosen for the area (`temperature_entity_id`, `humidity_entity_id`).
         public var temperatureEntityID: String? = nil
         public var humidityEntityID: String? = nil
+        public var floorID: String? = nil
+    }
+
+    public struct Floor: Sendable, Equatable {
+        public let id: String
+        public let name: String
+        public let icon: String?
+        public let level: Int?
+
+        public init(id: String, name: String, icon: String?, level: Int?) {
+            self.id = id
+            self.name = name
+            self.icon = icon
+            self.level = level
+        }
     }
 
     public struct Device: Sendable, Equatable {
         public let id: String
         public let name: String
         public let areaID: String?
+        /// `service` for service-type devices, nil for physical ones.
+        public var entryType: String? = nil
+        /// True when the device has neither `name_by_user` nor `name`.
+        public var isUnnamed: Bool = false
     }
 
     public private(set) var entities: [String: Entity] = [:]
     public private(set) var devices: [String: Device] = [:]
     public private(set) var areas: [String: String] = [:]
     public private(set) var areaDetails: [String: Area] = [:]
+    /// Area ids in registry order (the order set in Home Assistant).
+    public private(set) var areaOrder: [String] = []
+    /// Floors in registry order.
+    public private(set) var floors: [Floor] = []
 
     public static let empty = HARegistry()
 
     public init() {}
 
-    public init(entitiesForDisplay: JSONValue, devices: JSONValue, areas: JSONValue) {
+    public init(entitiesForDisplay: JSONValue, devices: JSONValue, areas: JSONValue, floors: JSONValue = .array([])) {
         // `ec` indexes `entity_categories` ({"0": "config", "1": "diagnostic"}).
         let categories = entitiesForDisplay["entity_categories"]?.objectValue ?? [:]
         for item in entitiesForDisplay["entities"]?.arrayValue ?? [] {
@@ -62,23 +87,34 @@ public struct HARegistry: Sendable, Equatable {
                 displayPrecision: item["dp"]?.intValue,
                 isAuxiliary: item["ec"] != nil || item["hb"]?.boolValue == true,
                 entityCategory: item["ec"].flatMap { $0.stringCoerced }.map { categories[$0]?.stringValue ?? ($0 == "0" ? "config" : "diagnostic") },
-                isHidden: item["hb"]?.boolValue == true
+                isHidden: item["hb"]?.boolValue == true,
+                labels: (item["lb"]?.arrayValue ?? []).compactMap(\.stringValue)
             )
         }
         for item in devices.arrayValue ?? [] {
             guard let id = item["id"]?.stringValue else { continue }
-            let name = item["name_by_user"]?.stringValue ?? item["name"]?.stringValue ?? id
-            self.devices[id] = Device(id: id, name: name, areaID: item["area_id"]?.stringValue)
+            let ownName = item["name_by_user"]?.stringValue ?? item["name"]?.stringValue
+            self.devices[id] = Device(id: id, name: ownName ?? id, areaID: item["area_id"]?.stringValue,
+                                      entryType: item["entry_type"]?.stringValue, isUnnamed: ownName == nil)
         }
         for item in areas.arrayValue ?? [] {
             if let id = item["area_id"]?.stringValue, let name = item["name"]?.stringValue {
                 self.areas[id] = name
                 areaDetails[id] = Area(id: id, name: name, icon: item["icon"]?.stringValue, picture: item["picture"]?.stringValue,
                                        temperatureEntityID: item["temperature_entity_id"]?.stringValue,
-                                       humidityEntityID: item["humidity_entity_id"]?.stringValue)
+                                       humidityEntityID: item["humidity_entity_id"]?.stringValue,
+                                       floorID: item["floor_id"]?.stringValue)
+                areaOrder.append(id)
             }
         }
+        for item in floors.arrayValue ?? [] {
+            guard let id = item["floor_id"]?.stringValue, let name = item["name"]?.stringValue else { continue }
+            self.floors.append(Floor(id: id, name: name, icon: item["icon"]?.stringValue, level: item["level"]?.intValue))
+        }
     }
+
+    /// Areas in registry order.
+    public var orderedAreas: [Area] { areaOrder.compactMap { areaDetails[$0] } }
 
     /// Area of an entity: its own, else its device's (like the frontend).
     public func areaID(of entityID: String) -> String? {

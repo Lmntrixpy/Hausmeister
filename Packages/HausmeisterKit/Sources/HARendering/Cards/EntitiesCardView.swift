@@ -20,6 +20,9 @@ struct EntitiesCardView: View {
         let showHeaderToggle = (card["show_header_toggle"]?.boolValue ?? true) && toggleable.count > 1
 
         VStack(alignment: .leading, spacing: 0) {
+            if let header = card["header"] {
+                CardHeaderFooterView(config: header).padding(.bottom, 8)
+            }
             if card["title"] != nil || showHeaderToggle {
                 HStack {
                     if let icon = card["icon"]?.stringValue {
@@ -39,6 +42,9 @@ struct EntitiesCardView: View {
             }
             ForEach(Array(visibleRows.enumerated()), id: \.offset) { _, row in
                 EntityRowView(row: row, stateColor: card["state_color"]?.boolValue)
+            }
+            if let footer = card["footer"] {
+                CardHeaderFooterView(config: footer)
             }
         }
         .cardSurface(padding: 14)

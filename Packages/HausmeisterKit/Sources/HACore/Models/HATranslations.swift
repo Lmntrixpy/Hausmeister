@@ -20,6 +20,9 @@ public struct HATranslations: Sendable, Equatable {
 
     public subscript(key: String) -> String? { resources[key] }
 
+    /// Name of an integration (`component.<domain>.title`), as the frontend's `domainToName`.
+    public func domainName(_ domain: String) -> String { resources["component.\(domain).title"] ?? domain }
+
     /// Human-readable state, including unit and locale-aware number formatting.
     /// - Parameter precision: the entity's display precision from the entity registry (`dp`),
     ///   applied to numeric states like the frontend does.

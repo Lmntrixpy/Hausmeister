@@ -13,15 +13,18 @@ struct DashboardScreen: View {
 
     @State private var selectedViewID: StableID?
     @State private var context: DashboardContext?
+    /// The config with its strategies expanded, for the raw config it was generated from.
+    @State private var generated: (urlPath: String, config: DashboardConfig)?
     @AppStorage(CustomCardPreference.storageKey) private var originalCustomCards = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         let document = session.dashboards.document(for: urlPath)
         let summary = session.dashboards.dashboards.first { $0.urlPath == urlPath }
-        let views = visibleViews(document.config)
+        let config = resolvedConfig(document)
+        let views = visibleViews(config)
 
-        content(document: document, views: views)
+        content(document: document, config: config, views: views)
             .navigationTitle(summary?.title ?? document.config?.title ?? urlPath)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -52,14 +55,36 @@ struct DashboardScreen: View {
                 if selectedViewID == nil || !ids.contains(selectedViewID!) { selectedViewID = ids.first }
             }
             .onChange(of: requestedView) { applyRequestedView(views) }
+            .task(id: StrategyExpansionKey(raw: document.config?.raw, client: session.client)) {
+                await expandStrategies(document.config)
+            }
+    }
+
+    /// The stored config, or its generated form while it contains strategies.
+    private func resolvedConfig(_ document: DashboardDocument) -> DashboardConfig? {
+        guard let config = document.config else { return nil }
+        guard StrategyExpander.needsExpansion(config.raw) else { return config }
+        // While a newer config regenerates, the previous result stays (no flicker).
+        return generated?.urlPath == urlPath ? generated?.config : nil
+    }
+
+    /// Generates strategy dashboards natively from the current states and registries, like
+    /// the frontend does when it shows them.
+    private func expandStrategies(_ config: DashboardConfig?) async {
+        guard let raw = config?.raw, StrategyExpander.needsExpansion(raw), session.client.entities.hasSnapshot else { return }
+        let strategyContext = StrategyContext(client: session.client)
+        let expanded = await StrategyExpander.expand(raw, context: strategyContext)
+        let parsed = await Task.detached(priority: .userInitiated) { DashboardParser().parse(expanded) }.value
+        guard !Task.isCancelled else { return }
+        generated = (urlPath, parsed)
     }
 
     @ViewBuilder
-    private func content(document: DashboardDocument, views: [ViewConfig]) -> some View {
-        if let config = document.config, let context {
+    private func content(document: DashboardDocument, config: DashboardConfig?, views: [ViewConfig]) -> some View {
+        if let config, let context {
             switch config.content {
             case .views:
-                if let view = (document.config?.views ?? []).first(where: { $0.id == selectedViewID }) ?? views.first {
+                if let view = config.views.first(where: { $0.id == selectedViewID }) ?? views.first {
                     LovelaceViewRenderer(context: context, view: view, dashboardBackground: config.background)
                         .id(view.id)
                         .refreshable { await session.dashboards.load(urlPath, force: true) }
@@ -75,6 +100,8 @@ struct DashboardScreen: View {
                     description: Text("Strategie „\(type)“. Strategie-Dashboards werden vom Frontend aus Bereichen und Entitäten erzeugt; die native Generierung ist noch nicht umgesetzt.")
                 )
             }
+        } else if document.config != nil {
+            ProgressView()
         } else if let error = document.error {
             ContentUnavailableView {
                 Label("Dashboard konnte nicht geladen werden", systemImage: "exclamationmark.triangle")
@@ -95,7 +122,7 @@ struct DashboardScreen: View {
 
     /// Resolves a requested view by `path` or index, including subviews.
     private func applyRequestedView(_ visible: [ViewConfig]) {
-        guard let requested = requestedView, let all = session.dashboards.document(for: urlPath).config?.views, !all.isEmpty else { return }
+        guard let requested = requestedView, let all = resolvedConfig(session.dashboards.document(for: urlPath))?.views, !all.isEmpty else { return }
         if let match = all.first(where: { $0.path == requested }) ?? Int(requested).flatMap({ index in all.first { $0.index == index } }) {
             selectedViewID = match.id
         }
