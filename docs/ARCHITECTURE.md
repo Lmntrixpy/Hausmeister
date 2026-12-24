@@ -237,6 +237,8 @@ Frontend selbst.
 - **Sichtbarkeit:** Wie im Frontend nur für Administratoren, mit `hide_empty` nur solange es Einträge gibt.
   Ein gemeinsames `AdminStatus` im `DashboardContext` hält die Abos, damit `CardVisibility` ausgeblendete
   Karten aus dem Raster nimmt.
+- **Einstellungen:** Admins sehen dort den Abschnitt „Verwaltung“ mit denselben Listen, unabhängig davon,
+  ob ein Dashboard die Karten nutzt (wie die Zähler an „Einstellungen“ in der HA-Seitenleiste).
 - **Tippen:** Ohne eigene `tap_action` öffnet die Karte eine native Liste. Reparaturen beheben und Geräte
   einrichten sind Datenfluss-Assistenten des Frontends; die Liste verlinkt dorthin.
 

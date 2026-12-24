@@ -8,6 +8,8 @@ import SwiftUI
 @Observable
 final class AdminStatus {
     private(set) var repairs: [HARepairsIssue]?
+    /// All issues including ignored ones, for "Ignorierte anzeigen".
+    private(set) var allRepairs: [HARepairsIssue] = []
     private(set) var discovered: [HADiscoveredFlow]?
     /// Titles of repairs (`issues`) and integration names (`title`).
     private(set) var texts: [String: String] = [:]
@@ -34,6 +36,7 @@ final class AdminStatus {
                 case .repairs:
                     for try await issues in client.subscribeRepairs() {
                         self?.repairs = HARepairsIssue.visible(issues)
+                        self?.allRepairs = issues.sorted { ($0.isIgnored ? 1 : 0, $0.severityRank) < ($1.isIgnored ? 1 : 0, $1.severityRank) }
                         await self?.loadTexts(category: "issues", domains: issues.flatMap { [$0.domain, $0.issueDomain].compactMap { $0 } })
                     }
                 case .discovered:
@@ -177,6 +180,7 @@ struct AdminListSheet: View {
     @Environment(DashboardContext.self) private var context
     @Environment(\.dismiss) private var dismiss
     let kind: AdminStatus.Kind
+    @State private var showIgnored = false
 
     var body: some View {
         let admin = context.admin
@@ -184,9 +188,10 @@ struct AdminListSheet: View {
             List {
                 switch kind {
                 case .repairs:
-                    let issues = admin.repairs ?? []
+                    let issues = showIgnored ? admin.allRepairs : admin.repairs ?? []
                     if issues.isEmpty {
                         ContentUnavailableView("Keine Probleme", systemImage: "checkmark.seal", description: Text("Home Assistant meldet keine offenen Reparaturen."))
+                            .listRowBackground(Color.clear)
                     }
                     ForEach(issues) { issue in
                         RepairRow(issue: issue, title: issue.title(admin.texts), integration: admin.integrationName(issue.issueDomain ?? issue.domain))
@@ -195,6 +200,7 @@ struct AdminListSheet: View {
                     let flows = admin.discovered ?? []
                     if flows.isEmpty {
                         ContentUnavailableView("Keine Geräte", systemImage: "dot.radiowaves.left.and.right", description: Text("Es wurden keine neuen Geräte gefunden."))
+                            .listRowBackground(Color.clear)
                     }
                     ForEach(flows) { flow in
                         let integration = admin.integrationName(flow.handler)
@@ -223,7 +229,18 @@ struct AdminListSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                if kind == .repairs, admin.allRepairs.contains(where: \.isIgnored) {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Toggle(isOn: $showIgnored.animation()) {
+                            Label("Ignorierte anzeigen", systemImage: showIgnored ? "eye" : "eye.slash")
+                        }
+                        .toggleStyle(.button)
+                        .accessibilityLabel("Ignorierte anzeigen")
+                    }
+                }
+            }
         }
         .presentationDetents([.medium, .large])
     }
@@ -257,7 +274,7 @@ private struct RepairRow: View {
                 .font(.title3)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.subheadline.weight(.medium))
-                Text(integration).font(.caption).foregroundStyle(.secondary)
+                Text(issue.isIgnored ? "\(integration) · Ignoriert" : integration).font(.caption).foregroundStyle(.secondary)
                 if let version = issue.breaksInVersion {
                     Text("Funktioniert nicht mehr ab Version \(version)").font(.caption).foregroundStyle(.red)
                 }
@@ -270,4 +287,72 @@ private struct RepairRow: View {
         }
         .padding(.vertical, 2)
     }
+}
+
+/// Admin section of the app settings: open repairs and discovered devices, like the badges
+/// on "Settings" in the Home Assistant sidebar. Shown only to administrators.
+public struct AdminSettingsSection: View {
+    @Environment(\.openURL) private var openURL
+    @State private var context: DashboardContext
+    @State private var presented: AdminStatus.Kind?
+
+    public init(client: HomeAssistantClient) {
+        _context = State(initialValue: DashboardContext(client: client, dashboardPath: "settings"))
+    }
+
+    public var body: some View {
+        if context.client.currentUser?.isAdmin == true {
+            let admin = context.admin
+            Section {
+                // Modifiers on a Section apply to each row, so the subscription and the sheet
+                // hang on a single row.
+                row(.repairs, title: "Reparaturen", symbol: "wrench.adjustable", count: admin.count(.repairs))
+                    .task(id: context.client.connectionEpoch) {
+                        admin.ensure(.repairs)
+                        admin.ensure(.discovered)
+                    }
+                    .sheet(item: $presented) { kind in
+                        AdminListSheet(kind: kind).environment(context)
+                    }
+                    .onAppear {
+                        let openURL = openURL
+                        context.openURL = { openURL($0) }
+                    }
+                row(.discovered, title: "Entdeckte Geräte", symbol: "sensor.tag.radiowaves.forward", count: admin.count(.discovered))
+            } header: {
+                Text("Verwaltung")
+            } footer: {
+                Text("Nur für Administratoren sichtbar.")
+            }
+        }
+    }
+
+    private func row(_ kind: AdminStatus.Kind, title: String, symbol: String, count: Int?) -> some View {
+        Button { presented = kind } label: {
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer()
+                if let count {
+                    if count > 0 {
+                        Text("\(count)")
+                            .font(.footnote.weight(.semibold).monospacedDigit())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .background(kind == .repairs ? Color.orange : Color.accentColor, in: Capsule())
+                            .foregroundStyle(.white)
+                    } else {
+                        Text("Keine").foregroundStyle(.secondary)
+                    }
+                } else {
+                    ProgressView()
+                }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+        }
+        .tint(.primary)
+    }
+}
+
+extension AdminStatus.Kind: Identifiable {
+    var id: String { rawValue }
 }

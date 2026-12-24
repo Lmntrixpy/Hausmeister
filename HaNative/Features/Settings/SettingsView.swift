@@ -30,6 +30,7 @@ struct SettingsView: View {
                     LabeledContent("Rolle", value: user.isOwner ? "Besitzer" : user.isAdmin ? "Administrator" : "Benutzer")
                 }
             }
+            AdminSettingsSection(client: client)
             Section {
                 Picker("Beim Start öffnen", selection: $defaultDashboard) {
                     Text(serverDefaultTitle).tag("")

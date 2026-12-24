@@ -23,7 +23,8 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
     Energie-Panel aus Home Assistant mit den Ansichten Übersicht, Strom, Gas, Wasser und Jetzt.
   - **Home-Summary:** Zusammenfassungen für Beleuchtung, Raumklima, Sicherheit, Medien, Wartung,
     Energie, Personen und Alarme, mit denselben Regeln und Texten wie in Home Assistant.
-  - **Admin-Karten:** Reparaturen und entdeckte Geräte, nur für Administratoren, mit nativer Liste.
+  - **Admin-Karten:** Reparaturen und entdeckte Geräte, nur für Administratoren, mit nativer Liste
+    (auch ignorierte Reparaturen). Dieselben Listen stehen Admins in den Einstellungen unter „Verwaltung“.
     Beheben und Hinzufügen öffnen die Assistenten in Home Assistant.
   - **Timer-Liste:** Timer eines `timer_list` anlegen, pausieren, verlängern und abbrechen, live über
     `timer_list/item/subscribe`.
