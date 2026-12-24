@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- The interface is German only. Without a declared localization iOS runs the app
+	     in English, so dates and numbers formatted by Foundation came out in English. -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>de</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+	</array>
 	<!-- Home Assistant instances are frequently reached over plain HTTP on the
 	     local network (e.g. http://192.168.x.x:8123). The URL is entered by the
 	     user at runtime, so ATS cannot be scoped to fixed domains. -->

@@ -19,6 +19,7 @@ struct MainView: View {
     enum SidebarItem: Hashable {
         case dashboard(String)
         case entities
+        case runnables(HARunnableKind)
         case settings
     }
 
@@ -35,6 +36,9 @@ struct MainView: View {
                             .id(urlPath)
                     case .entities:
                         EntityListView(client: session.client)
+                    case .runnables(let kind):
+                        RunnableListView(client: session.client, kind: kind)
+                            .id(kind)
                     case .settings:
                         SettingsView(client: session.client, dashboards: session.dashboards, defaultDashboard: $defaultDashboard)
                     case nil:
@@ -110,6 +114,13 @@ private struct DashboardSidebar: View {
                         ProgressView()
                     } else if let error = repository.listError {
                         Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Section("Ausführen") {
+                ForEach(HARunnableKind.allCases) { kind in
+                    NavigationLink(value: MainView.SidebarItem.runnables(kind)) {
+                        Label(kind.title, systemImage: RunnableListView.symbol(kind))
                     }
                 }
             }

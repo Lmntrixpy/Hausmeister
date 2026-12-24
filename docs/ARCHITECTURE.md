@@ -251,6 +251,16 @@ Frontend selbst.
 - **Prüfen:** `ictool HaNative/AppIcon.icon --export-image …` (in Icon Composer enthalten) rendert alle
   Varianten ohne Xcode.
 
+**ADR-28 – Automationen, Szenen und Skripte ausführen.**
+- **Nur Ausführen:** Die App erstellt und bearbeitet nichts; Konfiguration bleibt in Home Assistant.
+- **Dienste wie im Frontend:** `automation.trigger` mit `skip_condition: true` („Aktionen ausführen“),
+  `scene.turn_on`, `script.turn_on` und zum Abbrechen `script.turn_off`. Ob ein Skript laufen darf, folgt
+  `canRun` (Modus, `current`, `max`).
+- **Pflichtfelder:** Skripte mit `required`-Feldern in `get_services` führt das Frontend erst nach dem
+  Ausfüllen aus. Die App hat dafür kein Formular und sperrt den Knopf mit Hinweis.
+- **Sprache:** `DEVELOPMENT_LANGUAGE = de` und `CFBundleLocalizations = [de]`. Ohne deklarierte
+  Lokalisierung lief die App auf Englisch, sodass Foundation Datumsangaben englisch formatierte.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

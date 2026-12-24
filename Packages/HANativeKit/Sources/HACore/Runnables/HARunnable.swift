@@ -1,0 +1,74 @@
+import Foundation
+
+/// Automations, scenes and scripts: listed and run, never edited. Service calls follow the
+/// frontend: "Aktionen ausführen" (`triggerAutomationActions`), the script more-info run and
+/// cancel buttons, and the scene entity row.
+public enum HARunnableKind: String, CaseIterable, Sendable, Identifiable {
+    case automation, scene, script
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .automation: "Automationen"
+        case .scene: "Szenen"
+        case .script: "Skripte"
+        }
+    }
+
+    public var runTitle: String {
+        switch self {
+        case .automation: "Aktionen ausführen"
+        case .scene: "Aktivieren"
+        case .script: "Ausführen"
+        }
+    }
+
+    /// Calls the run service for one entity.
+    public func runCall(_ entityID: String) -> HAServiceCall {
+        switch self {
+        case .automation:
+            HAServiceCall(domain: "automation", service: "trigger", data: ["skip_condition": true], target: ["entity_id": .string(entityID)])
+        case .scene:
+            HAServiceCall(domain: "scene", service: "turn_on", target: ["entity_id": .string(entityID)])
+        case .script:
+            HAServiceCall(domain: "script", service: "turn_on", target: ["entity_id": .string(entityID)])
+        }
+    }
+
+    /// Stops a running script (`script.turn_off`); nil for the other kinds.
+    public func stopCall(_ entityID: String) -> HAServiceCall? {
+        self == .script ? HAServiceCall(domain: "script", service: "turn_off", target: ["entity_id": .string(entityID)]) : nil
+    }
+
+    /// Entities of this kind, without hidden ones, sorted by name like the frontend lists.
+    public func entities(in states: [HAEntityState], registry: HARegistry) -> [HAEntityState] {
+        states
+            .filter { $0.domain == rawValue && registry.entities[$0.entityID]?.isHidden != true }
+            .sorted { $0.friendlyName.localizedStandardCompare($1.friendlyName) == .orderedAscending }
+    }
+}
+
+public extension HAEntityState {
+    /// Script runs in progress (`current`).
+    var runningCount: Int { attributes["current"]?.intValue ?? (state == "on" ? 1 : 0) }
+
+    /// `canRun` of the frontend: idle, a free slot in queued/parallel mode, or `restart` mode.
+    var scriptCanRun: Bool {
+        if isUnavailable { return false }
+        let mode = attributes["mode"]?.stringValue ?? "single"
+        if state == "off" || mode == "restart" { return true }
+        if mode == "queued" || mode == "parallel" {
+            let max = attributes["max"]?.intValue ?? 10
+            return runningCount < max
+        }
+        return false
+    }
+
+    /// When it last ran: `last_triggered` for automations and scripts, the state (a timestamp)
+    /// for scenes.
+    var lastRun: Date? {
+        if domain == "scene" { return HADate.parse(state) }
+        return attributes["last_triggered"]?.stringValue.flatMap(HADate.parse)
+    }
+}

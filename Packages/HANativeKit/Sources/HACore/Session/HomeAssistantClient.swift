@@ -40,6 +40,8 @@ public final class HomeAssistantClient {
     public private(set) var lastSyncError: String?
     /// `get_services`: domain → available services. Used e.g. to decide how to toggle.
     public private(set) var services: [String: Set<String>] = [:]
+    /// Scripts (object ids) with required fields, which the frontend only runs after they are filled.
+    public private(set) var scriptsWithRequiredFields: Set<String> = []
     /// Entity state translations in the user's language.
     public private(set) var translations: HATranslations = .empty
     /// Entity / device / area registries (names, device membership), refreshed on resync.
@@ -232,6 +234,8 @@ public final class HomeAssistantClient {
             if let servicesValue = try? await servicesJSON {
                 let parsed = (servicesValue.objectValue ?? [:]).mapValues { Set(($0.objectValue ?? [:]).keys) }
                 if parsed != services { services = parsed }
+                let required = HomeAssistantClient.scriptsWithRequiredFields(servicesValue)
+                if required != scriptsWithRequiredFields { scriptsWithRequiredFields = required }
             }
             let states = await Task.detached { (statesValue.arrayValue ?? []).compactMap(HAEntityState.init(json:)) }.value
             guard !Task.isCancelled else { return }
@@ -370,5 +374,15 @@ extension HomeAssistantClient {
         if let url = URL(string: path), url.scheme != nil { return url }
         guard let base = try? await resolver.activeURL() else { return nil }
         return URL(string: path, relativeTo: base)?.absoluteURL
+    }
+}
+
+extension HomeAssistantClient {
+    /// `hasRequiredScriptFields`: script services with a field marked `required`.
+    nonisolated static func scriptsWithRequiredFields(_ services: JSONValue) -> Set<String> {
+        let scripts = services["script"]?.objectValue ?? [:]
+        return Set(scripts.compactMap { name, service in
+            (service["fields"]?.objectValue ?? [:]).values.contains { $0["required"]?.boolValue == true } ? name : nil
+        })
     }
 }

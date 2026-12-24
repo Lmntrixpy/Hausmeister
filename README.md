@@ -32,6 +32,10 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Echte Steuerung:** Schalten, Dimmen, Farben, Temperatur, Medien, Szenen, Skripte und Automationen,
   jeweils über die passenden Home-Assistant-Dienste. Den neuen Zustand liefert Home Assistant, die App
   simuliert nichts.
+- **Automationen, Szenen und Skripte:** Eigene Listen in der Seitenleiste, nach Bereich gruppiert und
+  durchsuchbar, mit „Zuletzt ausgeführt“. Nur Ausführen, kein Erstellen oder Bearbeiten: Automationen
+  führen ihre Aktionen aus (ohne Bedingungen, wie „Aktionen ausführen“ in HA), Szenen werden aktiviert,
+  laufende Skripte lassen sich stoppen. Skripte mit Pflichtfeldern bleiben gesperrt.
 - **Detailansicht:** Ein Tipp auf eine Karte öffnet wie in Home Assistant die Details der Entität mit
   Verlauf (1 Std. bis 30 Tage, Statistiken mit Min/Max-Band für Sensoren mit `state_class`, Werte beim
   Berühren des Graphen). Verlaufs- und Statistik-Graphen öffnen eine große Ansicht aller ihrer Entitäten.
