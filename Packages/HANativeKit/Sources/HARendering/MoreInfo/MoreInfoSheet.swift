@@ -1,0 +1,86 @@
+import HACore
+import HADashboard
+import SwiftUI
+
+/// Native "more info" dialog: live state, primary control and attributes.
+struct MoreInfoSheet: View {
+    @Environment(DashboardContext.self) private var context
+    @Environment(\.dismiss) private var dismiss
+    let entityID: String
+
+    var body: some View {
+        let state = context.entities.state(entityID)
+        let domain = HAEntityID.domain(of: entityID)
+        let translations = context.client.translations
+        NavigationStack {
+            Form {
+                Section {
+                    VStack(spacing: 10) {
+                        EntityIconBadge(
+                            symbol: EntityIcon.symbol(icon: nil, state: state, entityID: entityID),
+                            color: context.stateColor(state, entityID: entityID),
+                            isActive: context.pendingToggles[entityID] ?? HAColor.isActive(state),
+                            size: 72
+                        )
+                        Text(state.map { context.client.displayState($0) } ?? "—")
+                            .font(.title2.weight(.semibold))
+                            .contentTransition(.numericText())
+                        if let changed = state?.lastChanged {
+                            Text("Geändert \(changed.formatted(.relative(presentation: .named)))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
+                if ToggleResolver.toggleDomains.contains(domain), state?.isUnavailable == false {
+                    Section {
+                        Toggle("Eingeschaltet", isOn: Binding(get: { context.displayedIsOn(entityID) }, set: { _ in context.toggle(entityID) }))
+                    }
+                } else if ["scene", "script", "button", "input_button"].contains(domain) {
+                    Section {
+                        Button(domain == "scene" ? "Aktivieren" : domain == "script" ? "Ausführen" : "Drücken") {
+                            if domain == "script" {
+                                context.run(HAServiceCall(domain: "script", service: "turn_on", entityID: entityID), entity: entityID)
+                            } else {
+                                context.toggle(entityID)
+                            }
+                        }
+                    }
+                }
+                if let attributes = state?.attributes, !attributes.isEmpty {
+                    Section("Attribute") {
+                        ForEach(attributes.keys.sorted().filter { !Self.hidden.contains($0) }, id: \.self) { key in
+                            LabeledContent(translations.attributeName(key, domain: domain) ?? key.replacingOccurrences(of: "_", with: " ").capitalized) {
+                                Text(Self.format(attributes[key]!)).multilineTextAlignment(.trailing)
+                            }
+                        }
+                    }
+                }
+                Section {
+                    LabeledContent("Entität", value: entityID).font(.caption)
+                }
+            }
+            .navigationTitle(state?.friendlyName ?? entityID)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+            }
+            .onChange(of: state) { context.stateDidChange(entityID) }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    static let hidden: Set<String> = ["friendly_name", "icon", "entity_picture", "supported_features", "supported_color_modes", "attribution"]
+
+    static func format(_ value: JSONValue) -> String {
+        switch value {
+        case .array(let items): return items.compactMap(\.stringCoerced).joined(separator: ", ")
+        case .object: return (try? value.serializedString(sortedKeys: true)) ?? ""
+        case .null: return "—"
+        default: return value.stringCoerced ?? ""
+        }
+    }
+}

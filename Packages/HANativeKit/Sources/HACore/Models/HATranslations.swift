@@ -1,0 +1,65 @@
+import Foundation
+
+/// Backend translations (`frontend/get_translations`, category `entity_component`), used to
+/// show entity states the way the HA frontend does ("on" → "Ein", window "on" → "Geöffnet").
+public struct HATranslations: Sendable, Equatable {
+    public let language: String
+    private let resources: [String: String]
+
+    public init(language: String, resources: [String: String]) {
+        self.language = language
+        self.resources = resources
+    }
+
+    public init(language: String, json: JSONValue) {
+        self.language = language
+        resources = (json["resources"]?.objectValue ?? [:]).compactMapValues(\.stringValue)
+    }
+
+    public static let empty = HATranslations(language: "en", resources: [:])
+
+    public subscript(key: String) -> String? { resources[key] }
+
+    /// Human-readable state, including unit and locale-aware number formatting.
+    /// - Parameter precision: the entity's display precision from the entity registry (`dp`),
+    ///   applied to numeric states like the frontend does.
+    public func displayState(_ state: HAEntityState, precision: Int? = nil, locale: Locale = .current) -> String {
+        switch state.state {
+        case HAEntityState.unavailable: return isGerman ? "Nicht verfügbar" : "Unavailable"
+        case HAEntityState.unknown: return isGerman ? "Unbekannt" : "Unknown"
+        default: break
+        }
+        if state.deviceClass == "timestamp", let date = HADate.parse(state.state) {
+            return date.formatted(.relative(presentation: .named))
+        }
+        if let number = Double(state.state), state.attributes["unit_of_measurement"] != nil || ["sensor", "number", "input_number"].contains(state.domain) {
+            let formatted = precision.map { number.formatted(.number.precision(.fractionLength(max(0, min($0, 10)))).locale(locale)) }
+                ?? Self.format(number, original: state.state, locale: locale)
+            if let unit = state.unitOfMeasurement, !unit.isEmpty {
+                return unit == "%" ? "\(formatted) %" : "\(formatted) \(unit)"
+            }
+            return formatted
+        }
+        return translatedState(state.state, domain: state.domain, deviceClass: state.deviceClass) ?? state.state
+    }
+
+    public func translatedState(_ value: String, domain: String, deviceClass: String?) -> String? {
+        if let deviceClass, let text = resources["component.\(domain).entity_component.\(deviceClass).state.\(value)"] {
+            return text
+        }
+        return resources["component.\(domain).entity_component._.state.\(value)"]
+    }
+
+    /// Localised attribute name, e.g. `brightness` → "Helligkeit".
+    public func attributeName(_ attribute: String, domain: String) -> String? {
+        resources["component.\(domain).entity_component._.state_attributes.\(attribute).name"]
+    }
+
+    private var isGerman: Bool { language.hasPrefix("de") }
+
+    /// Keeps the precision HA sent (e.g. "21.50" → "21,50") but uses the locale's separators.
+    static func format(_ number: Double, original: String, locale: Locale) -> String {
+        let decimals = original.split(separator: ".").dropFirst().first.map { $0.filter(\.isNumber).count } ?? 0
+        return number.formatted(.number.precision(.fractionLength(min(decimals, 6))).locale(locale))
+    }
+}

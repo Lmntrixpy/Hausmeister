@@ -1,0 +1,97 @@
+import Foundation
+import HACore
+import HADashboard
+import Observation
+
+/// Composition root: creates and owns the per-server object graph and decides whether
+/// onboarding or the main UI is shown.
+@MainActor
+@Observable
+final class AppModel {
+    /// Everything that belongs to one signed-in server.
+    @MainActor
+    final class Session: Identifiable {
+        let client: HomeAssistantClient
+        let dashboards: DashboardRepository
+
+        nonisolated var id: UUID { serverID }
+        private let serverID: UUID
+
+        init(server: HAServerConfiguration, dependencies: HomeAssistantClient.Dependencies) {
+            serverID = server.id
+            client = HomeAssistantClient(server: server, dependencies: dependencies)
+            dashboards = DashboardRepository(
+                api: LiveDashboardAPI(connection: client.connection),
+                cache: FileDashboardCache(namespace: server.id.uuidString)
+            )
+        }
+
+        func start() {
+            client.start()
+            dashboards.startSynchronization()
+        }
+
+        func stop() {
+            dashboards.stopSynchronization()
+            client.stop()
+        }
+    }
+
+    enum Phase {
+        case onboarding(existing: HAServerConfiguration?)
+        case signedIn(Session)
+    }
+
+    private(set) var phase: Phase
+    let dependencies: HomeAssistantClient.Dependencies
+    private let serverStore: ServerStore
+    private let networkMonitor = NetworkMonitor()
+
+    init(dependencies: HomeAssistantClient.Dependencies = .init(), serverStore: ServerStore = ServerStore()) {
+        self.dependencies = dependencies
+        self.serverStore = serverStore
+        if let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil {
+            let session = Session(server: server, dependencies: dependencies)
+            phase = .signedIn(session)
+            session.start()
+        } else {
+            phase = .onboarding(existing: serverStore.load())
+        }
+        networkMonitor.start { [weak self] in
+            Task { @MainActor in self?.session?.client.resume() }
+        }
+    }
+
+    var session: Session? {
+        if case .signedIn(let session) = phase { return session }
+        return nil
+    }
+
+    func completeLogin(server: HAServerConfiguration, credentials: HACredentials) throws {
+        try dependencies.credentialStore.save(credentials, serverID: server.id)
+        serverStore.save(server)
+        session?.stop()
+        let session = Session(server: server, dependencies: dependencies)
+        phase = .signedIn(session)
+        session.start()
+    }
+
+    /// Credentials were rejected: keep the server, ask for a new login.
+    func requireReauthentication() {
+        guard let session else { return }
+        session.stop()
+        phase = .onboarding(existing: session.client.server)
+    }
+
+    func signOut() async {
+        guard let session else { return }
+        session.dashboards.stopSynchronization()
+        await session.client.signOut()
+        serverStore.clear()
+        phase = .onboarding(existing: nil)
+    }
+
+    func sceneBecameActive() {
+        session?.client.resume()
+    }
+}

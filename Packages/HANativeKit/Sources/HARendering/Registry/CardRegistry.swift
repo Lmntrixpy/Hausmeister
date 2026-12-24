@@ -1,0 +1,145 @@
+import HADashboard
+import SwiftUI
+
+/// Maps Lovelace card types to native SwiftUI views (`type: tile` → `TileCardView`).
+///
+/// Unknown built-in types render `UnsupportedCardView`. `custom:` types without a native
+/// version are routed by `DashboardContext.cardView(for:)` to `CustomCardView`, which runs the
+/// official frontend in a web view.
+/// The registry is a value type so tests or hosts can extend it.
+public struct CardRegistry {
+    public typealias Builder = @MainActor (CardConfig) -> AnyView
+
+    private var builders: [String: Builder] = [:]
+
+    public init() {}
+
+    public mutating func register(_ type: String, builder: @escaping Builder) {
+        builders[type] = builder
+    }
+
+    public func isSupported(_ type: String) -> Bool {
+        builders[type] != nil
+    }
+
+    public var supportedTypes: [String] { builders.keys.sorted() }
+
+    @MainActor
+    public func view(for card: CardConfig) -> AnyView {
+        if let builder = builders[card.type] { return builder(card) }
+        return AnyView(UnsupportedCardView(card: card))
+    }
+
+    /// All natively implemented cards.
+    @MainActor
+    public static var standard: CardRegistry {
+        var registry = CardRegistry()
+        registry.register("tile") { AnyView(TileCardView(card: $0)) }
+        registry.register("heading") { AnyView(HeadingCardView(card: $0)) }
+        registry.register("entities") { AnyView(EntitiesCardView(card: $0)) }
+        registry.register("button") { AnyView(ButtonCardView(card: $0)) }
+        registry.register("markdown") { AnyView(MarkdownCardView(card: $0)) }
+        registry.register("vertical-stack") { AnyView(StackCardView(card: $0, axis: .vertical)) }
+        registry.register("horizontal-stack") { AnyView(StackCardView(card: $0, axis: .horizontal)) }
+        registry.register("grid") { AnyView(GridCardView(card: $0)) }
+        registry.register("gauge") { AnyView(GaugeCardView(card: $0)) }
+        registry.register("thermostat") { AnyView(ThermostatCardView(card: $0)) }
+        registry.register("sensor") { AnyView(SensorCardView(card: $0)) }
+        registry.register("entity") { AnyView(SensorCardView(card: $0, showsGraph: false)) }
+        registry.register("weather-forecast") { AnyView(WeatherForecastCardView(card: $0)) }
+        registry.register("clock") { AnyView(ClockCardView(card: $0)) }
+        registry.register("calendar") { AnyView(CalendarCardView(card: $0)) }
+        registry.register("picture") { AnyView(PictureCardView(card: $0)) }
+        registry.register("picture-entity") { AnyView(PictureEntityCardView(card: $0)) }
+        registry.register("iframe") { AnyView(IframeCardView(card: $0)) }
+        registry.registerCustomCards()
+        return registry
+    }
+}
+
+extension CardRegistry {
+    /// Native versions of popular custom cards (Mushroom, Bubble Card). They replace the
+    /// web runtime for these types; other `custom:` cards keep the fallback.
+    @MainActor
+    mutating func registerCustomCards() {
+        let mushroom: [(String, Builder)] = [
+            ("entity", { AnyView(MushroomEntityCard(card: $0)) }),
+            ("light", { AnyView(MushroomLightCard(card: $0)) }),
+            ("fan", { AnyView(MushroomFanCard(card: $0)) }),
+            ("cover", { AnyView(MushroomCoverCard(card: $0)) }),
+            ("climate", { AnyView(MushroomClimateCard(card: $0)) }),
+            ("media-player", { AnyView(MushroomMediaPlayerCard(card: $0)) }),
+            ("select", { AnyView(MushroomSelectCard(card: $0)) }),
+            ("number", { AnyView(MushroomNumberCard(card: $0)) }),
+            ("lock", { AnyView(MushroomLockCard(card: $0)) }),
+            ("humidifier", { AnyView(MushroomHumidifierCard(card: $0)) }),
+            ("update", { AnyView(MushroomUpdateCard(card: $0)) }),
+            ("vacuum", { AnyView(MushroomVacuumCard(card: $0)) }),
+            ("alarm-control-panel", { AnyView(MushroomAlarmCard(card: $0)) }),
+            ("person", { AnyView(MushroomPersonCard(card: $0)) }),
+            ("template", { AnyView(MushroomTemplateCard(card: $0)) }),
+            ("title", { AnyView(MushroomTitleCard(card: $0)) }),
+            ("chips", { AnyView(MushroomChipsCard(card: $0)) }),
+        ]
+        for (name, builder) in mushroom {
+            register("custom:mushroom-\(name)-card", builder: builder)
+        }
+        register("custom:bubble-card") { AnyView(BubbleCardView(card: $0)) }
+        register("custom:firemote-card") { AnyView(FiremoteCardView(card: $0)) }
+        register("custom:ha-bambulab-print_status-card") { AnyView(BambuPrintStatusCardView(card: $0)) }
+    }
+}
+
+/// Renders one card through the registry, applying `visibility` and `disabled`.
+struct CardView: View {
+    @Environment(DashboardContext.self) private var context
+    @Environment(\.dashboardLayout) private var layout
+    let card: CardConfig
+
+    var body: some View {
+        if isVisible {
+            context.cardView(for: card)
+        }
+    }
+
+    private var isVisible: Bool {
+        CardVisibility.isVisible(card, context: context, layout: layout)
+    }
+}
+
+enum CardVisibility {
+    @MainActor
+    static func isVisible(_ card: CardConfig, context: DashboardContext, layout: DashboardLayoutInfo) -> Bool {
+        guard !card.isDisabled, !BubblePopups.isPopup(card) else { return false }
+        guard !card.visibility.isEmpty else { return true }
+        let conditions = VisibilityCondition.parse(card.visibility)
+        return VisibilityCondition.allMet(conditions, in: context.conditionContext(width: layout.width, viewColumns: layout.viewColumns, hostEntity: card.entity))
+    }
+
+    @MainActor
+    static func visibleCards(_ cards: [CardConfig], context: DashboardContext, layout: DashboardLayoutInfo) -> [CardConfig] {
+        cards.filter { isVisible($0, context: context, layout: layout) }
+    }
+}
+
+/// Width and view column count, needed by `screen` and `view_columns` conditions.
+public struct DashboardLayoutInfo: Equatable, Sendable {
+    public var width: Double
+    public var viewColumns: Int?
+
+    public init(width: Double, viewColumns: Int?) {
+        self.width = width
+        self.viewColumns = viewColumns
+    }
+}
+
+private struct DashboardLayoutKey: EnvironmentKey {
+    static let defaultValue = DashboardLayoutInfo(width: 390, viewColumns: nil)
+}
+
+extension EnvironmentValues {
+    var dashboardLayout: DashboardLayoutInfo {
+        get { self[DashboardLayoutKey.self] }
+        set { self[DashboardLayoutKey.self] = newValue }
+    }
+}

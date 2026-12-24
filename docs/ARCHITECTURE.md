@@ -1,0 +1,186 @@
+# HA Native – Architektur
+
+## Struktur
+
+```
+HaNative/                     App-Target (nur UI + Komposition)
+  App/                        HaNativeApp, AppModel (DI / Composition Root), RootView, NetworkMonitor
+  Persistence/                ServerStore (nicht-geheime Serverkonfiguration, UserDefaults)
+  Features/                   Onboarding, Main, Dashboard, Entities, Settings
+Config/Info.plist             ATS-Ausnahmen (HTTP im LAN)
+Packages/HANativeKit/         lokales Swift-6-Package, per `swift test` testbar
+  HACore/                     JSON, Authentication, Networking, API (REST), WebSocket, Models, Entities, Session
+  HADashboard/                Models, Parser, Repository, Synchronization,
+                              LayoutEngine (CardSizing, GridAutoPlacement, SectionsViewMetrics, Masonry),
+                              Conditions (Sichtbarkeit), Actions (tap/hold/toggle-Auflösung)
+  HARendering/                SwiftUI: Context, Registry, Layout (GridTrackLayout), Views, Cards,
+                              MoreInfo, DesignSystem
+```
+
+HADashboard enthält die gesamte Layout- und Aktionslogik ohne SwiftUI. Sie ist auf macOS per `swift test`
+prüfbar. HARendering setzt sie nur in Views um.
+
+## Entscheidungen
+
+**ADR-1 – Eigener WebSocket-Client statt HAKit.** HAKit 0.4.19 arbeitet mit Callbacks und PromiseKit,
+hat weder `Sendable` noch async/await und zieht PromiseKit in den Package-Graph. Unter Swift 6 (strict
+concurrency) bräuchte es `@preconcurrency`/`@unchecked`-Wrapper. Der eigene `HAWebSocketConnection`-Actor
+(~400 Zeilen, `URLSessionWebSocketTask`) ist vollständig getestet und deckt ab: Auth-Handshake, ID-Korrelation,
+`coalesce_messages`, Subscriptions mit Replay nach Reconnect, Backoff, Heartbeat, Timeouts.
+
+**ADR-2 – Nativer OAuth-Login-Flow.** Statt einer Weboberfläche läuft der Login-Flow von HA
+(`/auth/providers`, `/auth/login_flow`, PKCE S256) nativ, danach `/auth/token` (Code → Access/Refresh Token).
+Die `client_id` liegt auf dem Origin des Servers (`<origin>/hanative-ios/`). HA akzeptiert das laut
+`indieauth.verify_redirect_uri`, ohne eine externe Seite abzurufen, weil die `redirect_uri` denselben Host
+hat. Das Web-Frontend macht es genauso. MFA-Schritte und andere Provider werden über das generische
+`data_schema` gerendert. Alternativ wird ein Long-Lived Access Token unterstützt.
+Tokens liegen im Keychain (`AfterFirstUnlockThisDeviceOnly`). Refreshes werden zusammengefasst; `invalid_grant`
+löscht die Credentials und löst die erneute Anmeldung aus. Netzwerkfehler melden den Nutzer nicht ab.
+
+**ADR-3 – Lokale/externe Adresse.** `ServerURLResolver` prüft `/api/` (200/401 = HA erreichbar) mit kurzem
+Timeout, bevorzugt die lokale Adresse und cacht die Wahl. Bei Verbindungsfehlern, Netzwerkwechsel und App-Aktivierung wird neu geprüft.
+
+**ADR-4 – Entity Store mit Beobachtung pro Entity.** Jede Entity ist ein eigenes `@Observable`-Objekt.
+`state_changed` invalidiert nur Views, die genau diese Entity lesen. Ein Snapshot (`get_states`) nach dem
+Reconnect weist nur geänderte Zustände zu. Zustände werden nie lokal simuliert.
+
+**ADR-5 – Dashboard-Erkennung wie im Frontend.** Dashboards = `get_panels` mit `component_name == "lovelace"`
+und gesetztem `config.mode`, ergänzt um `lovelace/dashboards/list`. `url_path` wird unverändert an
+`lovelace/config` übergeben. Fallbacks für `config_not_found` beim Standard-Dashboard: erst `url_path: null`, dann
+die Strategie `original-states`.
+
+**ADR-6 – Toleranter Parser, stabile IDs.** Rohes JSON bleibt in jedem Modell erhalten (`raw`), unbekannte
+Properties gehen nicht verloren, fehlerhafte Elemente werden übersprungen. Regeln aus dem Frontend:
+`getViewType`, `ensureBadgeConfig`, `layout_options` → `grid_options` (×3). IDs: Views über `path` (sonst Index),
+Sections über ihre Position, Cards/Badges über einen Content-Hash (FNV-1a) plus Vorkommenszähler.
+
+**ADR-7 – Dashboard-Sync.** `lovelace_updated` (gefiltert nach `url_path`, 300 ms Debounce) lädt nur geöffnete
+Dashboards neu. `panels_updated` aktualisiert die Liste, ein Reconnect beides. Geparst wird außerhalb des
+MainActors; ist die Konfiguration identisch, ändert sich kein Observable-State (kein Flackern). Die letzte
+Konfiguration wird für den Offline-Start gecacht.
+
+**ADR-8 – Layout Engine portiert die CSS-Regeln des Frontends.** Sections-View: Spaltenzahl
+`floor((Breite − Gap) / (320 + Gap))`, begrenzt auf `max_columns` und die Summe der `column_span`, Gap 32 bzw.
+8 pt ≤ 600 pt. Grid-Section: 12 × `column_span` Spalten, Zeilenhöhe 56, Gap 8. Kartengrößen = `getGridOptions`
+des Kartentyps, schlüsselweise überschrieben durch `grid_options` und auf min/max geklemmt. Die Platzierung
+bildet CSS-Grid-Auto-Placement nach (sparse oder `dense`) und rendert über ein eigenes `Layout`
+(`GridTrackLayout`): feste Zeilen haben feste Höhe, `auto`-Zeilen messen ihren Inhalt. Masonry verteilt wie
+`hui-masonry-view` (erste Spalte mit Größe < 5, sonst die kleinste).
+
+**ADR-9 – Card Registry + Kontext.** `CardRegistry` ordnet `type` einer View zu. Unbekannte Typen und Custom
+Cards bekommen eine native Fallback-Karte. Jede Karte liest über `EntityStore.entry(id)` nur ihre eigene
+Entity. `DashboardContext` führt Aktionen aus: Bestätigung, toggle wie `toggleEntity` (bevorzugt
+`<domain>.toggle`, wenn `get_services` ihn meldet), navigate, url, perform-action, more-info. Ein Toggle wird
+bis zum `state_changed` höchstens 4 s als „ausstehend“ angezeigt. Das ist nur eine optische Rückmeldung, kein
+simulierter Zustand.
+
+**ADR-10 – Texte vom Server.** Zustände werden mit `frontend/get_translations` (`entity_component`) übersetzt,
+Markdown-Templates live über die `render_template`-Subscription gerendert, mit den Variablen `config` und `user`
+wie im Frontend. Sichtbarkeitsbedingungen (state, numeric_state, screen, user, view_columns, time, and/or/not)
+werden nativ ausgewertet. Unbekannte Bedingungen gelten wie im Frontend als erfüllt.
+
+**ADR-11 – Mushroom und Bubble Card nativ.** Beide Custom-Card-Familien sind so verbreitet, dass sie nativ
+gerendert werden statt in der WebView aus Phase 5. Ihre Regeln stehen testbar in HADashboard:
+- Grid-Größen nach `getGridOptions` der Originale (`CustomCardSizing`).
+- Media-Steuerung nach Mushrooms `computeMediaControls` (`MediaPlayerControls`).
+- Slider-Zuordnung von Bubble Card, also Entity-Wert ↔ Prozent ↔ Service Call (`BubbleSliderModel`).
+- Pop-ups (`BubblePopups`).
+
+Auch die Standardaktionen entsprechen den Originalen: Mushroom Light/Fan/Cover/Climate tap = toggle, Bubble
+`switch` = toggle auf dem Hintergrund und more-info auf dem Icon. Bubble-Pop-ups werden nicht inline gezeigt,
+sondern bei `navigate` auf `#hash` als natives Sheet geöffnet. Mushroom-Templates (Template, Title, Chips)
+rendert HA über `render_template`. Unbekannte `custom:`-Karten bleiben beim Fallback.
+
+**ADR-12 – Geordnete WebSocket-Writes.** HA verlangt pro Verbindung streng steigende Message-IDs und lehnt
+sonst mit `id_reuse` ab. Ausgehende Nachrichten laufen deshalb über eine Write-Kette pro Verbindung: Jede
+Nachricht wartet auf die vorherige. Ein Regressionstest mit verzögertem Mock-Socket deckt das ab.
+
+**ADR-13 – Erscheinungsbild.** Alle Farben sind semantische Systemfarben, Light und Dark Mode funktionieren
+also automatisch. In den Einstellungen lässt sich zusätzlich System, Hell oder Dunkel wählen
+(`AppearancePreference`, `@AppStorage`). Die Wahl gilt über `preferredColorScheme` für das ganze Fenster,
+Sheets eingeschlossen.
+
+**ADR-14 – Registries und Kartendaten.** Beim Resync lädt der Client zusätzlich
+`config/entity_registry/list_for_display`, `config/device_registry/list` und `config/area_registry/list`
+(alle ohne Admin-Rechte nutzbar, am echten Server geprüft) in `HARegistry`. Damit funktionieren:
+- **Namenslisten:** `name: [{type: text}, {type: device}]` (`EntityNaming`), in allen Karten.
+- **Anzeigegenauigkeit:** `dp` aus der Registry wird wie im Frontend auf numerische Zustände angewendet.
+- **Geräte-Karten:** Die Bambu-Karte findet die Druckerentitäten über Geräte-ID und `translation_key`.
+
+Weitere Daten laden die Karten selbst und nur, solange sie sichtbar sind:
+- **Sensor-Graph:** `history/history_during_period` (komprimiertes Format), alle 5 Minuten neu; der letzte
+  Punkt folgt dem Live-Zustand.
+- **Wetter:** Abo `weather/subscribe_forecast`.
+- **Kalender:** REST `/api/calendars/<id>` (es gibt dafür keinen WebSocket-Befehl), alle 15 Minuten.
+- **Bilder:** `entity_picture` enthält ein Zugriffstoken in der URL (`/api/camera_proxy/…?token=`), wird
+  daher ohne Header geladen; Kameras alle 10 s wie im Frontend.
+
+**ADR-15 – Weitere Karten nativ.** Gauge (Schweregrade alt/neu, Nadel), Thermostat (Ring mit Ziehen,
+±-Tasten mit Verzögerung, Modus-Menü), Sensor/Entity, Wetter, Uhr, Kalender (Agenda statt Monatsraster),
+Picture und Picture-Entity sind nativ. Für `custom:firemote-card` gibt es eine native Fernbedienung: Tasten
+gehen über `androidtv.adb_command` mit den Tastennamen der Integration (Firemotes „strong“-Modus, ohne
+gerätespezifische Eingabepfade), Ein/Aus und Play/Pause über `media_player`. `custom:ha-bambulab-print_status-card`
+ist eine native Statuskarte (Fortschritt, Restzeit, Schichten, Temperaturen, Licht, Strom), keine Nachbildung
+der Druckergrafik.
+
+**ADR-16 – Custom Cards über die offizielle Frontend-Runtime.** Custom Cards ohne native Version (und auf
+Wunsch alle, Einstellung „Original-Darstellung“) laufen in je einer `WKWebView`, die das echte Frontend des
+Servers lädt (`/profile/general`: für alle Nutzer erreichbar, rendert kein Dashboard). Wir bauen kein eigenes
+`hass` nach:
+- **Anmeldung:** über das External-Auth-Protokoll der offiziellen Apps (`webkit.messageHandlers.getExternalAuth`
+  → `window.externalAuthSetToken(true, {access_token, expires_in})`). Die WebView bekommt nur Access-Tokens,
+  nie das Refresh-Token; `revokeExternalAuth` wird abgelehnt. Antworten nur an den Hauptframe des Servers.
+- **Karte:** Ein Skript (`CustomCardRuntimeScript`) blendet `<home-assistant>` aus, lädt `lovelace/resources`
+  wie `loadLovelaceResources`, erzeugt die Karte mit `loadCardHelpers().createCardElement` und gibt jedes neue
+  `hass`-Objekt weiter. Service Calls der Karte laufen über die eigene Verbindung des Frontends.
+- **Bridge zu Swift:** Größe, `getGridOptions()` (fließt in die Section-Layout-Engine), `hass-more-info`
+  (native Detailansicht), `hass-action` (nativ ausgeführt nach der Regel von `handle-action.ts`) und
+  `navigate()` (`location-changed`, wird vor dem Frontend-Router abgefangen). Links auf andere Seiten werden
+  nativ navigiert oder im Browser geöffnet.
+- **Ressourcen:** Jede WebView ist ein komplettes Frontend mit eigener WebSocket-Verbindung.
+  `CustomCardRuntimePool` begrenzt die Zahl (6); ausgeblendete Karten geben ihre WebView zuerst ab. Bei
+  Absturz des Web-Prozesses wird neu geladen.
+- **Grenzen:** Dialoge, die eine Karte über `show-dialog` öffnet (außer More-Info), werden nicht angezeigt,
+  weil die Frontend-Oberfläche ausgeblendet ist.
+
+**ADR-17 – Themes.** Der Client lädt `frontend/get_themes` (neu bei `themes_updated`) und abonniert die
+Theme-Wahl des Nutzers (`frontend/subscribe_user_data`, Key `theme`). `HAResolvedTheme.resolve` übernimmt die
+Regeln aus `themes-mixin.ts` und `apply_themes_on_element.ts`:
+- **Auswahl:** gewähltes Theme, sonst `default_dark_theme` im Dunkelmodus, sonst `default_theme`.
+- **Modus:** Themes mit nur einem Modus erzwingen ihn.
+- **Variablen:** Mode-Variablen überschreiben die Basis. Primär- und Akzentfarbe des Nutzers gelten nur, wenn
+  das Theme sie nicht selbst setzt.
+- **Pro View:** `theme:` der View tauscht nur die Variablen, der Modus bleibt der des Haupt-Themes.
+
+Hell/Dunkel bestimmt die Darstellungseinstellung der App (statt „auto“ im Frontend). `ThemePalette` übersetzt
+die Variablen (mit `var()`-Auflösung und CSS-Farben) in native Werte: Tint (`primary-color`), Hintergrund,
+Kartenfarbe und -radius, Textfarben, `--<name>-color` für `color:`-Optionen, `--state-<domain>-…-color` für
+Zustände und `success/warning/error/info-color` für Gauges. Was ein Theme nicht setzt, bleibt nativ. Das
+Standard-Theme sieht also aus wie eine normale iOS-App. Custom Cards in der WebView bekommen das Theme vom
+Frontend selbst.
+
+**ADR-18 – Erweiterte Layouts.**
+- **Hintergründe:** `background` von View oder Dashboard (CSS-String oder Objekt) und
+  `--lovelace-background` werden nativ gezeichnet (Bild mit Größe, Ausrichtung und Deckkraft, oder Farbe).
+- **Panel-View:** nutzt die volle Bildschirmhöhe.
+- **iframe:** Die Strategie `iframe` wird wie im Frontend im Parser zu einer Panel-View mit `iframe`-Karte
+  erweitert (Dashboard- und View-Ebene). Die `iframe`-Karte ist neben Custom Cards die einzige WebView: Ihr
+  Inhalt ist eine fremde Webseite, nativ gibt es dort nichts zu rendern. Nur http(s), `aspect_ratio` wie im
+  Frontend, neue Fenster öffnen im Browser.
+- **Nicht nativ:** Andere Strategien (`original-states`, `areas`, `home`, …) erzeugt das Frontend mit
+  Registry-Logik; sie bleiben vorerst beim Hinweis.
+
+## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
+
+Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):
+```
+"packages": [ { "kind": "local", "path": "Packages/HANativeKit" } ],
+target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
+        "package-product-members": [ { "build-phase": { "build-phase": "frameworks" }, "product-name": "HACore" } ]
+```
+`xcprojformatter` verwirft unbekannte Schlüssel ohne Fehlermeldung.
+
+## Tests
+
+`cd Packages/HANativeKit && swift test`: 57 Tests (Parser, Stable IDs, Diff, Repository/Sync, WebSocket
+inkl. Reconnect/Replay, Auth/Refresh, REST, Entity Store).
