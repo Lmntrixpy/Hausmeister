@@ -170,6 +170,24 @@ Frontend selbst.
 - **Nicht nativ:** Andere Strategien (`original-states`, `areas`, `home`, …) erzeugt das Frontend mit
   Registry-Logik; sie bleiben vorerst beim Hinweis.
 
+**ADR-22 – Restliche Standardkarten.**
+- **Größen:** Die Standardgrößen im Raster stammen aus `getGridOptions()` der jeweiligen Frontend-Karte
+  (`CardSizing`). Die Conditional-Karte übernimmt die Größe ihrer inneren Karte.
+- **Conditional und Entity Filter:** `CardVisibility` wertet `conditions` bzw. `state_filter` aus, damit
+  ausgeblendete Karten wie im Frontend aus dem Raster verschwinden statt eine leere Zelle zu lassen. Die
+  innere Karte des Entity Filters entsteht zur Laufzeit über `DashboardParser.card(from:parent:)` mit
+  stabilen IDs.
+- **Daten nur bei Bedarf:** Statistik (`recorder/statistics_during_period`,
+  `recorder/statistic_during_period`), Logbuch (`logbook/get_events`) und To-do-Einträge
+  (`todo/item/list`) werden in einer `.task` der sichtbaren Karte geladen. Alle Befehle brauchen keine
+  Admin-Rechte. Logbuch und To-do laden neu, wenn sich der Zustand ihrer Entitäten ändert.
+- **Charts:** Swift Charts statt ECharts. History-Graph: Linien je Einheit, Zeitleiste für nicht numerische
+  Entitäten. Statistics-Graph: Mittelwert mit Min/Max-Band, `change` als Balken.
+- **Bereichskarte:** Mitglieder über Entity- oder Geräte-Bereich aus der Registry, ohne Konfigurations-
+  und Diagnose-Entitäten (`ec`) und versteckte (`hb`).
+- **Gauge:** Der Bogen wird in `DialGeometry` so in die Zelle eingepasst, dass Strich, Nadel und
+  Beschriftung nie über den Rand ragen.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

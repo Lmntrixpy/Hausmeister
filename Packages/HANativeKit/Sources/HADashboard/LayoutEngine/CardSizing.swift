@@ -114,6 +114,46 @@ public enum CardSizing {
             case (false, "large"): return GridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2, maxRows: 4)
             default: return GridOptions(columns: .count(6), rows: .count(1), minColumns: 3, minRows: 1, maxRows: 4)
             }
+        case "conditional":
+            // The conditional card takes the size of the card it shows.
+            guard let child = card.children.first else { return GridOptions() }
+            return merged(defaults: defaultOptions(for: child), config: child.gridOptions)
+        case "entity-filter":
+            return GridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+        case "glance":
+            return GridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+        case "light":
+            return GridOptions(columns: .count(6), rows: .count(4), minColumns: 4, minRows: 3)
+        case "humidifier":
+            let featureRows = ((Double(card["features"]?.arrayValue?.count ?? 0) * 2) / 3).rounded(.up)
+            return GridOptions(columns: .count(12), rows: .count(5 + featureRows), minColumns: 6, minRows: 2 + featureRows)
+        case "statistics-graph":
+            return GridOptions(columns: .count(12), minColumns: 6, minRows: 3)
+        case "statistic":
+            return GridOptions(columns: .count(6), rows: .count(2), minColumns: 6, minRows: 2)
+        case "map":
+            return GridOptions(columns: .full, rows: .count(4), minColumns: 6, minRows: 2)
+        case "logbook":
+            return GridOptions(columns: .count(12), rows: .count(6), minColumns: 6, minRows: card["title"] != nil ? 4 : 3)
+        case "date":
+            switch card["date_size"]?.stringValue {
+            case "medium": return GridOptions(columns: .count(6), rows: .count(2), minColumns: 5, minRows: card["title"] != nil ? 2.0 : 1.0, maxRows: 4)
+            case "large": return GridOptions(columns: .count(12), rows: .count(3), minColumns: 6, minRows: 2, maxRows: 4)
+            default: return GridOptions(columns: .count(6), rows: .count(1), minColumns: 4, minRows: 1, maxRows: 4)
+            }
+        case "alert":
+            let vertical = card["vertical"]?.boolValue ?? false
+            return GridOptions(columns: .count(6), rows: .count(vertical ? 2 : 1), minColumns: vertical ? 3 : 6, minRows: vertical ? 2 : 1)
+        case "shortcut", "toggle-group", "updates":
+            let vertical = card["vertical"]?.boolValue ?? false
+            return GridOptions(columns: .count(6), rows: .count(vertical ? 2 : 1), minColumns: vertical ? 3 : 6, minRows: vertical ? 2 : 1)
+        case "distribution":
+            return GridOptions(columns: .count(12), rows: .auto, minColumns: 3)
+        case "area":
+            let vertical = card["vertical"]?.boolValue ?? false
+            let compact = card["display_type"]?.stringValue == "compact"
+            let rows = 1.0 + (vertical ? 1 : 0) + (compact ? 0 : 2)
+            return GridOptions(columns: .count(6), rows: .count(rows), minColumns: vertical ? 3 : 6, minRows: rows)
         case "iframe":
             return GridOptions(columns: .full, rows: .count(4), minColumns: 3, minRows: 2)
         case "calendar":

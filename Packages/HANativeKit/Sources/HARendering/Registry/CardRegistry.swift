@@ -52,6 +52,30 @@ public struct CardRegistry {
         registry.register("picture") { AnyView(PictureCardView(card: $0)) }
         registry.register("picture-entity") { AnyView(PictureEntityCardView(card: $0)) }
         registry.register("iframe") { AnyView(IframeCardView(card: $0)) }
+        registry.register("glance") { AnyView(GlanceCardView(card: $0)) }
+        registry.register("light") { AnyView(LightCardView(card: $0)) }
+        registry.register("humidifier") { AnyView(HumidifierCardView(card: $0)) }
+        registry.register("history-graph") { AnyView(HistoryGraphCardView(card: $0)) }
+        registry.register("statistics-graph") { AnyView(StatisticsGraphCardView(card: $0)) }
+        registry.register("statistic") { AnyView(StatisticCardView(card: $0)) }
+        registry.register("media-control") { AnyView(MediaControlCardView(card: $0)) }
+        registry.register("alarm-panel") { AnyView(AlarmPanelCardView(card: $0)) }
+        registry.register("area") { AnyView(AreaCardView(card: $0)) }
+        registry.register("picture-glance") { AnyView(PictureGlanceCardView(card: $0)) }
+        registry.register("picture-elements") { AnyView(PictureElementsCardView(card: $0)) }
+        registry.register("map") { AnyView(MapCardView(card: $0)) }
+        registry.register("logbook") { AnyView(LogbookCardView(card: $0)) }
+        registry.register("todo-list") { AnyView(TodoListCardView(card: $0)) }
+        registry.register("shopping-list") { AnyView(TodoListCardView(card: $0)) }
+        registry.register("plant-status") { AnyView(PlantStatusCardView(card: $0)) }
+        registry.register("date") { AnyView(DateCardView(card: $0)) }
+        registry.register("toggle-group") { AnyView(ToggleGroupCardView(card: $0)) }
+        registry.register("distribution") { AnyView(DistributionCardView(card: $0)) }
+        registry.register("alert") { AnyView(AlertCardView(card: $0)) }
+        registry.register("updates") { AnyView(UpdatesCardView(card: $0)) }
+        registry.register("shortcut") { AnyView(ShortcutCardView(card: $0)) }
+        registry.register("conditional") { AnyView(ConditionalCardView(card: $0)) }
+        registry.register("entity-filter") { AnyView(EntityFilterCardView(card: $0)) }
         registry.registerCustomCards()
         return registry
     }
@@ -111,9 +135,20 @@ enum CardVisibility {
     @MainActor
     static func isVisible(_ card: CardConfig, context: DashboardContext, layout: DashboardLayoutInfo) -> Bool {
         guard !card.isDisabled, !BubblePopups.isPopup(card) else { return false }
-        guard !card.visibility.isEmpty else { return true }
-        let conditions = VisibilityCondition.parse(card.visibility)
-        return VisibilityCondition.allMet(conditions, in: context.conditionContext(width: layout.width, viewColumns: layout.viewColumns, hostEntity: card.entity))
+        let conditionContext = context.conditionContext(width: layout.width, viewColumns: layout.viewColumns, hostEntity: card.entity)
+        if !card.visibility.isEmpty, !VisibilityCondition.allMet(VisibilityCondition.parse(card.visibility), in: conditionContext) {
+            return false
+        }
+        switch card.type {
+        case "conditional":
+            // `hui-conditional-card`: hidden (and out of the grid) unless every condition holds.
+            let conditions = VisibilityCondition.parse(card["conditions"]?.arrayValue ?? [])
+            return card.children.first != nil && VisibilityCondition.allMet(conditions, in: conditionContext)
+        case "entity-filter":
+            return !EntityFilter.isHidden(card, context: context)
+        default:
+            return true
+        }
     }
 
     @MainActor

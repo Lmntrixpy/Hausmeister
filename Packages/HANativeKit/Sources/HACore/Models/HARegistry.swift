@@ -14,6 +14,15 @@ public struct HARegistry: Sendable, Equatable {
         public let name: String?
         /// Display precision (`dp`) for numeric states.
         public let displayPrecision: Int?
+        /// Config / diagnostic entity (`ec`) or hidden (`hb`): left out of summaries.
+        public var isAuxiliary: Bool = false
+    }
+
+    public struct Area: Sendable, Equatable {
+        public let id: String
+        public let name: String
+        public let icon: String?
+        public let picture: String?
     }
 
     public struct Device: Sendable, Equatable {
@@ -25,6 +34,7 @@ public struct HARegistry: Sendable, Equatable {
     public private(set) var entities: [String: Entity] = [:]
     public private(set) var devices: [String: Device] = [:]
     public private(set) var areas: [String: String] = [:]
+    public private(set) var areaDetails: [String: Area] = [:]
 
     public static let empty = HARegistry()
 
@@ -40,7 +50,8 @@ public struct HARegistry: Sendable, Equatable {
                 platform: item["pl"]?.stringValue,
                 translationKey: item["tk"]?.stringValue,
                 name: item["en"]?.stringValue,
-                displayPrecision: item["dp"]?.intValue
+                displayPrecision: item["dp"]?.intValue,
+                isAuxiliary: item["ec"] != nil || item["hb"]?.boolValue == true
             )
         }
         for item in devices.arrayValue ?? [] {
@@ -49,7 +60,23 @@ public struct HARegistry: Sendable, Equatable {
             self.devices[id] = Device(id: id, name: name, areaID: item["area_id"]?.stringValue)
         }
         for item in areas.arrayValue ?? [] {
-            if let id = item["area_id"]?.stringValue, let name = item["name"]?.stringValue { self.areas[id] = name }
+            if let id = item["area_id"]?.stringValue, let name = item["name"]?.stringValue {
+                self.areas[id] = name
+                areaDetails[id] = Area(id: id, name: name, icon: item["icon"]?.stringValue, picture: item["picture"]?.stringValue)
+            }
+        }
+    }
+
+    /// Area of an entity: its own, else its device's (like the frontend).
+    public func areaID(of entityID: String) -> String? {
+        entities[entityID]?.areaID ?? device(of: entityID)?.areaID
+    }
+
+    /// Visible entities in an area, among `known` entity ids.
+    public func entityIDs(inArea area: String, among known: [String]) -> [String] {
+        known.filter { id in
+            guard let entry = entities[id], !entry.isAuxiliary else { return false }
+            return areaID(of: id) == area
         }
     }
 

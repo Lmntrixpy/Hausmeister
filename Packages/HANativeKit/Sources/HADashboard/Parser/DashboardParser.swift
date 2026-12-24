@@ -198,6 +198,13 @@ public struct DashboardParser: Sendable {
         )
     }
 
+    /// A card built at runtime from config JSON (e.g. the inner card of an entity-filter
+    /// card), with ids derived from `parent` so they stay stable across renders.
+    public func card(from json: JSONValue, parent: StableID) -> CardConfig? {
+        var gen = SiblingIDGenerator(parent: parent)
+        return parseCard(json, ids: &gen)
+    }
+
     func parseCards(_ list: [JSONValue]?, parent: StableID) -> [CardConfig] {
         var gen = SiblingIDGenerator(parent: parent)
         return (list ?? []).compactMap { parseCard($0, ids: &gen) }
