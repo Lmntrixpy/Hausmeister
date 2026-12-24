@@ -134,7 +134,7 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 
 ## Grenzen
 
-- Alle Standardkarten und alle Tile-Features (Schieberegler, Modi, Knöpfe, Trend, Vorhersage) sind nativ. Unbekannte Kartentypen erscheinen als Hinweiskarte und brechen das
+- Alle Standardkarten, Zeilentypen, Abzeichen, Bild-Elemente und alle Tile-Features (Schieberegler, Modi, Knöpfe, Trend, Vorhersage) sind nativ. Unbekannte Kartentypen erscheinen als Hinweiskarte und brechen das
   Dashboard nicht.
 - Automatisch erzeugte Dashboards werden nativ erzeugt: `original-states` (die Standard-Übersicht), `map`,
   `areas` (Bereiche), das Home-Panel mit Bereichs-Unteransichten, die Panels Beleuchtung, Raumklima,

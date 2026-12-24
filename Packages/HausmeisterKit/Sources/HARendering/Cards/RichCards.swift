@@ -437,7 +437,7 @@ struct PictureElementsCardView: View {
         let mainState = card.entity.flatMap { context.entities.state($0) }
         let stateImage = mainState.flatMap { card["state_image"]?[$0.state]?.stringValue }
         let path = stateImage ?? camera?.attributes["entity_picture"]?.stringValue ?? card["image"]?.stringValue
-        let elements = card["elements"]?.arrayValue ?? []
+        let elements = PictureElementLayout.flatten(card["elements"]?.arrayValue ?? [], context: context)
 
         RemoteImage(path: path, refreshInterval: cameraID != nil ? .seconds(10) : nil, contentMode: .fit)
             .overlay {
@@ -454,6 +454,18 @@ struct PictureElementsCardView: View {
 }
 
 enum PictureElementLayout {
+    /// Resolves `type: conditional` elements (`hui-conditional-element`): their `elements`
+    /// take part while every condition holds, each positioned by its own style.
+    @MainActor
+    static func flatten(_ elements: [JSONValue], context: DashboardContext) -> [JSONValue] {
+        elements.flatMap { element -> [JSONValue] in
+            guard element["type"]?.stringValue == "conditional" else { return [element] }
+            let conditions = VisibilityCondition.parse(element["conditions"]?.arrayValue ?? [])
+            guard VisibilityCondition.allMet(conditions, in: context.conditionContext(width: 0, viewColumns: nil)) else { return [] }
+            return flatten(element["elements"]?.arrayValue ?? [], context: context)
+        }
+    }
+
     /// Reads `left` / `top` percentages (or px) from the element's style.
     static func position(_ style: JSONValue?, in size: CGSize) -> CGPoint {
         func value(_ key: String, total: CGFloat) -> CGFloat {

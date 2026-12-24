@@ -76,3 +76,42 @@ struct RelativeNavigationTests {
         #expect(DashboardNavigationRequest(path: "/home/areas-living", currentDashboard: "light") == DashboardNavigationRequest(dashboard: "home", view: "areas-living"))
     }
 }
+
+@Suite("Entity rows and badges")
+struct RowsAndBadgesTests {
+    private func state(_ id: String, _ value: String, _ attributes: [String: JSONValue] = [:]) -> HAEntityState {
+        HAEntityState(json: ["entity_id": .string(id), "state": .string(value), "attributes": .object(attributes)])!
+    }
+
+    @Test func rowTypeForcesDomainBehaviour() {
+        #expect(EntityRowKind.domain(type: nil, entityID: "light.a") == "light")
+        #expect(EntityRowKind.domain(type: "input-number-entity", entityID: "sensor.a") == "input_number")
+        #expect(EntityRowKind.domain(type: "simple-entity", entityID: "light.a") == "simple")
+        #expect(EntityRowKind.toggleDomains.contains("vacuum") && !EntityRowKind.toggleDomains.contains("valve"))
+    }
+
+    @Test func timerAndTimestampFormatting() {
+        #expect(RowFormat.seconds("0:05:30") == 330)
+        #expect(RowFormat.duration(330) == "5:30")
+        #expect(RowFormat.duration(3725) == "1:02:05")
+    }
+
+    @Test func alertStatesFollowTheFrontend() {
+        #expect(AlertBadge.activeStates("lock.door") == ["jammed", "unlocked", "open"])
+        #expect(AlertBadge.activeStates("binary_sensor.smoke") == ["on"])
+    }
+
+    @Test func powerTotalPrefersHomeRateElseBalance() {
+        var prefs = EnergyPreferences(json: ["energy_sources": [
+            ["type": "grid", "stat_energy_from": "sensor.grid_in", "stat_rate": "sensor.grid_power"],
+            ["type": "solar", "stat_energy_from": "sensor.solar", "stat_rate": "sensor.solar_power"],
+        ]])
+        let states = ["sensor.grid_power": state("sensor.grid_power", "-0.2", ["unit_of_measurement": "kW"]),
+                      "sensor.solar_power": state("sensor.solar_power", "900", ["unit_of_measurement": "W"])]
+        #expect(EnergyTotalBadge.totalPower(prefs) { states[$0] } == 700)
+        prefs = EnergyPreferences(json: ["energy_sources": [["type": "water", "stat_rate": "sensor.a"], ["type": "water", "stat_rate": "sensor.b"]]])
+        let flows = ["sensor.a": state("sensor.a", "6", ["unit_of_measurement": "L/min"]), "sensor.b": state("sensor.b", "0.06", ["unit_of_measurement": "m³/h"])]
+        let total = EnergyTotalBadge.totalFlow(.water, prefs) { flows[$0] }
+        #expect(abs(total.0 - 7) < 0.0001 && total.1 == "L/min")
+    }
+}

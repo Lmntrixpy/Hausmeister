@@ -274,9 +274,15 @@ struct EntityFilterCardView: View {
 enum EntityFilter {
     @MainActor
     static func matching(_ card: CardConfig, context: DashboardContext) -> [JSONValue] {
-        let globalFilter = card["state_filter"]?.arrayValue
-        let globalConditions = card["conditions"]?.arrayValue
-        return (card["entities"]?.arrayValue ?? []).filter { entry in
+        matching(card.raw, context: context)
+    }
+
+    /// The `entities` of an entity-filter card or badge that pass its filter.
+    @MainActor
+    static func matching(_ config: JSONValue, context: DashboardContext) -> [JSONValue] {
+        let globalFilter = config["state_filter"]?.arrayValue
+        let globalConditions = config["conditions"]?.arrayValue
+        return (config["entities"]?.arrayValue ?? []).filter { entry in
             let entityID = entry.stringValue ?? entry["entity"]?.stringValue
             guard let entityID, let state = context.entities.state(entityID) else { return false }
             if let conditions = entry["conditions"]?.arrayValue ?? globalConditions {

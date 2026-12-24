@@ -84,6 +84,7 @@ struct EntityRowConfig {
 
 struct EntityRowView: View {
     @Environment(DashboardContext.self) private var context
+    @Environment(\.dashboardLayout) private var layout
     let row: EntityRowConfig
     let stateColor: Bool?
 
@@ -103,6 +104,24 @@ struct EntityRowView: View {
                 .buttonStyle(.borderless)
                 .frame(minHeight: 40)
             }
+        case "attribute":
+            AttributeRowView(row: row)
+        case "text":
+            TextRowView(row: row)
+        case "buttons":
+            CardHeaderFooterView(config: ["type": "buttons", "entities": row.raw["entities"] ?? []]).padding(.vertical, 4)
+        case "button", "call-service":
+            ActionButtonRowView(row: row)
+        case "conditional":
+            // `hui-conditional-row`: the inner row while every condition holds.
+            if let inner = row.raw["row"].flatMap(EntityRowConfig.init),
+               VisibilityCondition.allMet(VisibilityCondition.parse(row.raw["conditions"]?.arrayValue ?? []),
+                                          in: context.conditionContext(width: layout.width, viewColumns: layout.viewColumns, hostEntity: inner.entity)) {
+                EntityRowView(row: inner, stateColor: stateColor)
+            }
+        case "cast":
+            // Google Cast needs the Cast SDK of a Chromium browser; the frontend hides the row without it.
+            EmptyView()
         default:
             if let entityID = row.entity {
                 entityRow(entityID)
@@ -113,7 +132,7 @@ struct EntityRowView: View {
     @ViewBuilder
     private func entityRow(_ entityID: String) -> some View {
         let state = context.entities.state(entityID)
-        let domain = HAEntityID.domain(of: entityID)
+        let domain = EntityRowKind.domain(type: row.type, entityID: entityID)
         let colorize = stateColor ?? ToggleResolver.toggleDomains.contains(domain)
         let active = context.pendingToggles[entityID] ?? HAColor.isActive(state)
         let name = context.name(row.raw["name"], entityID: entityID)
@@ -146,7 +165,9 @@ struct EntityRowView: View {
     private func control(entityID: String, domain: String, state: HAEntityState?) -> some View {
         let available = state != nil && state?.isUnavailable == false
         switch domain {
-        case _ where ToggleResolver.toggleDomains.contains(domain) && available:
+        case "simple":
+            Text(state.map { context.client.displayState($0) } ?? "—").foregroundStyle(.secondary)
+        case _ where EntityRowKind.toggleDomains.contains(domain) && available:
             Toggle(row.name ?? state?.friendlyName ?? entityID, isOn: Binding(
                 get: { context.displayedIsOn(entityID) },
                 set: { _ in context.toggle(entityID) }
@@ -167,18 +188,12 @@ struct EntityRowView: View {
         case "lock" where available:
             Button(state?.state == "locked" ? "Entriegeln" : "Verriegeln") { context.toggle(entityID) }
                 .buttonStyle(.bordered).controlSize(.small)
-        case "cover" where available:
-            HStack(spacing: 4) {
-                Button { context.run(HAServiceCall(domain: "cover", service: "open_cover", entityID: entityID), entity: entityID) } label: { Image(systemName: "chevron.up") }
-                Button { context.run(HAServiceCall(domain: "cover", service: "stop_cover", entityID: entityID), entity: entityID) } label: { Image(systemName: "stop.fill") }
-                Button { context.run(HAServiceCall(domain: "cover", service: "close_cover", entityID: entityID), entity: entityID) } label: { Image(systemName: "chevron.down") }
-            }
-            .buttonStyle(.bordered).controlSize(.small)
         default:
-            Text(state.map { context.client.displayState($0) } ?? "—")
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
-                .contentTransition(.numericText())
+            if let state, available {
+                DomainRowControl(row: row, entityID: entityID, domain: domain, state: state)
+            } else {
+                Text(state.map { context.client.displayState($0) } ?? "—").foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -190,6 +205,9 @@ struct EntityRowView: View {
         case "entity-id": return state.entityID
         case "brightness": return state.attributes["brightness"]?.doubleValue.map { "\(Int(($0 / 255 * 100).rounded())) %" }
         case "position": return state.attributes["current_position"]?.intValue.map { "\($0) %" }
+        case "tilt-position": return state.attributes["current_tilt_position"]?.intValue.map { "\($0) %" }
+        case "last-triggered": return state.attributes["last_triggered"]?.stringValue.flatMap(HADate.parse)?.formatted(.relative(presentation: .named))
+            ?? String(localized: "Noch nie ausgeführt")
         default: return state.attributes[info]?.stringCoerced
         }
     }

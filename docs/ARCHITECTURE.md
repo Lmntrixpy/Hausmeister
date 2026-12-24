@@ -326,6 +326,20 @@ Frontend selbst.
 - **Stolperfalle:** `JSONValue` ist `ExpressibleByNilLiteral`. Ein `nil` in einem Ausdruck vom Typ
   `JSONValue` wird zu `.null`, nicht zu „kein Wert“. Generierte Listen filtern `.null` deshalb heraus.
 
+**ADR-33 – Zeilen, Abzeichen und Bild-Elemente.**
+- **Zeilen der Entities-Karte:** wie `create-row-element.ts`. Neben Schalter, Knopf und Schloss gibt es jetzt
+  Thermostat (Modus, Ziel, aktuell), Zahl (Schieberegler bei `mode: slider` oder `auto` mit höchstens
+  256 Schritten, sonst Eingabefeld), Auswahl, Text, Datum/Uhrzeit (nativer Picker), Timer (Countdown),
+  Ventil und Abdeckung, Mediaplayer, Wetter, Ereignis und Zeitstempel-Sensoren. Sonderzeilen: `attribute`,
+  `text`, `buttons`, `button`/`call-service`, `conditional`. `type: x-entity` erzwingt das Verhalten
+  der Domain `x`. `cast` bleibt leer wie im Frontend ohne Cast-fähigen Browser.
+- **Abzeichen:** `entity` und das alte `state-label`, `alert` (Farbe und Pulsieren im Alarmzustand),
+  `shortcut`, `entity-filter` (ein Abzeichen je passender Entität, sonst nichts) sowie `power-total`,
+  `gas-total` und `water-total` aus den Raten der Energiequellen. Alle teilen eine Kapsel (`BadgeCapsule`).
+- **Bild-Elemente:** `conditional` blendet seine Elemente nach den Bedingungen ein.
+- **Swift 6:** Statische Hilfsfunktionen in `View`-Typen sind MainActor-isoliert. Reine Berechnungen
+  sind deshalb `nonisolated`, sonst schlägt die Laufzeitprüfung in Tests fehl.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):
