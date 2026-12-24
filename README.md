@@ -1,0 +1,103 @@
+# HA Native
+
+Eine native iOS- und iPadOS-App für [Home Assistant](https://www.home-assistant.io), die deine vorhandenen
+Lovelace-Dashboards live lädt und mit SwiftUI darstellt. Sie ist kein Web-Wrapper: Layout, Reihenfolge und
+Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sind native iOS-Komponenten.
+
+> Inoffizielles Community-Projekt, nicht mit Home Assistant oder Nabu Casa verbunden.
+
+## Funktionen
+
+- **Dashboards automatisch:** Alle Dashboards und Ansichten werden aus Home Assistant geladen. Änderungen im
+  Dashboard-Editor erscheinen sofort, ohne Neustart und ohne Flackern.
+- **Layouts wie im Frontend:** Sections (12-Spalten-Raster mit `grid_options`, `column_span`, dichter
+  Anordnung), Masonry, Panel und Sidebar. Dazu Sichtbarkeitsbedingungen, Badges, Header und Hintergründe.
+- **Native Karten:**
+  - **Standard:** Tile, Button, Entities, Entity, Grid, Horizontal und Vertical Stack, Heading, Markdown
+    (mit Templates), Sensor, Gauge, Thermostat, Wettervorhersage, Kalender, Uhr, Picture, Picture-Entity und
+    iframe.
+  - **Beliebte Custom Cards nativ:** Mushroom, Bubble Card, Firemote und der Bambu-Lab-Druckstatus.
+- **Echte Steuerung:** Schalten, Dimmen, Farben, Temperatur, Medien, Szenen, Skripte und Automationen,
+  jeweils über die passenden Home-Assistant-Dienste. Den neuen Zustand liefert Home Assistant, die App
+  simuliert nichts.
+- **Live-Updates:** `state_changed` aktualisiert nur die betroffene Karte. Die Verbindung wird nach
+  Unterbrechungen automatisch wiederhergestellt.
+- **Andere Custom Cards:** Laufen in einer isolierten WebView mit der offiziellen Frontend-Runtime und dem
+  echten `hass`-Objekt.
+- **Themes und Darstellung:**
+  - **Themes:** Die Home-Assistant-Themes werden übernommen, auch pro Ansicht.
+  - **Hell/Dunkel:** Folgt dem System oder wird in der App festgelegt.
+  - **Akzentfarbe:** Aus dem Theme, die iOS-Systemfarbe oder eine eigene.
+  - **Liquid Glass:** Ab iOS 26 in Navigation und Bedienelementen.
+- **Start-Dashboard:** Standardmäßig das in Home Assistant eingestellte Dashboard, in der App
+  überschreibbar.
+- **Offline-Start:** Dashboard-Liste und Konfigurationen werden zwischengespeichert. Zustände werden
+  bewusst nicht gespeichert.
+- **Versionsprüfung:** Die App zeigt in den Einstellungen, ob deine Home-Assistant-Version aktuell ist.
+- **iPhone und iPad:** Seitenleiste, mehrspaltige Layouts und dynamische Schriftgrößen.
+
+## Voraussetzungen
+
+| | |
+|---|---|
+| App | iOS / iPadOS 17 oder neuer (Liquid Glass ab 26) |
+| Entwicklung | Xcode 27, Swift 6 |
+| Server | Home Assistant mit Lovelace-Dashboards; Anmeldung per OAuth (Benutzername und Passwort) oder Long-Lived Access Token |
+
+Es gibt keine Abhängigkeiten von Drittanbietern.
+
+## Loslegen
+
+```sh
+git clone https://github.com/Lmntrixpy/HaNative.git
+cd HaNative
+open HaNative.xcodeproj
+```
+
+Wähle das Schema **HaNative** und einen iPhone- oder iPad-Simulator und starte die App. Beim ersten Start gibst
+du die externe und/oder lokale Adresse deines Servers ein und meldest dich an. Die Zugangsdaten liegen nur im
+Schlüsselbund des Geräts. Abmelden widerruft den Token auf dem Server.
+
+Für Adressen im lokalen Netz per `http://` erlaubt `Config/Info.plist` unverschlüsselte Verbindungen, weil die
+Adresse erst zur Laufzeit feststeht.
+
+## Tests
+
+Die gesamte Logik (Netzwerk, Parser, Layout-Engine, Synchronisierung, Themes) liegt im lokalen Package
+`Packages/HANativeKit` und lässt sich ohne Simulator testen:
+
+```sh
+cd Packages/HANativeKit
+swift test
+```
+
+Optional prüft ein Test den Parser gegen den Export einer echten Instanz:
+`HANATIVE_FIXTURE=/pfad/zu/export.json swift test`. Solche Exporte enthalten private Daten und gehören nicht
+ins Repository.
+
+## Aufbau
+
+```
+HaNative/                 App: Komposition, Navigation, Einstellungen, Onboarding
+Packages/HANativeKit/
+  HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen
+  HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine
+  HARendering/            SwiftUI-Karten, Karten-Registry, Layouts, Custom-Card-Runtime, Designsystem
+docs/ARCHITECTURE.md      Architekturentscheidungen (ADRs)
+```
+
+Warum ein eigener WebSocket-Client statt HAKit, wie das Raster des Frontends nachgebildet ist und wie Custom
+Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Grenzen
+
+- Noch nicht nativ: Glance, Light, History- und Statistics-Graph, Conditional, Entity-Filter und weitere
+  Standardkarten. Sie erscheinen als Hinweiskarte und brechen das Dashboard nicht.
+- Automatisch erzeugte Dashboards (`original-states`, Bereiche, das neue Home-Panel) werden noch nicht nativ
+  erzeugt.
+- Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
+  angezeigt.
+
+## Lizenz
+
+Noch keine Lizenz festgelegt. Ohne Lizenz gelten die Standard-Urheberrechte.

@@ -64,6 +64,13 @@ public final class DashboardRepository {
     public private(set) var dashboards: [DashboardSummary] = []
     public private(set) var isLoadingList = false
     public private(set) var listError: String?
+    /// Default panel configured in Home Assistant (user, else system), if known.
+    public private(set) var serverDefaultPanel: String?
+    /// True while `dashboards` comes from the cache and was not confirmed by the server yet.
+    public private(set) var isListStale = false
+
+    /// Cache key of the dashboard list; HA url paths never start with an underscore.
+    static let indexCacheKey = "_index"
 
     @ObservationIgnored private let api: any DashboardAPI
     @ObservationIgnored private let cache: any DashboardCache
@@ -77,6 +84,27 @@ public final class DashboardRepository {
         self.api = api
         self.cache = cache
         self.debounce = debounce
+        // Offline start: show the dashboards of the last session right away.
+        if let index = cache.load(urlPath: Self.indexCacheKey) {
+            dashboards = parser.parseDashboards(panels: index["panels"] ?? [:], dashboards: index["dashboards"])
+            serverDefaultPanel = index["default_panel"]?.stringValue
+            isListStale = !dashboards.isEmpty
+        }
+    }
+
+    /// The dashboard to open at launch: the app's own choice, else Home Assistant's default
+    /// panel, else the overview (`lovelace`), else the first dashboard. Choices that no longer
+    /// exist are skipped.
+    public func startDashboard(preferred: String?) -> String? {
+        Self.startDashboard(preferred: preferred, serverDefault: serverDefaultPanel, dashboards: dashboards)
+    }
+
+    public nonisolated static func startDashboard(preferred: String?, serverDefault: String?, dashboards: [DashboardSummary]) -> String? {
+        let paths = Set(dashboards.map(\.urlPath))
+        for candidate in [preferred, serverDefault, "lovelace"] {
+            if let candidate, paths.contains(candidate) { return candidate }
+        }
+        return dashboards.first(where: \.showInSidebar)?.urlPath ?? dashboards.first?.urlPath
     }
 
     // MARK: - Public API
@@ -99,10 +127,17 @@ public final class DashboardRepository {
             async let panels = api.fetchPanels()
             // The list command may be unavailable to non-admin users on some versions; it is optional.
             async let list = try? api.fetchDashboardList()
-            let (panelsJSON, listJSON) = try await (panels, list)
+            async let defaultPanel = try? api.fetchDefaultPanel()
+            let (panelsJSON, listJSON, panel) = try await (panels, list, defaultPanel)
             let parsed = parser.parseDashboards(panels: panelsJSON, dashboards: listJSON)
             if parsed != dashboards { dashboards = parsed }
+            if panel != serverDefaultPanel { serverDefaultPanel = panel }
+            isListStale = false
             listError = nil
+            var index: [String: JSONValue] = ["panels": panelsJSON]
+            if let listJSON { index["dashboards"] = listJSON }
+            if let panel { index["default_panel"] = .string(panel) }
+            cache.store(.object(index), urlPath: Self.indexCacheKey)
         } catch {
             listError = error.localizedDescription
             HALog.dashboard.error("Loading dashboards failed: \(error.localizedDescription, privacy: .public)")

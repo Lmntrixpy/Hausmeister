@@ -97,9 +97,10 @@ private struct ActionErrorBanner: View {
             Spacer()
             Button(action: dismiss) { Image(systemName: "xmark") }.buttonStyle(.borderless)
         }
-        .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding(14)
+        .glassSurface(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .padding()
+        .transition(.move(edge: .bottom).combined(with: .opacity))
         .task {
             try? await Task.sleep(for: .seconds(5))
             dismiss()
@@ -161,10 +162,18 @@ struct SectionsViewLayoutView: View {
             }
             let grid = GridTrackLayout(columns: contentColumns, columnGap: gap, rowGap: CGFloat(metrics.rowGap), rowHeight: 0)
             HStack(alignment: .top, spacing: gap) {
-                grid {
-                    ForEach(Array(zip(sections, placements)), id: \.0.id) { section, placement in
-                        GridSectionView(section: section, columnSpan: placement.columnSpan)
-                            .gridItem(placement, fixedRows: nil)
+                // Rows of sections that no section spans across are separate grids in a lazy
+                // stack: large dashboards only build what is on screen.
+                LazyVStack(spacing: CGFloat(metrics.rowGap)) {
+                    ForEach(GridAutoPlacement.bands(placements)) { band in
+                        grid {
+                            ForEach(band.items, id: \.self) { index in
+                                let placement = placements[index]
+                                GridSectionView(section: sections[index], columnSpan: placement.columnSpan)
+                                    .gridItem(GridPlacement(column: placement.column, row: placement.row - band.startRow, columnSpan: placement.columnSpan, rowSpan: placement.rowSpan), fixedRows: nil)
+                                    .id(sections[index].id)
+                            }
+                        }
                     }
                 }
                 if hasSidebar && metrics.columnCount > 1 {
@@ -298,9 +307,10 @@ struct MasonryViewLayoutView: View {
             if !view.badges.isEmpty { BadgesView(badges: view.badges, wrap: true) }
             HStack(alignment: .top, spacing: 8) {
                 ForEach(Array(columns.enumerated()), id: \.offset) { _, indices in
-                    VStack(spacing: 8) {
+                    LazyVStack(spacing: 8) {
                         ForEach(indices, id: \.self) { index in
                             context.cardView(for: cards[index]).fixedSize(horizontal: false, vertical: true)
+                                .id(cards[index].id)
                         }
                     }
                     .frame(maxWidth: 500)

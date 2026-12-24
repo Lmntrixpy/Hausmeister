@@ -8,12 +8,16 @@ struct OnboardingView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let model {
-                    OnboardingStepView(model: model)
-                } else {
-                    ProgressView()
+            GeometryReader { proxy in
+                Group {
+                    if let model {
+                        OnboardingStepView(model: model)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 }
+                // Readable width on iPad: keep the form at most ~600 pt wide, centred.
+                .contentMargins(.horizontal, max(0, (proxy.size.width - 600) / 2), for: .scrollContent)
             }
             .navigationTitle(existingServer == nil ? "Verbinden" : "Erneut anmelden")
         }

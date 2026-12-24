@@ -79,3 +79,43 @@ public enum GridAutoPlacement {
         return result
     }
 }
+
+/// A horizontal slice of a grid that no item crosses: it can be laid out on its own.
+public struct GridBand: Sendable, Equatable, Identifiable {
+    /// First grid row of the band.
+    public let startRow: Int
+    /// Indices into the placements array, in their original order.
+    public let items: [Int]
+    public var id: Int { startRow }
+
+    public init(startRow: Int, items: [Int]) {
+        self.startRow = startRow
+        self.items = items
+    }
+}
+
+extension GridAutoPlacement {
+    /// Splits a placed grid into bands of rows that no item spans across. Each band can be
+    /// rendered as its own grid inside a lazy stack, so a long dashboard only builds the
+    /// rows that are on screen, while the arrangement stays identical.
+    public static func bands(_ placements: [GridPlacement]) -> [GridBand] {
+        guard !placements.isEmpty else { return [] }
+        let order = placements.indices.sorted { (placements[$0].row, $0) < (placements[$1].row, $1) }
+        var bands: [GridBand] = []
+        var start = placements[order[0]].row
+        var end = start + max(1, placements[order[0]].rowSpan)
+        var current: [Int] = []
+        for index in order {
+            let placement = placements[index]
+            if placement.row >= end {
+                bands.append(GridBand(startRow: start, items: current.sorted()))
+                start = placement.row
+                current = []
+            }
+            current.append(index)
+            end = max(end, placement.row + max(1, placement.rowSpan))
+        }
+        bands.append(GridBand(startRow: start, items: current.sorted()))
+        return bands
+    }
+}

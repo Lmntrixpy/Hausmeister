@@ -116,48 +116,78 @@ private struct StatusPill: View {
         }
         .font(.caption)
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(.regularMaterial, in: Capsule())
+        .padding(.vertical, 7)
+        .glassSurface()
         .padding(.bottom, 8)
     }
 }
 
-/// Horizontal tab strip mirroring the HA view tabs.
+/// The view tabs of the dashboard as a floating row of Liquid Glass capsules. Content
+/// scrolls underneath; the selected view is tinted with the accent colour.
 private struct ViewTabBar: View {
     let views: [ViewConfig]
     @Binding var selection: StableID?
+    @Environment(\.appAccent) private var accent
+    @Environment(\.self) private var environment
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(views) { view in
-                        let isSelected = view.id == selection
-                        Button {
-                            withAnimation(.snappy) { selection = view.id }
-                        } label: {
-                            HStack(spacing: 5) {
-                                if let icon = view.icon {
-                                    Image(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: nil))
-                                }
-                                Text(view.title)
-                            }
-                            .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(isSelected ? AnyShapeStyle(.tint.opacity(0.18)) : AnyShapeStyle(.fill.tertiary), in: Capsule())
+                GlassGroup(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(views) { view in
+                            tab(view, isSelected: view.id == selection)
+                                .id(view.id)
                         }
-                        .buttonStyle(.plain)
-                        .id(view.id)
                     }
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 8)
             }
-            .background(.bar)
+            .scrollClipDisabled()
+            .modifier(LegacyBarBackground())
             .onChange(of: selection) { _, id in
                 withAnimation { proxy.scrollTo(id, anchor: .center) }
             }
+        }
+    }
+
+    private func tab(_ view: ViewConfig, isSelected: Bool) -> some View {
+        Button {
+            withAnimation(.smooth(duration: 0.3)) { selection = view.id }
+        } label: {
+            HStack(spacing: 6) {
+                if let icon = view.icon {
+                    Image(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: nil))
+                }
+                Text(view.title)
+            }
+            .font(.subheadline.weight(isSelected ? .semibold : .medium))
+            .foregroundStyle(isSelected ? selectedText : Color.primary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .contentShape(Capsule())
+            .glassSurface(tint: isSelected ? accent : nil, interactive: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// White on dark accents, black on light ones (yellow, mint) – keeps the label legible.
+    private var selectedText: Color {
+        let c = accent.resolve(in: environment)
+        let luminance = 0.2126 * c.linearRed + 0.7152 * c.linearGreen + 0.0722 * c.linearBlue
+        return luminance > 0.45 ? .black : .white
+    }
+}
+
+/// Before Liquid Glass the strip sits on the classic bar material.
+private struct LegacyBarBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+        } else {
+            content.background(.bar)
         }
     }
 }

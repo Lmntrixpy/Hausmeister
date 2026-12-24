@@ -1,4 +1,5 @@
 import HACore
+import HARendering
 import SwiftUI
 
 /// Unobtrusive status bar shown only while the WebSocket is not connected.
@@ -17,9 +18,11 @@ struct ConnectionBanner: View {
                             .font(.footnote.weight(.semibold))
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .glassSurface()
                 .padding(.horizontal)
-                .padding(.vertical, 8)
-                .background(.thinMaterial)
+                .padding(.top, 4)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
@@ -45,5 +48,12 @@ private extension HAWebSocketConnection.State {
         case .waitingToReconnect(let attempt, _, _): attempt <= 1
         default: false
         }
+    }
+}
+
+extension View {
+    /// Shows the connection banner below the navigation bar of this column.
+    func connectionBanner(_ client: HomeAssistantClient) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { ConnectionBanner(client: client) }
     }
 }

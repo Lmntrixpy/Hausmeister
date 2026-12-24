@@ -184,3 +184,40 @@ target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
 
 `cd Packages/HANativeKit && swift test`: 57 Tests (Parser, Stable IDs, Diff, Repository/Sync, WebSocket
 inkl. Reconnect/Replay, Auth/Refresh, REST, Entity Store).
+
+**ADR-19 – Start-Dashboard und Offline-Start.**
+- **Reihenfolge beim Start:** Auswahl in der App (pro Server, Einstellungen oder langes Drücken in der
+  Seitenleiste), sonst das Standard-Panel aus Home Assistant (`frontend/get_user_data`, danach
+  `frontend/get_system_data`, jeweils Key `core`, Feld `default_panel`, wie `getDefaultPanelUrlPath`), sonst
+  `lovelace`, sonst das erste Dashboard. Gelöschte oder nicht native Panels (z. B. HAs neues `home`) werden
+  übersprungen.
+- **Gespeicherte Liste:** Die Dashboard-Liste (Panels, Dashboard-Liste und Standard-Panel) wird neben den
+  Konfigurationen gespeichert. Ohne Verbindung startet die App sofort mit Seitenleiste und Start-Dashboard aus
+  dem Cache und markiert es als „Offline-Kopie“. Ein Dashboard wird nur dann abgewählt, wenn die Liste vom
+  Server bestätigt ist.
+- **Keine Zustände im Cache:** Entitätszustände werden bewusst nicht gespeichert, Home Assistant bleibt die
+  einzige Quelle. Offline zeigen Karten deshalb „—“.
+
+**ADR-20 – Große Dashboards.** Section-Raster werden in Bänder zerlegt, also Reihen, die keine Section
+überspannt (`GridAutoPlacement.bands`). Jedes Band ist ein eigenes Raster in einem `LazyVStack`, die Anordnung
+bleibt identisch mit dem CSS-Grid. Masonry-Spalten sind ebenfalls lazy. Gebaut wird nur, was sichtbar ist;
+Entity-Updates treffen weiterhin nur die betroffene Karte (ADR zur Entity-Synchronisierung).
+
+**ADR-21 – Liquid Glass, Akzentfarbe, Versionsprüfung.**
+- **Liquid Glass (iOS 26+):** Glas nur auf der Navigations- und Bedienebene, wie in den Human Interface
+  Guidelines verlangt: Ansichtsumschalter, Verbindungs- und Fehler-Kapseln, „Offline-Kopie“. Karten sind
+  Inhalt und bleiben ohne Glas, also kein Glas auf Glas. Navigationsleisten, Seitenleiste und Sheets bekommen
+  das Systemglas automatisch. `Glass.swift` kapselt `glassEffect`/`GlassEffectContainer` mit Fallback auf
+  Materialien für iOS 17–25. Das einzige auffällige Element ist der Ansichtsumschalter: Die ausgewählte Ansicht
+  ist in der Akzentfarbe getönt, mit automatisch schwarzer oder weißer Schrift.
+- **Akzentfarbe:** Drei Quellen. „Home Assistant“ ist der Standard: `--primary-color` des Themes, ohne Theme
+  HAs eigenes `#009ac7`, View-Themes färben ihre View. „System“ ist iOS-Blau. „Eigene“ bietet die
+  Systemfarben, die sich an Dunkelmodus und erhöhten Kontrast anpassen, plus einen Farbwähler. Die Farbe
+  wirkt als App-Tint und über `\.accentOverride` in den Dashboards. Zustandsfarben von Geräten bleiben
+  unberührt.
+- **Versionsprüfung:**
+  - **Quellen:** Zuerst `update.home_assistant_core_update`, falls vorhanden (Supervisor-Installationen).
+    Sonst das Manifest, das HAs `version`-Integration auch nutzt: `version.home-assistant.io/stable.json`,
+    `homeassistant.default`, anonym abgerufen.
+  - **Vergleich:** Nach PEP 440 für HA-Versionen, also dev < beta < Release.
+

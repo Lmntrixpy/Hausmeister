@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+timeline.xctimeline
+playground.xcworkspace
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/*/.swiftpm/
+Package.resolved.orig
+
+# Test results / profiling
+*.xcresult
+*.trace
+
+# Local configuration and secrets – never commit server addresses, tokens or fixtures
+*.local.xcconfig
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+fixtures/private/
+*.har
+
+# Editors
+.vscode/
+.idea/
+*.swp

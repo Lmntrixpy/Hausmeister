@@ -54,7 +54,7 @@ public struct ThemePalette: Equatable, Sendable {
 }
 
 extension Color {
-    init(css: CSSColor) {
+    public init(css: CSSColor) {
         self.init(.sRGB, red: css.red, green: css.green, blue: css.blue, opacity: css.alpha)
     }
 }
@@ -82,10 +82,14 @@ private struct ThemeModifier: ViewModifier {
     let palette: ThemePalette
     let forcedScheme: ColorScheme?
 
+    @Environment(\.accentOverride) private var accentOverride
+
     func body(content: Content) -> some View {
         content
             .environment(\.themePalette, palette)
-            .tint(palette.primary)
+            // The user's accent colour wins; otherwise the theme's primary colour. Without
+            // either, the app-wide tint is inherited (`tint(nil)` would reset it).
+            .modifier(OptionalTint(color: accentOverride ?? palette.primary))
             .modifier(TextColors(primary: palette.primaryText, secondary: palette.secondaryText))
             .modifier(OptionalColorScheme(scheme: forcedScheme))
     }
@@ -114,4 +118,18 @@ private struct OptionalColorScheme: ViewModifier {
             content
         }
     }
+}
+
+private struct OptionalTint: ViewModifier {
+    let color: Color?
+
+    func body(content: Content) -> some View {
+        if let color { content.tint(color) } else { content }
+    }
+}
+
+extension EnvironmentValues {
+    /// Accent colour chosen in the app. Overrides the Home Assistant theme's primary colour
+    /// in dashboards; `nil` keeps the theme colour.
+    @Entry public var accentOverride: Color? = nil
 }

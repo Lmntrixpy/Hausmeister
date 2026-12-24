@@ -16,6 +16,13 @@ public protocol DashboardAPI: Sendable {
     func panelUpdates() async -> AsyncThrowingStream<Void, Error>
     /// Fires each time the connection is (re-)established.
     func reconnections() async -> AsyncStream<Void>
+    /// The default panel set in Home Assistant: the user's choice (`frontend/get_user_data`,
+    /// key `core`), else the system-wide one (`frontend/get_system_data`), as `getDefaultPanelUrlPath`.
+    func fetchDefaultPanel() async throws -> String?
+}
+
+extension DashboardAPI {
+    public func fetchDefaultPanel() async throws -> String? { nil }
 }
 
 public struct LiveDashboardAPI: DashboardAPI {
@@ -39,6 +46,13 @@ public struct LiveDashboardAPI: DashboardAPI {
             "url_path": urlPath.map(JSONValue.string) ?? .null,
             "force": .bool(force),
         ])
+    }
+
+    public func fetchDefaultPanel() async throws -> String? {
+        let user = try await connection.send(["type": "frontend/get_user_data", "key": "core"])
+        if let panel = user["value"]?["default_panel"]?.stringValue, !panel.isEmpty { return panel }
+        let system = try await connection.send(["type": "frontend/get_system_data", "key": "core"])
+        return system["value"]?["default_panel"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     public func lovelaceUpdates() async -> AsyncThrowingStream<String?, Error> {

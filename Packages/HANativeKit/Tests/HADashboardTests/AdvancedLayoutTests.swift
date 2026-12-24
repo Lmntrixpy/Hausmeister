@@ -76,3 +76,29 @@ struct IframeStrategyTests {
         }
     }
 }
+
+@Suite("Grid bands")
+struct GridBandTests {
+    @Test func splitsAtRowsNoItemCrosses() {
+        let placements = [
+            GridPlacement(column: 0, row: 0, columnSpan: 1, rowSpan: 1),
+            GridPlacement(column: 1, row: 0, columnSpan: 1, rowSpan: 2),
+            GridPlacement(column: 0, row: 1, columnSpan: 1, rowSpan: 1),
+            GridPlacement(column: 0, row: 2, columnSpan: 2, rowSpan: 1),
+            GridPlacement(column: 0, row: 4, columnSpan: 1, rowSpan: 1),
+        ]
+        #expect(GridAutoPlacement.bands(placements) == [
+            GridBand(startRow: 0, items: [0, 1, 2]),
+            GridBand(startRow: 2, items: [3]),
+            GridBand(startRow: 4, items: [4]),
+        ])
+        #expect(GridAutoPlacement.bands([]).isEmpty)
+    }
+
+    @Test func dashboardSectionsStayInOrder() {
+        let placements = GridAutoPlacement.place((0..<7).map { _ in GridAutoPlacement.Item(columnSpan: 1, rowSpan: 1) }, columns: 3, dense: false)
+        let bands = GridAutoPlacement.bands(placements)
+        #expect(bands.count == 3)
+        #expect(bands.flatMap(\.items) == Array(0..<7))
+    }
+}

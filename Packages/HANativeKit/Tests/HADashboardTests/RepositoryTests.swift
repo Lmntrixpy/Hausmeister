@@ -11,6 +11,8 @@ final class MockDashboardAPI: DashboardAPI, @unchecked Sendable {
     private var lovelaceContinuation: AsyncThrowingStream<String?, Error>.Continuation?
     private var reconnectContinuation: AsyncStream<Void>.Continuation?
     var panels: JSONValue = [:]
+    var panelsError: HAError?
+    var defaultPanel: String?
 
     var fetches: [String?] { lock.withLock { _fetches } }
 
@@ -22,7 +24,11 @@ final class MockDashboardAPI: DashboardAPI, @unchecked Sendable {
     func emitReconnect() { lock.withLock { reconnectContinuation }?.yield() }
     var isSubscribed: Bool { lock.withLock { lovelaceContinuation != nil && reconnectContinuation != nil } }
 
-    func fetchPanels() async throws -> JSONValue { panels }
+    func fetchPanels() async throws -> JSONValue {
+        if let panelsError { throw panelsError }
+        return panels
+    }
+    func fetchDefaultPanel() async throws -> String? { defaultPanel }
     func fetchDashboardList() async throws -> JSONValue { [] }
 
     func fetchConfig(urlPath: String?, force: Bool) async throws -> JSONValue {
@@ -169,5 +175,54 @@ struct RepositoryTests {
         let document = repository.document(for: "lovelace")
         #expect(document.isStale)
         #expect(document.config?.views.first?.cards.first?.entity == "light.a")
+    }
+
+    @Test func dashboardListSurvivesOfflineStart() async {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cache = FileDashboardCache(namespace: "test", baseDirectory: directory)
+
+        let api = MockDashboardAPI()
+        api.panels = [
+            "lovelace": ["component_name": "lovelace", "url_path": "lovelace", "config": ["mode": "storage"]],
+            "zimmer-haus": ["component_name": "lovelace", "url_path": "zimmer-haus", "title": "Haus", "config": ["mode": "storage"]],
+        ]
+        api.defaultPanel = "zimmer-haus"
+        let online = DashboardRepository(api: api, cache: cache)
+        await online.refreshDashboards()
+        #expect(online.serverDefaultPanel == "zimmer-haus")
+        #expect(!online.isListStale)
+
+        // Next launch without a connection: the list and HA's default come from the cache.
+        let offline = MockDashboardAPI()
+        offline.panelsError = .notConnected
+        let repository = DashboardRepository(api: offline, cache: cache)
+        #expect(repository.isListStale)
+        #expect(Set(repository.dashboards.map(\.urlPath)) == ["lovelace", "zimmer-haus"])
+        #expect(repository.startDashboard(preferred: nil) == "zimmer-haus")
+        await repository.refreshDashboards()
+        #expect(repository.dashboards.count == 2)
+        #expect(repository.listError != nil)
+        #expect(repository.isListStale)
+    }
+}
+
+@Suite("Start dashboard")
+struct StartDashboardTests {
+    private let dashboards = [
+        DashboardSummary(urlPath: "lovelace", title: "Übersicht", icon: nil, mode: .storage, requireAdmin: false, showInSidebar: true),
+        DashboardSummary(urlPath: "zimmer-haus", title: "Haus", icon: nil, mode: .storage, requireAdmin: false, showInSidebar: true),
+        DashboardSummary(urlPath: "status-home", title: "Status", icon: nil, mode: .storage, requireAdmin: false, showInSidebar: false),
+    ]
+
+    @Test func order() {
+        // App choice > HA default > overview > first.
+        #expect(DashboardRepository.startDashboard(preferred: "status-home", serverDefault: "zimmer-haus", dashboards: dashboards) == "status-home")
+        #expect(DashboardRepository.startDashboard(preferred: nil, serverDefault: "zimmer-haus", dashboards: dashboards) == "zimmer-haus")
+        #expect(DashboardRepository.startDashboard(preferred: nil, serverDefault: nil, dashboards: dashboards) == "lovelace")
+        // Deleted choices and panels the app can't show (HA's new "home" panel) are skipped.
+        #expect(DashboardRepository.startDashboard(preferred: "gone", serverDefault: "home", dashboards: dashboards) == "lovelace")
+        #expect(DashboardRepository.startDashboard(preferred: nil, serverDefault: nil, dashboards: Array(dashboards.dropFirst())) == "zimmer-haus")
+        #expect(DashboardRepository.startDashboard(preferred: nil, serverDefault: nil, dashboards: []) == nil)
     }
 }

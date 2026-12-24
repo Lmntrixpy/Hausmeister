@@ -8,6 +8,13 @@ struct MainView: View {
     @State private var selection: SidebarItem?
     @State private var columnVisibility = NavigationSplitViewVisibility.automatic
     @State private var requestedView: String?
+    /// Dashboard chosen in the app for launch; empty = Home Assistant's default.
+    @AppStorage private var defaultDashboard: String
+
+    init(session: AppModel.Session) {
+        self.session = session
+        _defaultDashboard = AppStorage(wrappedValue: "", DefaultDashboardPreference.storageKey(serverID: session.client.server.id))
+    }
 
     enum SidebarItem: Hashable {
         case dashboard(String)
@@ -17,36 +24,41 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
-            DashboardSidebar(session: session, selection: $selection)
+            DashboardSidebar(session: session, selection: $selection, defaultDashboard: $defaultDashboard)
+                .connectionBanner(session.client)
         } detail: {
             NavigationStack {
-                switch selection {
-                case .dashboard(let urlPath):
-                    DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate)
-                        .id(urlPath)
-                case .entities:
-                    EntityListView(client: session.client)
-                case .settings:
-                    SettingsView(client: session.client)
-                case nil:
-                    ContentUnavailableView("Kein Dashboard ausgewählt", systemImage: "square.grid.2x2")
+                Group {
+                    switch selection {
+                    case .dashboard(let urlPath):
+                        DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate)
+                            .id(urlPath)
+                    case .entities:
+                        EntityListView(client: session.client)
+                    case .settings:
+                        SettingsView(client: session.client, dashboards: session.dashboards, defaultDashboard: $defaultDashboard)
+                    case nil:
+                        ContentUnavailableView("Kein Dashboard ausgewählt", systemImage: "square.grid.2x2")
+                    }
                 }
+                // Inside the stack, so the banner sits below the navigation bar.
+                .connectionBanner(session.client)
             }
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            ConnectionBanner(client: session.client)
         }
         .task {
             await session.dashboards.refreshDashboards()
         }
-        .onChange(of: session.dashboards.dashboards) { _, dashboards in
-            // Select the default dashboard initially (on iPad, where the detail is visible),
-            // and leave a dashboard that no longer exists.
-            if case .dashboard(let path)? = selection, !dashboards.contains(where: { $0.urlPath == path }) {
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: session.dashboards.dashboards, initial: true) { _, dashboards in
+            // Leave a dashboard that no longer exists – but not because of a stale cached
+            // list, and not while offline.
+            if case .dashboard(let path)? = selection, !session.dashboards.isListStale,
+               !dashboards.contains(where: { $0.urlPath == path }) {
                 selection = nil
             }
-            if selection == nil, let first = dashboards.first {
-                selection = .dashboard(first.urlPath)
+            // Open the start dashboard at launch (the cached list makes this immediate).
+            if selection == nil, let start = session.dashboards.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) {
+                selection = .dashboard(start)
             }
         }
     }
@@ -65,14 +77,32 @@ extension MainView {
 private struct DashboardSidebar: View {
     let session: AppModel.Session
     @Binding var selection: MainView.SidebarItem?
+    @Binding var defaultDashboard: String
 
     var body: some View {
         let repository = session.dashboards
         List(selection: $selection) {
             Section("Dashboards") {
                 ForEach(repository.dashboards.filter(\.showInSidebar)) { dashboard in
+                    let isStart = repository.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) == dashboard.urlPath
                     NavigationLink(value: MainView.SidebarItem.dashboard(dashboard.urlPath)) {
-                        Label(dashboard.title, systemImage: dashboard.urlPath == "lovelace" ? "house" : "square.grid.2x2")
+                        HStack {
+                            Label(dashboard.title, systemImage: symbol(for: dashboard))
+                            if isStart {
+                                Spacer()
+                                Image(systemName: "star.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityLabel("Start-Dashboard")
+                            }
+                        }
+                    }
+                    .contextMenu {
+                        if isStart && !defaultDashboard.isEmpty {
+                            Button("Standard von Home Assistant verwenden", systemImage: "arrow.uturn.backward") { defaultDashboard = "" }
+                        } else if !isStart {
+                            Button("Beim Start öffnen", systemImage: "star") { defaultDashboard = dashboard.urlPath }
+                        }
                     }
                 }
                 if repository.dashboards.isEmpty {
@@ -94,5 +124,14 @@ private struct DashboardSidebar: View {
         }
         .navigationTitle(session.client.config?.locationName ?? "Home Assistant")
         .refreshable { await repository.refreshDashboards() }
+    }
+}
+
+extension DashboardSidebar {
+    func symbol(for dashboard: DashboardSummary) -> String {
+        if let icon = dashboard.icon {
+            return EntityIcon.symbol(icon: icon, state: nil, entityID: "")
+        }
+        return dashboard.urlPath == "lovelace" ? "house" : "square.grid.2x2"
     }
 }
