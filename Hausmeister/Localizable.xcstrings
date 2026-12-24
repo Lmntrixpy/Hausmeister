@@ -17,6 +17,217 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "${action} ${entity}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${action} ${entity}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${action} ${entity}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${action} ${entity}"
+          }
+        }
+      }
+    },
+    "${action} ausführen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${action} ausführen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perform ${action}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter ${action}"
+          }
+        }
+      }
+    },
+    "${cover}: ${action}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${cover}: ${action}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${cover}: ${action}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${cover} : ${action}"
+          }
+        }
+      }
+    },
+    "${dashboard} öffnen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${dashboard} öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open ${dashboard}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir ${dashboard}"
+          }
+        }
+      }
+    },
+    "${entity} anzeigen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${entity} anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show ${entity}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher ${entity}"
+          }
+        }
+      }
+    },
+    "${light} auf ${brightness} % setzen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${light} auf ${brightness} % setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set ${light} to ${brightness} %"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler ${light} sur ${brightness} %"
+          }
+        }
+      }
+    },
+    "${lock}: ${action}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${lock}: ${action}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${lock}: ${action}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${lock} : ${action}"
+          }
+        }
+      }
+    },
+    "${target} ausführen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${target} ausführen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run ${target}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter ${target}"
+          }
+        }
+      }
+    },
+    "${thermostat} auf ${temperature}° setzen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${thermostat} auf ${temperature}° setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set ${thermostat} to ${temperature}°"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler ${thermostat} sur ${temperature}°"
+          }
+        }
+      }
+    },
+    "%@" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
     "%@ %@" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
@@ -678,6 +889,52 @@
         }
       }
     },
+    "Abdeckung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdeckung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cover"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volet"
+          }
+        }
+      }
+    },
+    "Abdeckung bewegen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdeckung bewegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move cover"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacer un volet"
+          }
+        }
+      }
+    },
     "Abdeckungen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -862,6 +1119,29 @@
         }
       }
     },
+    "Aktion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        }
+      }
+    },
     "Aktion %@.%@ ausführen?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -881,6 +1161,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exécuter l’action %@.%@ ?"
+          }
+        }
+      }
+    },
+    "Aktion ausführen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktion ausführen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perform action"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter une action"
           }
         }
       }
@@ -1506,6 +1809,29 @@
         }
       }
     },
+    "Anhalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        }
+      }
+    },
     "Anmeldemethode" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1847,6 +2173,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Présence"
+          }
+        }
+      }
+    },
+    "Anzeige" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeige"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gauge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jauge"
           }
         }
       }
@@ -2265,6 +2614,29 @@
         }
       }
     },
+    "Bearbeiten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
+        }
+      }
+    },
     "Beenden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2633,6 +3005,29 @@
         }
       }
     },
+    "Bewegung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouvement"
+          }
+        }
+      }
+    },
     "Bezogen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2679,6 +3074,29 @@
         }
       }
     },
+    "Bild von ${camera}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild von ${camera}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image of ${camera}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image de ${camera}"
+          }
+        }
+      }
+    },
     "Bis" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2698,6 +3116,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À"
+          }
+        }
+      }
+    },
+    "Bis zu drei Zustände als Text auf dem Sperrbildschirm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu drei Zustände als Text auf dem Sperrbildschirm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to three states as text on the Lock Screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à trois états sous forme de texte sur l’écran verrouillé."
           }
         }
       }
@@ -3001,6 +3442,29 @@
         }
       }
     },
+    "Dashboard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tableau de bord"
+          }
+        }
+      }
+    },
     "Dashboard konnte nicht geladen werden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3047,6 +3511,29 @@
         }
       }
     },
+    "Dashboard öffnen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open dashboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir un tableau de bord"
+          }
+        }
+      }
+    },
     "Dashboards" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3066,6 +3553,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tableaux de bord"
+          }
+        }
+      }
+    },
+    "Daten (JSON)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten (JSON)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data (JSON)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données (JSON)"
           }
         }
       }
@@ -3507,6 +4017,52 @@
         }
       }
     },
+    "Die Daten müssen ein JSON-Objekt sein, z. B. {\"brightness_pct\": 50}." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Daten müssen ein JSON-Objekt sein, z. B. {\"brightness_pct\": 50}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data must be a JSON object, e.g. {\"brightness_pct\": 50}."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données doivent être un objet JSON, p. ex. {\"brightness_pct\": 50}."
+          }
+        }
+      }
+    },
+    "Die Entität „%@“ gibt es in Home Assistant nicht." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Entität „%@“ gibt es in Home Assistant nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The entity “%@” does not exist in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’entité « %@ » n’existe pas dans Home Assistant."
+          }
+        }
+      }
+    },
     "Die Nutzungsprognose-Integration ist nicht geladen." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3599,25 +4155,25 @@
         }
       }
     },
-    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles." : {
+    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."
+            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. Signing out deletes the credentials; deleting the app removes everything."
+            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. Signing out deletes the credentials; deleting the app removes everything."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
+            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
           }
         }
       }
@@ -3894,6 +4450,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allumé"
+          }
+        }
+      }
+    },
+    "Ein Sensorwert als Ring auf dem Sperrbildschirm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Sensorwert als Ring auf dem Sperrbildschirm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sensor value as a ring on the Lock Screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une valeur de capteur sous forme d’anneau sur l’écran verrouillé."
+          }
+        }
+      }
+    },
+    "Ein Zahlenwert als Ring zwischen Minimum und Maximum." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Zahlenwert als Ring zwischen Minimum und Maximum."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A number as a ring between minimum and maximum."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une valeur numérique sous forme d’anneau entre minimum et maximum."
           }
         }
       }
@@ -4312,6 +4914,29 @@
         }
       }
     },
+    "Entität anzeigen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entität anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show entity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher une entité"
+          }
+        }
+      }
+    },
     "Entität nicht gefunden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4427,6 +5052,52 @@
         }
       }
     },
+    "Ereignis ${eventType} auslösen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ereignis ${eventType} auslösen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fire event ${eventType}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déclencher l’événement ${eventType}"
+          }
+        }
+      }
+    },
+    "Ereignis auslösen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ereignis auslösen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fire event"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déclencher un événement"
+          }
+        }
+      }
+    },
     "Ereignisse" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4446,6 +5117,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Événements"
+          }
+        }
+      }
+    },
+    "Ereignistyp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ereignistyp"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type d’événement"
           }
         }
       }
@@ -5048,6 +5742,98 @@
         }
       }
     },
+    "Führt Skripte, Szenen und Automationen mit einem Tipp aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt Skripte, Szenen und Automationen mit einem Tipp aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs scripts, scenes and automations with one tap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute des scripts, des scènes et des automatisations d’un toucher."
+          }
+        }
+      }
+    },
+    "Führt ein Skript aus, aktiviert eine Szene, löst die Aktionen einer Automation aus oder drückt eine Taste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt ein Skript aus, aktiviert eine Szene, löst die Aktionen einer Automation aus oder drückt eine Taste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs a script, activates a scene, runs an automation’s actions or presses a button."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute un script, active une scène, lance les actions d’une automatisation ou appuie sur un bouton."
+          }
+        }
+      }
+    },
+    "Führt ein Skript, eine Szene oder eine Automation aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt ein Skript, eine Szene oder eine Automation aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs a script, a scene or an automation."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute un script, une scène ou une automatisation."
+          }
+        }
+      }
+    },
+    "Führt eine beliebige Home-Assistant-Aktion aus, z. B. light.turn_on mit JSON-Daten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt eine beliebige Home-Assistant-Aktion aus, z. B. light.turn_on mit JSON-Daten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performs any Home Assistant action, e.g. light.turn_on with JSON data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute n’importe quelle action Home Assistant, p. ex. light.turn_on avec des données JSON."
+          }
+        }
+      }
+    },
     "Ganztägig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5209,6 +5995,52 @@
         }
       }
     },
+    "Gerät" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil"
+          }
+        }
+      }
+    },
+    "Gerät ein- oder ausschalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät ein- oder ausschalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn device on or off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allumer ou éteindre un appareil"
+          }
+        }
+      }
+    },
     "Gerät nicht verfügbar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5228,6 +6060,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appareil indisponible"
+          }
+        }
+      }
+    },
+    "Gerät schalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät schalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commuter un appareil"
           }
         }
       }
@@ -5278,6 +6133,29 @@
         }
       }
     },
+    "Geräte und Sensoren mit ihrem Zustand. Tippen schaltet Geräte direkt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte und Sensoren mit ihrem Zustand. Tippen schaltet Geräte direkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices and sensors with their state. Tapping switches devices directly."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareils et capteurs avec leur état. Un toucher commute directement les appareils."
+          }
+        }
+      }
+    },
     "Gesamtkosten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5297,6 +6175,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coût total"
+          }
+        }
+      }
+    },
+    "Geschlossen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschlossen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermé"
           }
         }
       }
@@ -5416,6 +6317,29 @@
         }
       }
     },
+    "Große Werte von bis zu vier Sensoren." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Große Werte von bis zu vier Sensoren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large values of up to four sensors."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grandes valeurs de jusqu’à quatre capteurs."
+          }
+        }
+      }
+    },
     "Gruppe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5462,6 +6386,29 @@
         }
       }
     },
+    "Halte das Widget gedrückt und wähle „Widget bearbeiten“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte das Widget gedrückt und wähle „Widget bearbeiten“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold the widget and choose “Edit Widget”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez le widget appuyé et choisissez « Modifier le widget »."
+          }
+        }
+      }
+    },
     "Halten-Aktion" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5481,6 +6428,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Action d’appui long"
+          }
+        }
+      }
+    },
+    "Hausmeister" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister"
           }
         }
       }
@@ -5527,6 +6497,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hausmeister ne collecte aucune donnée vous concernant. Il n’y a ni compte chez le développeur, ni analyse, ni publicité, ni suivi. L’app communique uniquement avec votre propre serveur Home Assistant et avec les quelques services indiqués ci-dessous."
+          }
+        }
+      }
+    },
+    "Hausmeister öffnen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Hausmeister"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Hausmeister"
           }
         }
       }
@@ -5596,6 +6589,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Luminosité"
+          }
+        }
+      }
+    },
+    "Helligkeit einstellen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helligkeit einstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set brightness"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler la luminosité"
           }
         }
       }
@@ -5784,6 +6800,29 @@
         }
       }
     },
+    "Home Assistant hat die Aktion abgelehnt (%lld): %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant hat die Aktion abgelehnt (%lld): %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant rejected the action (%lld): %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant a refusé l’action (%lld) : %@"
+          }
+        }
+      }
+    },
     "Home Assistant ist beim Laden deiner Konfiguration auf Probleme gestoßen und wird jetzt im Wiederherstellungsmodus ausgeführt. Wirf einen Blick auf das Fehlerprotokoll, um zu sehen, was schiefgelaufen ist." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5803,6 +6842,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Home Assistant a rencontré des problèmes lors du chargement de votre configuration et fonctionne désormais en mode de récupération. Jetez un œil au journal des erreurs pour voir ce qui ne va pas."
+          }
+        }
+      }
+    },
+    "Home Assistant ist nicht erreichbar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant ist nicht erreichbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant is not reachable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant n’est pas joignable."
+          }
+        }
+      }
+    },
+    "Home Assistant ist nicht erreichbar: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant ist nicht erreichbar: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant is not reachable: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant n’est pas joignable : %@"
           }
         }
       }
@@ -6244,6 +7329,29 @@
         }
       }
     },
+    "Kamera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caméra"
+          }
+        }
+      }
+    },
     "Kamera nicht verfügbar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6263,6 +7371,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caméra indisponible"
+          }
+        }
+      }
+    },
+    "Kamerabild abrufen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabild abrufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get camera image"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir l’image d’une caméra"
           }
         }
       }
@@ -6957,6 +8088,29 @@
         }
       }
     },
+    "Knöpfe für Skripte, Szenen, Automationen und Tasten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knöpfe für Skripte, Szenen, Automationen und Tasten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons for scripts, scenes, automations and buttons."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons pour scripts, scènes, automatisations et boutons."
+          }
+        }
+      }
+    },
     "Konfiguration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7233,6 +8387,29 @@
         }
       }
     },
+    "Licht" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumière"
+          }
+        }
+      }
+    },
     "Lieblingsfarbe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7252,6 +8429,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couleur favorite"
+          }
+        }
+      }
+    },
+    "Liest den aktuellen Zustand einer Entität, so wie die App ihn anzeigt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest den aktuellen Zustand einer Entität, so wie die App ihn anzeigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads an entity’s current state as the app shows it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit l’état actuel d’une entité tel que l’app l’affiche."
           }
         }
       }
@@ -7394,6 +8594,29 @@
         }
       }
     },
+    "Lädt das aktuelle Standbild einer Kamera." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt das aktuelle Standbild einer Kamera."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loads a camera’s current still image."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge l’image fixe actuelle d’une caméra."
+          }
+        }
+      }
+    },
     "Lädt …" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7482,6 +8705,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effacer"
+          }
+        }
+      }
+    },
+    "Löst ein Ereignis auf dem Event-Bus von Home Assistant aus, auf das Automationen reagieren können." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löst ein Ereignis auf dem Event-Bus von Home Assistant aus, auf das Automationen reagieren können."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fires an event on Home Assistant’s event bus that automations can react to."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déclenche un événement sur le bus d’événements de Home Assistant auquel les automatisations peuvent réagir."
           }
         }
       }
@@ -7620,6 +8866,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En savoir plus"
+          }
+        }
+      }
+    },
+    "Melde dich in Hausmeister an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich in Hausmeister an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Hausmeister."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous dans Hausmeister."
+          }
+        }
+      }
+    },
+    "Melde dich zuerst in Hausmeister bei deinem Home Assistant an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich zuerst in Hausmeister bei deinem Home Assistant an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First sign in to your Home Assistant in Hausmeister."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous d’abord à votre Home Assistant dans Hausmeister."
           }
         }
       }
@@ -8452,6 +9744,52 @@
         }
       }
     },
+    "Offen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert"
+          }
+        }
+      }
+    },
+    "Offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne"
+          }
+        }
+      }
+    },
     "Offline-Kopie" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9165,6 +10503,167 @@
         }
       }
     },
+    "Schaltbares Gerät" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltbares Gerät"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switchable device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil commutable"
+          }
+        }
+      }
+    },
+    "Schalter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrupteur"
+          }
+        }
+      }
+    },
+    "Schaltet ein Gerät in Home Assistant ein, aus oder um." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet ein Gerät in Home Assistant ein, aus oder um."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns a device in Home Assistant on, off or toggles it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allume, éteint ou bascule un appareil dans Home Assistant."
+          }
+        }
+      }
+    },
+    "Schaltet ein Licht ein und aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet ein Licht ein und aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns a light on and off."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allume et éteint une lumière."
+          }
+        }
+      }
+    },
+    "Schaltet einen Schalter oder Helfer ein und aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet einen Schalter oder Helfer ein und aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns a switch or helper on and off."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allume et éteint un interrupteur ou une entrée."
+          }
+        }
+      }
+    },
+    "Schaltet einen Ventilator ein und aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet einen Ventilator ein und aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns a fan on and off."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allume et éteint un ventilateur."
+          }
+        }
+      }
+    },
+    "Schaltvorgang" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltvorgang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch action"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commutation"
+          }
+        }
+      }
+    },
     "Schicht %@/%@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9207,6 +10706,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Schloss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schloss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serrure"
+          }
+        }
+      }
+    },
+    "Schloss bedienen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schloss bedienen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operate lock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commander une serrure"
+          }
+        }
+      }
+    },
+    "Schlossaktion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlossaktion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock action"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action de serrure"
           }
         }
       }
@@ -9372,6 +10940,75 @@
         }
       }
     },
+    "Skript oder Szene" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skript oder Szene"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script or scene"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script ou scène"
+          }
+        }
+      }
+    },
+    "Skript, Szene oder Automation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skript, Szene oder Automation"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script, scene or automation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script, scène ou automatisation"
+          }
+        }
+      }
+    },
+    "Skript, Szene oder Automation ausführen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skript, Szene oder Automation ausführen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run script, scene or automation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter un script, une scène ou une automatisation"
+          }
+        }
+      }
+    },
     "Skripte" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9418,6 +11055,29 @@
         }
       }
     },
+    "Skripte und Szenen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skripte und Szenen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts and scenes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts et scènes"
+          }
+        }
+      }
+    },
     "Solar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9460,6 +11120,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Production solaire"
+          }
+        }
+      }
+    },
+    "Springt direkt in ein Dashboard der App." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Springt direkt in ein Dashboard der App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumps straight into a dashboard of the app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre directement un tableau de bord de l’app."
           }
         }
       }
@@ -9667,6 +11350,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prise"
+          }
+        }
+      }
+    },
+    "Stellt die Helligkeit eines Lichts ein. 0 % schaltet es aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Helligkeit eines Lichts ein. 0 % schaltet es aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets a light’s brightness. 0 % turns it off."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle la luminosité d’une lumière. 0 % l’éteint."
+          }
+        }
+      }
+    },
+    "Stellt die Zieltemperatur eines Thermostats ein." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt die Zieltemperatur eines Thermostats ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets a thermostat’s target temperature."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle la température de consigne d’un thermostat."
           }
         }
       }
@@ -9920,6 +11649,121 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour"
+          }
+        }
+      }
+    },
+    "Temperatur" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatur"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperature"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température"
+          }
+        }
+      }
+    },
+    "Temperatur einstellen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatur einstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set temperature"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler la température"
+          }
+        }
+      }
+    },
+    "Template" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle"
+          }
+        }
+      }
+    },
+    "Template rendern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template rendern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Render template"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évaluer un modèle"
+          }
+        }
+      }
+    },
+    "Thermostat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thermostat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thermostat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thermostat"
           }
         }
       }
@@ -10407,6 +12251,29 @@
         }
       }
     },
+    "Ventilator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilator"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventilateur"
+          }
+        }
+      }
+    },
     "Verbinde mit Home Assistant …" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10679,6 +12546,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouiller"
+          }
+        }
+      }
+    },
+    "Verriegelt, entriegelt oder öffnet ein Schloss." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verriegelt, entriegelt oder öffnet ein Schloss."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locks, unlocks or opens a lock."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouille, déverrouille ou ouvre une serrure."
           }
         }
       }
@@ -11304,6 +13194,29 @@
         }
       }
     },
+    "Wertet ein Home-Assistant-Template aus, z. B. {{ states('sensor.temperatur') }}." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wertet ein Home-Assistant-Template aus, z. B. {{ states('sensor.temperatur') }}."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renders a Home Assistant template, e.g. {{ states('sensor.temperature') }}."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évalue un modèle Home Assistant, p. ex. {{ states('sensor.temperature') }}."
+          }
+        }
+      }
+    },
     "Wetter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11668,6 +13581,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus chaud"
+          }
+        }
+      }
+    },
+    "Zeigt Geräte und Sensoren. Tippen schaltet Geräte und führt Skripte und Szenen aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Geräte und Sensoren. Tippen schaltet Geräte und führt Skripte und Szenen aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows devices and sensors. Tapping switches devices and runs scripts and scenes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche des appareils et des capteurs. Un toucher commute les appareils et exécute scripts et scènes."
+          }
+        }
+      }
+    },
+    "Zeigt Messwerte groß an, z. B. Temperatur oder Verbrauch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt Messwerte groß an, z. B. Temperatur oder Verbrauch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows readings in large type, e.g. temperature or consumption."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche des mesures en grand, p. ex. température ou consommation."
           }
         }
       }
@@ -12109,6 +14068,52 @@
         }
       }
     },
+    "Zustand abfragen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustand abfragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get state"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir l’état"
+          }
+        }
+      }
+    },
+    "Zustand von ${entity}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustand von ${entity}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "State of ${entity}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État de ${entity}"
+          }
+        }
+      }
+    },
     "Zustände aktualisieren sich sofort. Schalten, Dimmen und Szenen laufen über Home Assistant." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12128,6 +14133,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les états se mettent à jour instantanément. Allumer, varier et lancer des scènes passent par Home Assistant."
+          }
+        }
+      }
+    },
+    "Zustände als Text auf dem Sperrbildschirm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustände als Text auf dem Sperrbildschirm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "States as text on the Lock Screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des états sous forme de texte sur l’écran verrouillé."
           }
         }
       }
@@ -12220,6 +14248,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cette année"
+          }
+        }
+      }
+    },
+    "domain.aktion, z. B. light.turn_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domain.aktion, z. B. light.turn_on"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domain.action, e.g. light.turn_on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domaine.action, p. ex. light.turn_on"
           }
         }
       }
@@ -12443,6 +14494,52 @@
         }
       }
     },
+    "Öffnet die App." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre l’app."
+          }
+        }
+      }
+    },
+    "Öffnet die Details einer Entität in Hausmeister." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Details einer Entität in Hausmeister."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens an entity’s details in Hausmeister."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre les détails d’une entité dans Hausmeister."
+          }
+        }
+      }
+    },
     "Öffnet die detaillierte Statistik" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12462,6 +14559,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les statistiques détaillées"
+          }
+        }
+      }
+    },
+    "Öffnet ein Dashboard in Hausmeister." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet ein Dashboard in Hausmeister."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a dashboard in Hausmeister."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre un tableau de bord dans Hausmeister."
+          }
+        }
+      }
+    },
+    "Öffnet ein Dashboard mit einem Tipp." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet ein Dashboard mit einem Tipp."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a dashboard with one tap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre un tableau de bord d’un toucher."
+          }
+        }
+      }
+    },
+    "Öffnet und schließt Rollläden, Tore und Ventile." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet und schließt Rollläden, Tore und Ventile."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens and closes blinds, gates and valves."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre et ferme volets, portails et vannes."
+          }
+        }
+      }
+    },
+    "Öffnet, schließt oder stoppt Rollläden, Tore und Ventile." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet, schließt oder stoppt Rollläden, Tore und Ventile."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens, closes or stops blinds, gates and valves."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre, ferme ou arrête volets, portails et vannes."
           }
         }
       }
@@ -12538,6 +14727,29 @@
     "—" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
+    },
+    "„%@“ ist keine gültige Aktion. Erwartet wird „domain.aktion“, z. B. light.turn_on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist keine gültige Aktion. Erwartet wird „domain.aktion“, z. B. light.turn_on."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a valid action. Expected “domain.action”, e.g. light.turn_on."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas une action valide. Format attendu : « domaine.action », p. ex. light.turn_on."
+          }
+        }
+      }
     },
     "„System“ folgt der Einstellung von iOS." : {
       "extractionState" : "manual",

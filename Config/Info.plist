@@ -18,6 +18,21 @@
 	     user at runtime, so ATS cannot be scoped to fixed domains. -->
 	<!-- Only HTTPS/TLS from the system (URLSession, WebKit): exempt from export
 	     documentation, so App Store Connect doesn't ask on every upload. -->
+	<!-- App Group shared with the widget extension (see HASharedContainer). -->
+	<key>HausmeisterAppGroup</key>
+	<string>$(HAUSMEISTER_APP_GROUP)</string>
+	<!-- hausmeister:// links from widgets, controls and Shortcuts (HADeepLink). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>hausmeister</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>

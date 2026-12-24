@@ -57,6 +57,19 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache. Texte aus Home Assistant
   (Zustände, Reparaturen) kommen in derselben Sprache vom Server.
 - **Willkommensbildschirm:** Beim ersten Start vor der Einrichtung.
+- **Widgets (Home- und Sperrbildschirm):**
+  - **Entitäten:** Zustände; Tippen schaltet Geräte und führt Skripte und Szenen aus.
+  - **Skripte und Szenen:** Knöpfe zum Ausführen.
+  - **Sensoren:** Messwerte in großer Schrift.
+  - **Dashboards:** Springt direkt in ein Dashboard.
+  - **Sperrbildschirm:** „Anzeige“ (Ring zwischen Minimum und Maximum) und „Details“ (bis zu drei Zustände).
+- **Steuerelemente (iOS 18):** Für Kontrollzentrum, Sperrbildschirm und Aktionstaste: Licht, Schalter,
+  Ventilator, Abdeckung, Skript oder Szene, Dashboard, Entität, App öffnen.
+- **Kurzbefehle und Siri:**
+  - **Aktionen:** Gerät schalten, Helligkeit, Temperatur, Abdeckung, Schloss, Skript/Szene/Automation
+    ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
+    Kamerabild abrufen, Dashboard oder Entität öffnen.
+  - **Siri:** Phrasen wie „Führe Gute Nacht mit Hausmeister aus“, auf Deutsch, Englisch und Französisch.
 - **Über die App:** Version, Link zum Quellcode und zu den Issues, Datenschutzerklärung (offline lesbar).
 
 ## Voraussetzungen
@@ -88,8 +101,11 @@ Team und Bundle-ID stehen nicht im Projekt, damit sie nicht im öffentlichen Rep
 
 ```sh
 cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
-# DEVELOPMENT_TEAM und PRODUCT_BUNDLE_IDENTIFIER eintragen
+# DEVELOPMENT_TEAM und HAUSMEISTER_BUNDLE_ID eintragen
 ```
+
+Die Widget-Erweiterung bekommt automatisch `<Bundle-ID>.Widgets`, beide teilen die App Group
+`group.<Bundle-ID>`. Xcode legt sie mit automatischem Signing selbst an.
 
 Wähle das Team nicht im Signing-Tab von Xcode aus: Xcode schreibt es sonst wieder in `project.xcproj`. Für den
 Simulator ist kein Team nötig.
@@ -121,7 +137,9 @@ ins Repository.
 ## Aufbau
 
 ```
-Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding
+Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding, Siri-Phrasen
+HausmeisterWidgets/          Widget-Erweiterung: Widgets und Steuerelemente
+Shared/                      App Intents und App-Entitäten, gehören zu App und Erweiterung
 Packages/HausmeisterKit/
   HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen
   HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine

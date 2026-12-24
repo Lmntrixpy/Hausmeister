@@ -1,0 +1,94 @@
+import Foundation
+import HACore
+import HADashboard
+
+/// One entity as a widget shows it. Values always come from the server; offline the state
+/// is "—", never a remembered or invented value.
+nonisolated struct WidgetItem: Identifiable, Hashable {
+    enum Kind: Hashable { case switchable, runnable, display }
+
+    let id: String
+    let name: String
+    let symbol: String
+    let stateText: String
+    let isOn: Bool
+    let isAvailable: Bool
+    let kind: Kind
+    /// Numeric state for gauges.
+    let number: Double?
+    let unit: String?
+
+    var domain: String { HAEntityID.domain(of: id) }
+    var detailsURL: URL { HADeepLink.entity(id).url }
+
+    /// Only domains where a tap clearly means "switch": climate, cameras and media players
+    /// open the details instead (as tile cards do).
+    static let tapToggleDomains: Set<String> = ["light", "switch", "input_boolean", "fan", "cover", "valve", "lock", "siren", "humidifier", "group", "automation"]
+
+    static func kind(for entityID: String) -> Kind {
+        let domain = HAEntityID.domain(of: entityID)
+        if domain == "automation" { return .switchable }
+        if IntentActions.runnableDomains.contains(domain) { return .runnable }
+        if tapToggleDomains.contains(domain) { return .switchable }
+        return .display
+    }
+}
+
+nonisolated enum WidgetStatus: Hashable {
+    case ok
+    case notConfigured
+    case notSignedIn
+    case offline
+}
+
+nonisolated struct WidgetSnapshot: Hashable {
+    let status: WidgetStatus
+    let items: [WidgetItem]
+
+    static let notConfigured = WidgetSnapshot(status: .notConfigured, items: [])
+}
+
+nonisolated enum WidgetLoader {
+    /// Loads the states of `ids` (in that order).
+    static func load(_ ids: [String]) async -> WidgetSnapshot {
+        guard !ids.isEmpty else { return .notConfigured }
+        let catalog = IntentBackend.catalog
+        let session: HAExtensionSession
+        do { session = try await IntentBackend.session() } catch {
+            return WidgetSnapshot(status: .notSignedIn, items: [])
+        }
+        do {
+            let states = try await session.states(ids)
+            return WidgetSnapshot(status: .ok, items: ids.map { item($0, state: states[$0], catalog: catalog) })
+        } catch {
+            return WidgetSnapshot(status: .offline, items: ids.map { item($0, state: nil, catalog: catalog) })
+        }
+    }
+
+    static func item(_ id: String, state: HAEntityState?, catalog: HAWidgetCatalog) -> WidgetItem {
+        let entry = catalog.entity(id)
+        let available = state.map { !$0.isUnavailable } ?? false
+        let number = state.flatMap { Double($0.state) }
+        return WidgetItem(
+            id: id,
+            name: state?.friendlyName ?? entry?.name ?? id,
+            symbol: EntityIcon.symbol(icon: entry?.icon, state: state, entityID: id),
+            stateText: state.map { IntentBackend.displayState($0, catalog: catalog) } ?? "—",
+            isOn: IntentActions.isOn(state),
+            isAvailable: available,
+            kind: WidgetItem.kind(for: id),
+            number: number,
+            unit: state?.unitOfMeasurement
+        )
+    }
+
+    /// Placeholder content for the widget gallery (redacted, so no fake values are shown).
+    static func placeholder(count: Int) -> WidgetSnapshot {
+        let items = (0..<count).map { index in
+            WidgetItem(id: "light.placeholder_\(index)", name: String(localized: "Licht"), symbol: "lightbulb.fill",
+                       stateText: String(localized: "Ein"), isOn: index.isMultiple(of: 2), isAvailable: true,
+                       kind: .switchable, number: nil, unit: nil)
+        }
+        return WidgetSnapshot(status: .ok, items: items)
+    }
+}

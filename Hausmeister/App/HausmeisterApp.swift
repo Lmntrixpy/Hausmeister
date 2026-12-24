@@ -12,6 +12,7 @@ struct HausmeisterApp: App {
                 .environment(model)
                 // Applies to the whole window including sheets; nil follows the system.
                 .preferredColorScheme(appearance.colorScheme)
+                .onOpenURL { DeepLinkRouter.shared.handle($0) }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.sceneBecameActive() }

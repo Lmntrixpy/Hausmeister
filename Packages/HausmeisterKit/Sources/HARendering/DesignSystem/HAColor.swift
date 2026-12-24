@@ -53,20 +53,7 @@ public enum HAColor {
     }
 
     /// Whether an entity is in an "active" state (frontend `stateActive`).
-    public static func isActive(_ state: HAEntityState?) -> Bool {
-        guard let state, !state.isUnavailable, !state.isUnknown else { return false }
-        switch state.domain {
-        case "lock": return state.state != "locked"
-        case "cover", "valve": return state.state != "closed"
-        case "person", "device_tracker": return state.state != "not_home"
-        case "media_player": return !["off", "idle", "standby"].contains(state.state)
-        case "climate": return state.state != "off"
-        case "alarm_control_panel": return state.state != "disarmed"
-        case "sensor", "weather", "sun", "number", "input_number", "input_select", "select", "input_text", "text", "event", "button", "input_button", "scene":
-            return true
-        default: return state.state != "off"
-        }
-    }
+    public static func isActive(_ state: HAEntityState?) -> Bool { HAEntityState.isActive(state) }
 
     /// Colour of an entity in its current state (frontend `--state-<domain>-active-color`).
     public static func stateColor(_ state: HAEntityState?, entityID: String, palette: ThemePalette = .standard) -> Color {

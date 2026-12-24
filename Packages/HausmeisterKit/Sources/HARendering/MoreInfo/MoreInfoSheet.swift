@@ -108,3 +108,20 @@ struct MoreInfoContent: View {
         }
     }
 }
+
+/// The more-info dialog outside a dashboard (e.g. opened from a widget): brings its own
+/// context for the given client.
+public struct EntityDetailsSheet: View {
+    @State private var context: DashboardContext
+    let entityID: String
+
+    public init(client: HomeAssistantClient, entityID: String) {
+        _context = State(initialValue: DashboardContext(client: client, dashboardPath: ""))
+        self.entityID = entityID
+    }
+
+    public var body: some View {
+        MoreInfoSheet(entityID: entityID)
+            .environment(context)
+    }
+}

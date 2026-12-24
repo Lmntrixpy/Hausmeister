@@ -340,6 +340,39 @@ Frontend selbst.
 - **Swift 6:** Statische Hilfsfunktionen in `View`-Typen sind MainActor-isoliert. Reine Berechnungen
   sind deshalb `nonisolated`, sonst schlägt die Laufzeitprüfung in Tests fehl.
 
+**ADR-34 – Widgets, Steuerelemente und Kurzbefehle.**
+- **Vorbild:** die offizielle HA-App (`Sources/Extensions/Widgets`, `Sources/Extensions/AppIntents`).
+  Übernommen: Entitäten-, Skript-, Sensor-, Seiten-, Anzeige- und Details-Widgets; Steuerelemente für Licht,
+  Schalter, Ventilator, Abdeckung, Skript/Szene, Seite, Entität und App; Kurzbefehle für Schalten,
+  Helligkeit, Temperatur, Abdeckung, Schloss, Ausführen, Zustand, Template, Aktion, Ereignis, Kamerabild und
+  Seite öffnen. Nicht übernommen: Assist (Sprachpipeline), Live Activities, Standort- und Sensor-Updates
+  (brauchen die `mobile_app`-Integration, die diese App nicht registriert) sowie die Bereichs-, Energie-,
+  Kalender- und To-do-Widgets.
+- **Ein Ziel, zwei Prozesse:** Das Widget-Target `HausmeisterWidgets` ist ein eigener Prozess. App und
+  Erweiterung teilen die App Group `group.<Bundle-ID>`: Server in deren UserDefaults (`HAServerStore`),
+  Zugangsdaten mit der App Group als Keychain-Zugriffsgruppe (`KeychainStore`). Ältere Einträge
+  (Standard-UserDefaults, Standard-Keychain-Gruppe) werden beim ersten Lesen verschoben, niemand muss sich
+  neu anmelden. Ohne Entitlement (`swift test`, unsignierte Builds) fällt alles auf den Prozess zurück.
+- **Katalog statt Live-Store:** Die Erweiterung hat keine WebSocket-Verbindung. Die App schreibt nach jedem
+  Resync, Registry-, Übersetzungs- oder Dashboard-Wechsel einen Katalog in die App Group (`HAWidgetCatalog`):
+  Namen, Icons, Bereiche, Genauigkeit, Dashboards und die Zustandstexte, aber keine Zustände. Auswahllisten
+  in Kurzbefehlen und Widget-Einstellungen sind damit sofort und offline da. Werte holen Widgets immer per
+  REST, nur für ihre eigenen Entitäten (`/api/states/<id>`). Offline zeigen sie „—“, nie einen alten Wert.
+- **Aktualisierung:** Zeitleiste alle 15 Minuten, nach jeder Aktion (600 ms Wartezeit wie
+  `ControlRefreshDelay` der offiziellen App) und wenn die App in den Hintergrund geht oder den Katalog neu
+  schreibt.
+- **Code-Ablage:** Intents und App-Entitäten liegen in `Shared/`, einem synchronisierten Ordner, der zu App
+  und Erweiterung gehört. Kurzbefehle laufen in der App, Widget-Knöpfe und Steuerelemente in der Erweiterung,
+  „Öffnen“-Intents (`openAppWhenRun`) in der App über `DeepLinkRouter`. Widget-Taps nutzen
+  `hausmeister://`-Links (`HADeepLink`). Die Siri-Phrasen stehen in `AppShortcuts.xcstrings`.
+- **Ein Typ pro Auswahl:** Licht, Schalter, Abdeckung usw. sind eigene App-Entitäten. So zeigt jede Auswahl
+  nur Passendes, wie in der offiziellen App.
+- **Swift 6 mit MainActor als Standard:** Typen mit `@Parameter` werden über `: nonisolated AppIntent`
+  angebunden (nicht `nonisolated struct`, das lässt der Property-Wrapper nicht zu). Alle anderen Intent-,
+  Entitäts- und Provider-Typen sind `nonisolated struct`.
+- **Service-Calls** baut `IntentActions` (HADashboard), getestet. `ToggleResolver` bleibt die Quelle für
+  das Umschalten.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):
@@ -351,7 +384,10 @@ target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
 `xcprojformatter` verwirft unbekannte Schlüssel ohne Fehlermeldung.
 
 Eine xcconfig als Basis einer Konfiguration heißt im neuen Format `specialized-configurations` und die
-Datei muss im Gruppenbaum stehen. Am einfachsten setzt man das mit dem mitgelieferten Werkzeug
+Datei muss im Gruppenbaum stehen. Das Widget-Target ist ebenfalls mit `xcrun xcodeproj` angelegt (`target add … --product-type
+app-extension`, `group add --filesystem-path`, `group include`, `pkg link`, `target phase add-copy
+--destination plugins` und `group include HausmeisterWidgets.appex --group Products --phase 4`). Achtung bei
+`setting set-multi`: Nach `--` gilt alles als Wert, auch `--target`. Am einfachsten setzt man das mit dem mitgelieferten Werkzeug
 `xcrun xcodeproj` (`group add`, `group add-file`, `config set … --target Hausmeister`):
 ```
 "specialized-configurations": [ { "name": "Debug", "file": "Config/Signing.xcconfig" }, … ]

@@ -1,0 +1,4 @@
+// Widget extension: same team and App Group as the app, bundle ID `<app id>.Widgets`.
+#include "Signing.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(HAUSMEISTER_BUNDLE_ID).Widgets

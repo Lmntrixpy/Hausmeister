@@ -20,6 +20,11 @@ public struct HATranslations: Sendable, Equatable {
 
     public subscript(key: String) -> String? { resources[key] }
 
+    /// The loaded resources whose key contains `fragment` (e.g. state texts for the widget catalogue).
+    public func resources(containing fragment: String) -> [String: String] {
+        resources.filter { $0.key.contains(fragment) }
+    }
+
     /// Name of an integration (`component.<domain>.title`), as the frontend's `domainToName`.
     /// Any loaded translation by key.
     public func string(_ key: String) -> String? { resources[key] }

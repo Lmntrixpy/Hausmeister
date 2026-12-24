@@ -15,7 +15,7 @@ struct PrivacyPolicyView: View {
         Part(title: "Dein Home-Assistant-Server",
              text: "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation."),
         Part(title: "Auf deinem Gerät",
-             text: "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."),
+             text: "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."),
         Part(title: "Versionsprüfung",
              text: "Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne Anmeldung die öffentliche Datei version.home-assistant.io/stable.json ab, falls dein Server die Information nicht selbst liefert. Wie bei jedem Webseitenaufruf sieht der Betreiber dabei deine IP-Adresse. Daten über dich oder deinen Server werden nicht mitgeschickt."),
         Part(title: "Inhalte von anderen Anbietern",

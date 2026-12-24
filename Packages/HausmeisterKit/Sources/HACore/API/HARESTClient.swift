@@ -46,6 +46,22 @@ public struct HARESTClient: Sendable {
         return json.arrayValue?.compactMap(HAEntityState.init(json:)) ?? []
     }
 
+    /// `POST /api/template` – renders a Jinja template on the server; the answer is plain text.
+    public func renderTemplate(_ template: String) async throws -> String {
+        let data = try await rawRequest("api/template", method: "POST", body: ["template": .string(template)])
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// `POST /api/events/<event_type>` – fires an event on the event bus.
+    public func fireEvent(_ eventType: String, data: [String: JSONValue] = [:]) async throws {
+        _ = try await request("api/events/\(eventType)", method: "POST", body: .object(data))
+    }
+
+    /// `GET /api/camera_proxy/<entity_id>` – the camera's current still image.
+    public func cameraImage(entityID: String) async throws -> Data {
+        try await rawRequest("api/camera_proxy/\(entityID)")
+    }
+
     /// `GET /api/history/period/<start>` – one array of state changes per entity.
     public func history(
         entityIDs: [String],
@@ -81,6 +97,18 @@ public struct HARESTClient: Sendable {
         query: [URLQueryItem] = [],
         body: JSONValue? = nil
     ) async throws -> JSONValue {
+        let data = try await rawRequest(path, method: method, query: query, body: body)
+        return data.isEmpty ? .null : try JSONValue.parse(data)
+    }
+
+    /// Same as `request`, but returns the raw body (templates answer with plain text,
+    /// the camera proxy with image bytes).
+    func rawRequest(
+        _ path: String,
+        method: String = "GET",
+        query: [URLQueryItem] = [],
+        body: JSONValue? = nil
+    ) async throws -> Data {
         let base = try await baseURL()
         guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else {
             throw HAError.invalidURL(base.absoluteString)
@@ -106,7 +134,7 @@ public struct HARESTClient: Sendable {
                 HALog.rest.error("\(method, privacy: .public) \(path, privacy: .public) → \(response.statusCode)")
                 throw HAError.http(status: response.statusCode, body: String(decoding: data.prefix(2048), as: UTF8.self))
             }
-            return data.isEmpty ? .null : try JSONValue.parse(data)
+            return data
         }
         throw HAError.notAuthenticated
     }

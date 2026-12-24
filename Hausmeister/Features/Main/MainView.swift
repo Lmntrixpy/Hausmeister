@@ -8,6 +8,13 @@ struct MainView: View {
     @State private var selection: SidebarItem?
     @State private var columnVisibility = NavigationSplitViewVisibility.automatic
     @State private var requestedView: String?
+    /// Entity whose details a widget or Shortcut asked to show.
+    @State private var linkedEntity: LinkedEntity?
+    private let router = DeepLinkRouter.shared
+
+    struct LinkedEntity: Identifiable {
+        let id: String
+    }
     /// Dashboard chosen in the app for launch; empty = Home Assistant's default.
     @AppStorage private var defaultDashboard: String
 
@@ -52,6 +59,15 @@ struct MainView: View {
         .task {
             await session.dashboards.refreshDashboards()
         }
+        .widgetCatalogSync(session)
+        .onChange(of: router.pending, initial: true) { _, link in
+            guard let link else { return }
+            router.pending = nil
+            handle(link)
+        }
+        .sheet(item: $linkedEntity) { target in
+            EntityDetailsSheet(client: session.client, entityID: target.id)
+        }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: session.dashboards.dashboards, initial: true) { _, dashboards in
             // Leave a dashboard that no longer exists – but not because of a stale cached
@@ -69,6 +85,19 @@ struct MainView: View {
 }
 
 extension MainView {
+    /// Widget taps, controls and "open" Shortcuts.
+    func handle(_ link: HADeepLink) {
+        switch link {
+        case .dashboard(let path, let view):
+            selection = .dashboard(path)
+            requestedView = view
+        case .entity(let id):
+            linkedEntity = LinkedEntity(id: id)
+        case .open:
+            break
+        }
+    }
+
     /// Handles `navigate` actions from cards: switches dashboard and/or view tab.
     func navigate(_ request: DashboardNavigationRequest) {
         if let dashboard = request.dashboard, session.dashboards.dashboards.contains(where: { $0.urlPath == dashboard }) {

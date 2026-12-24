@@ -65,4 +65,13 @@ public enum HAEntityID {
         let parts = entityID.split(separator: ".", maxSplits: 1)
         return parts.count == 2 ? String(parts[1]) : entityID
     }
+
+    /// `domain.object_id` with lowercase letters, digits and underscores (core's `valid_entity_id`).
+    public static func isValid(_ entityID: String) -> Bool {
+        let parts = entityID.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2 else { return false }
+        let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789_")
+        return parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(allowed.contains) }
+            && !parts[0].hasPrefix("_") && !parts[0].hasSuffix("_")
+    }
 }

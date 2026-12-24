@@ -44,10 +44,10 @@ final class AppModel {
 
     private(set) var phase: Phase
     let dependencies: HomeAssistantClient.Dependencies
-    private let serverStore: ServerStore
+    private let serverStore: HAServerStore
     private let networkMonitor = NetworkMonitor()
 
-    init(dependencies: HomeAssistantClient.Dependencies = .init(), serverStore: ServerStore = ServerStore()) {
+    init(dependencies: HomeAssistantClient.Dependencies = .init(), serverStore: HAServerStore = HAServerStore()) {
         self.dependencies = dependencies
         self.serverStore = serverStore
         if let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil {
@@ -88,6 +88,7 @@ final class AppModel {
         session.dashboards.stopSynchronization()
         await session.client.signOut()
         serverStore.clear()
+        WidgetSync.signedOut()
         phase = .onboarding(existing: nil)
     }
 

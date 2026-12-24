@@ -16,8 +16,9 @@ nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation.
 
 **Auf deinem Gerät.** Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse,
 Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher
-der App. Gerätezustände werden nicht gespeichert. Abmelden löscht die Zugangsdaten, Löschen der App
-entfernt alles.
+der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse,
+Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät.
+Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles.
 
 **Versionsprüfung.** Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne
 Anmeldung die öffentliche Datei `version.home-assistant.io/stable.json` ab, falls dein Server die
@@ -47,7 +48,9 @@ What your server stores is up to your Home Assistant installation.
 
 **On your device.** Credentials are stored encrypted in the iOS keychain. The server address, settings and
 a copy of the dashboard configuration for starting without a connection are kept in the app’s storage.
-Device states aren’t stored. Signing out deletes the credentials; deleting the app removes everything.
+Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and
+the names and icons of your entities with its widget extension on the same device. Signing out deletes the
+credentials; deleting the app removes everything.
 
 **Version check.** To show whether your Home Assistant version is up to date, the app fetches the public
 file `version.home-assistant.io/stable.json` without signing in, if your server doesn’t provide this
