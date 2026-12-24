@@ -221,6 +221,10 @@ struct HumidifierCardView: View {
                     }
                 }
             }
+            if let features = card["features"]?.arrayValue, !features.isEmpty {
+                CardFeaturesView(features: features, entityID: entityID,
+                                 tint: TileStyle.featureTint(card: card, state: state, entityID: entityID, context: context))
+            }
         }
         .cardSurface(padding: 14)
     }

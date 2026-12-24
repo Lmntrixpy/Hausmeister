@@ -68,10 +68,10 @@ public enum CardSizing {
         case "tile":
             var rows = 1.0
             var minColumns = 6
-            let features = card["features"]?.arrayValue ?? []
-            let position = card["features_position"]?.stringValue ?? "bottom"
-            if !features.isEmpty {
-                if position == "inline" { minColumns = 12 } else { rows += Double(features.count) }
+            let layout = FeatureLayout(card)
+            if layout.count > 0 {
+                if layout.position == "inline" { minColumns = 12 }
+                rows += Double(layout.rowsBelow)
             }
             if card["vertical"]?.boolValue == true {
                 rows += 1
@@ -159,10 +159,19 @@ public enum CardSizing {
         case "distribution":
             return GridOptions(columns: .count(12), rows: .auto, minColumns: 3)
         case "area":
-            let vertical = card["vertical"]?.boolValue ?? false
-            let compact = card["display_type"]?.stringValue == "compact"
-            let rows = 1.0 + (vertical ? 1 : 0) + (compact ? 0 : 2)
-            return GridOptions(columns: .count(6), rows: .count(rows), minColumns: vertical ? 3 : 6, minRows: rows)
+            // `hui-area-card` getGridOptions.
+            let layout = FeatureLayout(card)
+            var columns = 6, minColumns = 6
+            var rows = 1.0
+            if layout.count > 0 {
+                if layout.position == "inline" { columns = 12; minColumns = 12 }
+                rows += Double(layout.rowsBelow)
+            }
+            if card["vertical"]?.boolValue == true { rows += 1; minColumns = 3 }
+            if (card["display_type"]?.stringValue ?? "picture") != "compact" {
+                rows += layout.position == "inline" && layout.count > 0 ? 3 : 2
+            }
+            return GridOptions(columns: .count(columns), rows: .count(rows), minColumns: minColumns, minRows: rows)
         case "iframe":
             return GridOptions(columns: .full, rows: .count(4), minColumns: 3, minRows: 2)
         case "calendar":
@@ -187,4 +196,23 @@ public enum CardSizing {
         if let maximum { v = min(v, maximum) }
         return v
     }
+}
+
+
+/// `computeCardFeatureLayout`: inline puts the first feature next to the content and the rest
+/// below in up to two columns; bottom stacks all features below.
+public struct FeatureLayout: Sendable {
+    public static let inlineColumns = 2
+    public let position: String
+    public let count: Int
+
+    public init(_ card: CardConfig) {
+        count = card["features"]?.arrayValue?.count ?? 0
+        position = card["vertical"]?.boolValue == true ? "bottom" : (card["features_position"]?.stringValue ?? "bottom")
+    }
+
+    public var inlineCount: Int { position == "inline" ? min(count, 1) : 0 }
+    public var belowCount: Int { count - inlineCount }
+    public var columns: Int { position == "inline" ? min(belowCount, Self.inlineColumns) : 1 }
+    public var rowsBelow: Int { Int((Double(belowCount) / Double(max(columns, 1))).rounded(.up)) }
 }

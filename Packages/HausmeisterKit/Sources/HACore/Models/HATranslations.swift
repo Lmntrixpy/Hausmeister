@@ -53,6 +53,11 @@ public struct HATranslations: Sendable, Equatable {
         return resources["component.\(domain).entity_component._.state.\(value)"]
     }
 
+    /// Localised attribute value, e.g. climate `fan_mode` `auto` → "Automatisch".
+    public func attributeValue(_ attribute: String, value: String, domain: String) -> String? {
+        resources["component.\(domain).entity_component._.state_attributes.\(attribute).state.\(value)"]
+    }
+
     /// Localised attribute name, e.g. `brightness` → "Helligkeit".
     public func attributeName(_ attribute: String, domain: String) -> String? {
         resources["component.\(domain).entity_component._.state_attributes.\(attribute).name"]

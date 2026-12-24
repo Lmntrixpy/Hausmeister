@@ -65,6 +65,10 @@ struct ThermostatCardView: View {
                 stepButton("plus", delta: 1, state: state, entityID: entityID)
             }
             .disabled(!available)
+            if let features = card["features"]?.arrayValue, !features.isEmpty {
+                CardFeaturesView(features: features, entityID: entityID,
+                                 tint: TileStyle.featureTint(card: card, state: state, entityID: entityID, context: context))
+            }
         }
         .cardSurface(padding: 12)
         .onChange(of: serverTarget) { pendingTarget = nil }

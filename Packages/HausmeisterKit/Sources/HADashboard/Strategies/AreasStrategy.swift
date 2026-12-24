@@ -3,14 +3,14 @@ import HACore
 
 /// Port of the `areas` dashboard strategy with its `areas-overview` and `area` views
 /// (src/panels/lovelace/strategies/areas).
-enum AreasStrategy {
+public enum AreasStrategy {
     static let groups = ["lights", "climate", "covers", "media_players", "security", "actions", "others"]
     static let groupIcons = [
         "lights": "mdi:lamps", "climate": "mdi:home-thermometer", "covers": "mdi:blinds-horizontal",
         "media_players": "mdi:multimedia", "security": "mdi:security", "actions": "mdi:robot", "others": "mdi:shape",
     ]
     /// `AREA_CONTROL_DOMAINS` of the area-controls feature.
-    static let areaControlDomains = ["light", "fan", "cover-shutter", "cover-blind", "cover-curtain", "cover-shade",
+    public static let areaControlDomains = ["light", "fan", "cover-shutter", "cover-blind", "cover-curtain", "cover-shade",
                                      "cover-awning", "cover-garage", "cover-gate", "cover-door", "cover-window", "cover-damper", "switch"]
 
     static func groupTitle(_ group: String) -> String {
@@ -108,12 +108,12 @@ enum AreasStrategy {
     }
 
     /// `getAreaEntityIds`: registry entities whose own or device area is the area.
-    static func areaEntityIDs(_ areaID: String, excluding hidden: Set<String>, context: StrategyContext) -> [String] {
+    public static func areaEntityIDs(_ areaID: String, excluding hidden: Set<String>, context: StrategyContext) -> [String] {
         context.registry.entities.keys.sorted().filter { !hidden.contains($0) && context.areaID(of: $0) == areaID }
     }
 
     /// `getAreaControlEntities` for one control (`AREA_CONTROLS_BUTTONS` filter plus no entity category).
-    static func areaControlEntities(_ ids: [String], control: String, context: StrategyContext) -> [String] {
+    public static func areaControlEntities(_ ids: [String], control: String, context: StrategyContext) -> [String] {
         let filter = control.hasPrefix("cover-")
             ? EntityFilter(domains: ["cover"], deviceClasses: [String(control.dropFirst(6))], entityCategories: ["none"])
             : EntityFilter(domains: [control], entityCategories: ["none"])

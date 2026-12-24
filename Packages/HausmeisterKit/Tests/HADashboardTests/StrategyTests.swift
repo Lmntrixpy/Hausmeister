@@ -123,3 +123,28 @@ struct RealStrategyFixtureTests {
         }
     }
 }
+
+private func featureCard(_ json: JSONValue) -> CardConfig {
+    DashboardParser().parse(["views": [["sections": [["cards": [json]]]]]]).views[0].sections[0].cards[0]
+}
+
+@Suite("Card features")
+struct CardFeatureLayoutTests {
+    @Test func inlineFeatureLayoutMatchesFrontend() {
+        let inline = featureCard(["type": "tile", "features_position": "inline", "features": [["type": "a"], ["type": "b"], ["type": "c"]]])
+        let layout = FeatureLayout(inline)
+        #expect(layout.inlineCount == 1 && layout.belowCount == 2 && layout.columns == 2 && layout.rowsBelow == 1)
+        #expect(CardSizing.defaultOptions(for: inline).rows == .count(2))
+        let bottom = featureCard(["type": "tile", "features": [["type": "a"], ["type": "b"]]])
+        #expect(CardSizing.defaultOptions(for: bottom).rows == .count(3))
+        // Vertical tiles always place features at the bottom.
+        let vertical = featureCard(["type": "tile", "vertical": true, "features_position": "inline", "features": [["type": "a"]]])
+        #expect(FeatureLayout(vertical).position == "bottom")
+    }
+
+    @Test func areaCardSizeWithInlineControls() {
+        let card = featureCard(["type": "area", "display_type": "compact", "features_position": "inline", "features": [["type": "area-controls"]]])
+        let options = CardSizing.defaultOptions(for: card)
+        #expect(options.rows == .count(1) && options.columns == .count(12))
+    }
+}

@@ -56,24 +56,38 @@ struct TileCardView: View {
             }
         }
 
-        Group {
-            if vertical {
-                VStack(spacing: 6) {
-                    icon
-                    texts
+        let features = card["features"]?.arrayValue ?? []
+        let layout = FeatureLayout(card)
+        let featureTint = TileStyle.featureTint(card: card, state: state, entityID: entityID, context: context)
+
+        VStack(spacing: 8) {
+            Group {
+                if vertical {
+                    VStack(spacing: 6) {
+                        icon
+                        texts
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    HStack(spacing: 10) {
+                        icon
+                        texts
+                        Spacer(minLength: 0)
+                        if layout.inlineCount > 0 {
+                            CardFeaturesView(features: Array(features.prefix(1)), entityID: entityID, tint: featureTint, inline: true)
+                                .frame(maxWidth: 220)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                HStack(spacing: 10) {
-                    icon
-                    texts
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            }
+            if layout.belowCount > 0 {
+                FeatureGrid(features: Array(features.dropFirst(layout.inlineCount)), columns: layout.columns,
+                            entityID: entityID, tint: featureTint)
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.vertical, layout.belowCount > 0 ? 10 : 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(CardSurface.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
@@ -92,8 +106,39 @@ struct TileCardView: View {
     }
 }
 
+/// Features below the content, in one or two columns.
+struct FeatureGrid: View {
+    let features: [JSONValue]
+    let columns: Int
+    let entityID: String?
+    var areaID: String?
+    var excludedEntities: Set<String> = []
+    let tint: Color
+
+    var body: some View {
+        if columns > 1 {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
+                ForEach(Array(features.enumerated()), id: \.offset) { _, feature in
+                    CardFeaturesView(features: [feature], entityID: entityID, areaID: areaID, excludedEntities: excludedEntities, tint: tint)
+                }
+            }
+        } else {
+            CardFeaturesView(features: features, entityID: entityID, areaID: areaID, excludedEntities: excludedEntities, tint: tint)
+        }
+    }
+}
+
 /// Content rules shared by tile-like cards.
 enum TileStyle {
+    /// Feature colour: the card colour, else the entity's active state colour (frontend `--feature-color`).
+    @MainActor
+    static func featureTint(card: CardConfig, state: HAEntityState?, entityID: String, context: DashboardContext) -> Color {
+        if let named = card["color"]?.stringValue, named != "state", let color = context.namedColor(named) { return color }
+        let active = HAEntityState(entityID: entityID, state: "on", attributes: state?.attributes ?? [:])
+        let color = context.stateColor(HAColor.isActive(state) ? state : active, entityID: entityID)
+        return color == .secondary ? .accentColor : color
+    }
+
     static func name(card: CardConfig, state: HAEntityState?, entityID: String) -> String {
         if let name = card["name"]?.stringValue, !name.isEmpty { return name }
         if let primary = card["primary"]?.stringValue, !primary.isEmpty { return primary }

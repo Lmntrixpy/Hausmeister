@@ -254,7 +254,10 @@ struct AreaCardView: View {
                     && context.entities.state(id)?.state == "on"
             }
         }
-        let toggles = members.filter { ["light", "switch", "fan"].contains(HAEntityID.domain(of: $0)) }
+        let features = card["features"]?.arrayValue ?? []
+        let layout = FeatureLayout(card)
+        // The legacy quick toggle only without configured features (the new area card has none).
+        let toggles = card["features"] == nil ? members.filter { ["light", "switch", "fan"].contains(HAEntityID.domain(of: $0)) } : []
         let lightsOn = toggles.filter { context.displayedIsOn($0) }
 
         ZStack(alignment: .bottomLeading) {
@@ -262,6 +265,34 @@ struct AreaCardView: View {
                 RemoteImage(path: picture, contentMode: .fill)
                     .overlay(LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom))
             }
+            if compact && card["features"] != nil {
+                VStack(spacing: 8) {
+                    HStack(spacing: 10) {
+                        Image(systemName: EntityIcon.symbol(icon: area?.icon ?? "mdi:texture-box", state: nil, entityID: nil))
+                            .font(.title3)
+                            .foregroundStyle(tint)
+                            .frame(width: 40, height: 40)
+                            .background(tint.opacity(0.15), in: Circle())
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(card["name"]?.stringValue ?? area?.name ?? areaID).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            if !sensors.isEmpty {
+                                Text(sensors.joined(separator: " · ")).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        if layout.inlineCount > 0 {
+                            CardFeaturesView(features: Array(features.prefix(1)), entityID: nil, areaID: areaID, excludedEntities: excluded, tint: tint, inline: true)
+                        }
+                    }
+                    .frame(maxHeight: .infinity)
+                    if layout.belowCount > 0 {
+                        FeatureGrid(features: Array(features.dropFirst(layout.inlineCount)), columns: layout.columns, entityID: nil,
+                                    areaID: areaID, excludedEntities: excluded, tint: tint)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+            } else {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top) {
                     if compact {
@@ -301,9 +332,13 @@ struct AreaCardView: View {
                     .tint(lightsOn.isEmpty ? .secondary : tint)
                     .accessibilityLabel(lightsOn.isEmpty ? "Alles einschalten" : "Alles ausschalten")
                 }
+                if !features.isEmpty {
+                    CardFeaturesView(features: features, entityID: nil, areaID: areaID, excludedEntities: excluded, tint: tint)
+                }
             }
             .foregroundStyle(compact ? Color.primary : .white)
             .padding(12)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: compact ? 0 : 120, maxHeight: .infinity, alignment: .bottomLeading)
         .background(CardSurface.background)

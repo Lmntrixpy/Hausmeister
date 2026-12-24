@@ -292,6 +292,23 @@ Frontend selbst.
 - **Neue Karten dafür:** `empty-state`, `starting`, `recovery-mode`, `error`, `entity-button` (Alias von
   `button`) und Kopf-/Fußzeilen der Entities-Karte (`buttons`, `graph`, `picture`).
 
+**ADR-31 – Tile-Features.**
+- **Umfang:** Alle 57 Feature-Typen des Frontends (`create-card-feature-element.ts`) für Tile-, Bereichs-,
+  Thermostat- und Luftbefeuchter-Karte. Welche Features eine Entität bekommt, entscheidet
+  `CardFeatureSupport` nach denselben Regeln wie die `supportsXCardFeature`-Funktionen.
+- **Wenige Bausteine:** Knopfgruppe, Modus-Auswahl (Knöpfe oder Menü), Schieberegler, Stepper mit
+  verzögertem Senden und Daten-Features (Trend, Balken, Vorhersage). Die zwölf Modus-Features sind nur
+  Tabelleneinträge (`ModeFeatureSpec`: Optionsliste, aktueller Wert, Dienst).
+- **Anordnung:** `FeatureLayout` portiert `computeCardFeatureLayout`: `inline` setzt das erste Feature
+  neben den Inhalt und den Rest in bis zu zwei Spalten darunter. Die Kartenhöhe im Raster folgt daraus
+  wie im Frontend.
+- **Favoriten:** Positionen, Lichtfarben und Timer-Vorgaben stehen in den Optionen des erweiterten
+  Registry-Eintrags (`config/entity_registry/get`, ohne Admin-Rechte). Er wird pro Entität einmal geladen.
+- **Bereichs-Steuerung:** liest nur die Entitäten des Bereichs, damit eine Bereichskarte nicht bei
+  jeder Zustandsänderung im Haus neu gezeichnet wird. Schalten wie `toggleGroupEntities`: ist eine an,
+  gehen alle aus; fahrende Abdeckungen werden gestoppt.
+- **Alarmcode:** Wird nur abgefragt, wenn die Zentrale einen verlangt, und nie gespeichert.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):
