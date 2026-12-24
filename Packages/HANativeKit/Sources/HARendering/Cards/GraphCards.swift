@@ -321,15 +321,15 @@ struct StatisticCardView: View {
     }
 
     nonisolated static func periodText(_ period: JSONValue?, statType: String) -> String {
-        let kind = ["change": "Änderung", "mean": "Mittelwert", "min": "Minimum", "max": "Maximum"][statType] ?? statType
+        let kind = ["change": String(localized: "Änderung"), "mean": String(localized: "Mittelwert"), "min": String(localized: "Minimum"), "max": String(localized: "Maximum")][statType] ?? statType
         if let calendar = period?["calendar"]?["period"]?.stringValue {
             let offset = period?["calendar"]?["offset"]?.intValue ?? 0
-            let names = ["day": ("heute", "gestern"), "week": ("diese Woche", "letzte Woche"), "month": ("diesen Monat", "letzten Monat"), "year": ("dieses Jahr", "letztes Jahr")]
+            let names = ["day": (String(localized: "heute"), String(localized: "gestern")), "week": (String(localized: "diese Woche"), String(localized: "letzte Woche")), "month": (String(localized: "diesen Monat"), String(localized: "letzten Monat")), "year": (String(localized: "dieses Jahr"), String(localized: "letztes Jahr"))]
             let (current, previous) = names[calendar] ?? (calendar, calendar)
             return "\(kind) \(offset == 0 ? current : offset == -1 ? previous : "\(calendar) \(offset)")"
         }
         if period?["fixed_period"] != nil { return "\(kind) im Zeitraum" }
-        if period?["rolling_window"] != nil { return "\(kind) im gleitenden Zeitraum" }
-        return "\(kind) diesen Monat"
+        if period?["rolling_window"] != nil { return String(localized: "\(kind) im gleitenden Zeitraum") }
+        return String(localized: "\(kind) diesen Monat")
     }
 }

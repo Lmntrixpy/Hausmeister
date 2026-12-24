@@ -288,7 +288,7 @@ struct HistoryRangeControls: View {
                     .labelStyle(.iconOnly)
                 Spacer()
                 Text(end.addingTimeInterval(-range.duration).formatted(.dateTime.day().month().hour().minute())
-                     + " – " + (isNow ? "Jetzt" : end.formatted(.dateTime.day().month().hour().minute())))
+                     + " – " + (isNow ? String(localized: "Jetzt") : end.formatted(.dateTime.day().month().hour().minute())))
                     .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                 Spacer()
                 Button("Später", systemImage: "chevron.right") {

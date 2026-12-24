@@ -21,17 +21,17 @@ public enum HAError: Error, Sendable, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .notAuthenticated: "Nicht angemeldet."
-        case .reauthenticationRequired: "Die Sitzung ist abgelaufen. Bitte erneut anmelden."
-        case .authenticationRejected(let m): "Anmeldung abgelehnt: \(m)"
-        case .server(let code, let message): "Home Assistant meldet einen Fehler (\(code)): \(message)"
+        case .notAuthenticated: String(localized: "Nicht angemeldet.")
+        case .reauthenticationRequired: String(localized: "Die Sitzung ist abgelaufen. Bitte erneut anmelden.")
+        case .authenticationRejected(let m): String(localized: "Anmeldung abgelehnt: \(m)")
+        case .server(let code, let message): String(localized: "Home Assistant meldet einen Fehler (\(code)): \(message)")
         case .http(let status, _): "HTTP-Fehler \(status)."
-        case .invalidURL(let url): "Ungültige Adresse: \(url)"
-        case .invalidResponse(let detail): "Unerwartete Antwort von Home Assistant: \(detail)"
-        case .notConnected: "Keine Verbindung zu Home Assistant."
-        case .connectionLost: "Die Verbindung zu Home Assistant wurde unterbrochen."
-        case .timeout: "Zeitüberschreitung bei der Anfrage."
-        case .cancelled: "Abgebrochen."
+        case .invalidURL(let url): String(localized: "Ungültige Adresse: \(url)")
+        case .invalidResponse(let detail): String(localized: "Unerwartete Antwort von Home Assistant: \(detail)")
+        case .notConnected: String(localized: "Keine Verbindung zu Home Assistant.")
+        case .connectionLost: String(localized: "Die Verbindung zu Home Assistant wurde unterbrochen.")
+        case .timeout: String(localized: "Zeitüberschreitung bei der Anfrage.")
+        case .cancelled: String(localized: "Abgebrochen.")
         }
     }
 }

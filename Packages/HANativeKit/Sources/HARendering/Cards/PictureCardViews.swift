@@ -18,7 +18,7 @@ struct PictureCardView: View {
             .background(CardSurface.background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .contentShape(Rectangle())
             .onTapGesture { context.perform(tap, entity: entity) }
-            .accessibilityLabel(card["alt_text"]?.stringValue ?? state?.friendlyName ?? "Bild")
+            .accessibilityLabel(card["alt_text"]?.stringValue ?? state?.friendlyName ?? String(localized: "Bild"))
     }
 }
 

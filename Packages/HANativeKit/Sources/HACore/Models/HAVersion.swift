@@ -78,7 +78,7 @@ public enum HAVersionCheck {
     /// Compares an installed version with the latest stable one.
     public static func compare(installed: String, latest: String, releaseNotes: URL? = Self.releaseNotes) -> Result {
         guard let current = HAVersion(installed), let newest = HAVersion(latest) else {
-            return .unknown(reason: "Unbekanntes Versionsformat")
+            return .unknown(reason: String(localized: "Unbekanntes Versionsformat"))
         }
         if current < newest { return .updateAvailable(installed: installed, latest: latest, releaseNotes: releaseNotes) }
         if newest < current { return .ahead(installed: installed, latestStable: latest) }
@@ -101,14 +101,14 @@ public enum HAVersionCheck {
 
     public static func check(installed: String?, updateEntity: HAEntityState?, session: URLSession = .shared) async -> Result {
         if let result = fromUpdateEntity(updateEntity) { return result }
-        guard let installed else { return .unknown(reason: "Version des Servers unbekannt") }
+        guard let installed else { return .unknown(reason: String(localized: "Version des Servers unbekannt")) }
         do {
             var request = URLRequest(url: stableManifest, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
             request.httpShouldHandleCookies = false
             let (data, response) = try await session.data(for: request)
             guard (response as? HTTPURLResponse)?.statusCode == 200,
                   let latest = parseManifest(try JSONValue.parse(data)) else {
-                return .unknown(reason: "Versionsliste nicht lesbar")
+                return .unknown(reason: String(localized: "Versionsliste nicht lesbar"))
             }
             return compare(installed: installed, latest: latest)
         } catch {

@@ -3,9 +3,15 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
 
     var body: some View {
         switch model.phase {
+        case .onboarding(.none) where !welcomeSeen:
+            // First launch only: never again after "Weiter", and not on re-authentication.
+            WelcomeView { withAnimation(.smooth) { welcomeSeen = true } }
+                .appAccent(client: nil)
+                .transition(.opacity)
         case .onboarding(let existing):
             OnboardingView(existingServer: existing)
                 .id(existing?.id)

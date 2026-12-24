@@ -17,7 +17,7 @@ struct HomeSummaryCardView: View {
                                                                                       alerts: HomeSummary.AlertEntity.list(card["alert_entities"])))
             }
         } else {
-            HomeSummaryTile(card: card, summary: nil, secondary: card["summary"]?.stringValue.map { "Unbekannte Zusammenfassung „\($0)“" })
+            HomeSummaryTile(card: card, summary: nil, secondary: card["summary"]?.stringValue.map { String(localized: "Unbekannte Zusammenfassung „\($0)“") })
         }
     }
 }
@@ -55,7 +55,7 @@ private struct HomeSummaryTile: View {
 
         let icon = EntityIconBadge(symbol: symbol, color: color, isActive: true)
         let texts = VStack(alignment: vertical ? .center : .leading, spacing: 1) {
-            Text(summary?.label ?? "Zusammenfassung")
+            Text(summary?.label ?? String(localized: "Zusammenfassung"))
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
             if loading {

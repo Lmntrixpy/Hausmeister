@@ -24,7 +24,7 @@ public struct DashboardParser: Sendable {
         for (key, panel) in panels.objectValue ?? [:] {
             if panel["component_name"]?.stringValue == "energy" {
                 result.append(DashboardSummary(
-                    urlPath: panel["url_path"]?.stringValue ?? key, title: "Energie", icon: "mdi:lightning-bolt",
+                    urlPath: panel["url_path"]?.stringValue ?? key, title: String(localized: "Energie"), icon: "mdi:lightning-bolt",
                     mode: .energy, requireAdmin: panel["require_admin"]?.boolValue ?? false, showInSidebar: true))
                 continue
             }
@@ -37,7 +37,7 @@ public struct DashboardParser: Sendable {
             let title = panel["title"]?.stringValue ?? extra?["title"]?.stringValue
             result.append(DashboardSummary(
                 urlPath: urlPath,
-                title: title ?? (urlPath == "lovelace" ? "Übersicht" : Self.titleCase(urlPath)),
+                title: title ?? (urlPath == "lovelace" ? String(localized: "Übersicht") : Self.titleCase(urlPath)),
                 icon: panel["icon"]?.stringValue ?? extra?["icon"]?.stringValue,
                 mode: DashboardSummary.Mode(rawValue: modeString) ?? .unknown,
                 requireAdmin: panel["require_admin"]?.boolValue ?? extra?["require_admin"]?.boolValue ?? false,

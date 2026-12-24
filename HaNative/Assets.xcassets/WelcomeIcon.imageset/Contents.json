@@ -1,0 +1,10 @@
+{
+  "images" : [
+    { "filename" : "WelcomeIcon-light.png", "idiom" : "universal", "scale" : "3x" },
+    {
+      "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
+      "filename" : "WelcomeIcon-dark.png", "idiom" : "universal", "scale" : "3x"
+    }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}

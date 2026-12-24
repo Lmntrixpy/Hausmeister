@@ -14,10 +14,10 @@ final class EnergyCollection {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .day: "Tag"
-            case .week: "Woche"
-            case .month: "Monat"
-            case .year: "Jahr"
+            case .day: String(localized: "Tag")
+            case .week: String(localized: "Woche")
+            case .month: String(localized: "Monat")
+            case .year: String(localized: "Jahr")
             }
         }
         var component: Calendar.Component {
@@ -74,8 +74,8 @@ final class EnergyCollection {
     var title: String {
         switch range {
         case .day:
-            if calendar.isDateInToday(start) { return "Heute" }
-            if calendar.isDateInYesterday(start) { return "Gestern" }
+            if calendar.isDateInToday(start) { return String(localized: "Heute") }
+            if calendar.isDateInYesterday(start) { return String(localized: "Gestern") }
             return start.formatted(.dateTime.weekday(.wide).day().month(.wide))
         case .week:
             return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated).year()))"

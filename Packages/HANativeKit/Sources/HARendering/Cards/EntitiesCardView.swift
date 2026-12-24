@@ -147,7 +147,7 @@ struct EntityRowView: View {
             ))
             .labelsHidden()
         case "scene", "script", "button", "input_button":
-            let title = domain == "scene" ? "Aktivieren" : domain == "script" ? "Ausführen" : "Drücken"
+            let title = domain == "scene" ? String(localized: "Aktivieren") : domain == "script" ? String(localized: "Ausführen") : String(localized: "Drücken")
             Button(title) {
                 if domain == "script" {
                     context.run(HAServiceCall(domain: "script", service: "turn_on", entityID: entityID), entity: entityID)

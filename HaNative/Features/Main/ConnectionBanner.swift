@@ -32,11 +32,11 @@ struct ConnectionBanner: View {
     private var message: String? {
         switch client.connectionState {
         case .connected: nil
-        case .idle, .connecting: "Verbinde mit Home Assistant …"
+        case .idle, .connecting: String(localized: "Verbinde mit Home Assistant …")
         case .authenticating: "Anmeldung …"
         case .waitingToReconnect(let attempt, let delay, _):
-            attempt <= 1 ? "Verbindung unterbrochen – verbinde erneut …" : "Keine Verbindung – nächster Versuch in \(Int(delay.rounded())) s"
-        case .authenticationFailed: "Anmeldung abgelaufen"
+            attempt <= 1 ? String(localized: "Verbindung unterbrochen – verbinde erneut …") : String(localized: "Keine Verbindung – nächster Versuch in \(Int(delay.rounded())) s")
+        case .authenticationFailed: String(localized: "Anmeldung abgelaufen")
         }
     }
 }

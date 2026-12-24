@@ -15,14 +15,14 @@ struct BambuPrintStatusCardView: View {
         let printer = BambuPrinterEntities(deviceID: deviceID, registry: registry)
         let progress = value(printer.progress).flatMap(Double.init)
         let statusState = printer.status.flatMap { context.entities.state($0) }
-        let deviceName = registry.devices[deviceID]?.name ?? "Drucker"
+        let deviceName = registry.devices[deviceID]?.name ?? String(localized: "Drucker")
 
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "printer.fill").font(.title2).foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(deviceName).font(.headline).lineLimit(1)
-                    Text(statusState.map { context.client.displayState($0) } ?? (registry == .empty ? "Lade …" : "Status unbekannt"))
+                    Text(statusState.map { context.client.displayState($0) } ?? (registry == .empty ? "Lade …" : String(localized: "Status unbekannt")))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -77,7 +77,7 @@ struct BambuPrintStatusCardView: View {
                     Spacer()
                     if let power = card["custom_power"]?.stringValue {
                         Toggle(isOn: Binding(get: { context.displayedIsOn(power) }, set: { _ in context.toggle(power) })) {
-                            Label("Strom", systemImage: "powerplug.fill").font(.caption)
+                            Label("Steckdose", systemImage: "powerplug.fill").font(.caption)
                         }
                         .fixedSize()
                     }

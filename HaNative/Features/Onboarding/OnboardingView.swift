@@ -87,7 +87,7 @@ private struct OnboardingStepView: View {
         do {
             try app.completeLogin(server: server, credentials: credentials)
         } catch {
-            model.errorMessage = "Zugangsdaten konnten nicht im Schlüsselbund gespeichert werden."
+            model.errorMessage = String(localized: "Zugangsdaten konnten nicht im Schlüsselbund gespeichert werden.")
         }
     }
 }

@@ -378,7 +378,7 @@ struct ToggleGroupCardView: View {
                     .background((anyOn ? color : Color.secondary).opacity(0.15), in: Circle())
                     .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: vertical ? .center : .leading, spacing: 1) {
-                    Text(card["title"]?.stringValue ?? card["name"]?.stringValue ?? "Gruppe").font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(card["title"]?.stringValue ?? card["name"]?.stringValue ?? String(localized: "Gruppe")).font(.subheadline.weight(.semibold)).lineLimit(1)
                     Text(anyOn ? "\(onCount) von \(entities.count) an" : "Alle aus").font(.caption).foregroundStyle(.secondary)
                         .contentTransition(.numericText())
                 }

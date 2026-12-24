@@ -258,8 +258,22 @@ Frontend selbst.
   `canRun` (Modus, `current`, `max`).
 - **Pflichtfelder:** Skripte mit `required`-Feldern in `get_services` führt das Frontend erst nach dem
   Ausfüllen aus. Die App hat dafür kein Formular und sperrt den Knopf mit Hinweis.
-- **Sprache:** `DEVELOPMENT_LANGUAGE = de` und `CFBundleLocalizations = [de]`. Ohne deklarierte
-  Lokalisierung lief die App auf Englisch, sodass Foundation Datumsangaben englisch formatierte.
+- **Sprache:** Siehe ADR-29.
+
+**ADR-29 – Sprachen und Willkommensbildschirm.**
+- **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache (`CFBundleLocalizations`).
+  Andere Sprachen fallen auf Englisch zurück (`DEVELOPMENT_LANGUAGE = en`).
+- **Ein String Catalog:** `HaNative/Localizable.xcstrings` im App-Target, Schlüssel sind die deutschen
+  Texte. SwiftUI-Literale in den Package-Views lösen aus `Bundle.main` auf; `String`-Texte im Package
+  nutzen `String(localized:)`, das ebenfalls `Bundle.main` liest. So gibt es nur eine Übersetzungsdatei.
+- **Mengen:** Einzahl und Mehrzahl stehen als ganze Sätze im Code („1 Problem“ / „%lld Probleme“), weil
+  Französisch andere Wortstellungen braucht als Deutsch.
+- **Texte aus Home Assistant:** Zustände, Reparaturen und Integrationsnamen kommen in der App-Sprache vom
+  Server (`frontend/get_translations` mit `Bundle.main.preferredLocalizations`).
+- **Gespeicherte Werte sind sprachunabhängig:** Akzentfarben werden über eine feste ID gespeichert
+  (`system:purple`), alte deutsche Namen werden weiter gelesen.
+- **Willkommensbildschirm:** Erscheint einmal vor der ersten Einrichtung (`HANative.welcomeSeen`),
+  mit App-Icon und drei Punkten nach dem Muster der Apple-Onboarding-Bildschirme.
 
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 

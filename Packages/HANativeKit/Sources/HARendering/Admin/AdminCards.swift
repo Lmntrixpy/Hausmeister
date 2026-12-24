@@ -105,11 +105,11 @@ struct AdminSummaryCardView: View {
     var body: some View {
         let admin = context.admin
         let count = admin.count(kind)
-        let title = kind == .repairs ? "Reparaturen" : "Entdeckte Geräte"
+        let title = kind == .repairs ? String(localized: "Reparaturen") : String(localized: "Entdeckte Geräte")
         let secondary: String? = count.map { count in
             switch kind {
-            case .repairs: count > 0 ? "\(count) \(count == 1 ? "Problem" : "Probleme")" : "Keine Probleme"
-            case .discovered: count > 0 ? "\(count) \(count == 1 ? "Gerät" : "Geräte") zum Hinzufügen" : "Keine Geräte zum Hinzufügen"
+            case .repairs: count > 0 ? (count == 1 ? String(localized: "1 Problem") : String(localized: "\(count) Probleme")) : String(localized: "Keine Probleme")
+            case .discovered: count > 0 ? (count == 1 ? String(localized: "1 Gerät zum Hinzufügen") : String(localized: "\(count) Geräte zum Hinzufügen")) : String(localized: "Keine Geräte zum Hinzufügen")
             }
         }
         let severe = kind == .repairs && (admin.repairs ?? []).contains { $0.severity != "warning" }
@@ -306,7 +306,7 @@ public struct AdminSettingsSection: View {
             Section {
                 // Modifiers on a Section apply to each row, so the subscription and the sheet
                 // hang on a single row.
-                row(.repairs, title: "Reparaturen", symbol: "wrench.adjustable", count: admin.count(.repairs))
+                row(.repairs, title: String(localized: "Reparaturen"), symbol: "wrench.adjustable", count: admin.count(.repairs))
                     .task(id: context.client.connectionEpoch) {
                         admin.ensure(.repairs)
                         admin.ensure(.discovered)
@@ -318,7 +318,7 @@ public struct AdminSettingsSection: View {
                         let openURL = openURL
                         context.openURL = { openURL($0) }
                     }
-                row(.discovered, title: "Entdeckte Geräte", symbol: "sensor.tag.radiowaves.forward", count: admin.count(.discovered))
+                row(.discovered, title: String(localized: "Entdeckte Geräte"), symbol: "sensor.tag.radiowaves.forward", count: admin.count(.discovered))
             } header: {
                 Text("Verwaltung")
             } footer: {

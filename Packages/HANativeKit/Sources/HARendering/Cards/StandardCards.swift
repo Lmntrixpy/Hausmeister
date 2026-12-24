@@ -124,7 +124,7 @@ struct LightCardView: View {
                     }
                     .buttonStyle(PressableButtonStyle())
                     .accessibilityLabel(isOn ? "Ausschalten" : "Einschalten")
-                    Text(isOn ? (supportsBrightness ? "\(Int(shown)) %" : state.map { context.client.displayState($0) } ?? "Ein") : state.map { context.client.displayState($0) } ?? "—")
+                    Text(isOn ? (supportsBrightness ? "\(Int(shown)) %" : state.map { context.client.displayState($0) } ?? String(localized: "Ein")) : state.map { context.client.displayState($0) } ?? "—")
                         .font(.headline.monospacedDigit())
                         .contentTransition(.numericText())
                 }
@@ -187,7 +187,7 @@ struct HumidifierCardView: View {
                     }
                 }
                 VStack(spacing: 2) {
-                    Text(state?.attributes["action"]?.stringValue.map(Self.actionText) ?? (isOn ? "Ein" : "Aus"))
+                    Text(state?.attributes["action"]?.stringValue.map(Self.actionText) ?? (isOn ? String(localized: "Ein") : String(localized: "Aus")))
                         .font(.caption).foregroundStyle(.secondary)
                     Text(target.map { "\(Int($0)) %" } ?? "—")
                         .font(.system(size: 40, weight: .semibold, design: .rounded).monospacedDigit())
@@ -201,7 +201,7 @@ struct HumidifierCardView: View {
             .frame(maxWidth: 240, maxHeight: .infinity)
             .aspectRatio(1, contentMode: .fit)
             HStack(spacing: 10) {
-                ControlButton(symbol: "power", tint: color, isActive: isOn, label: isOn ? "Ausschalten" : "Einschalten") {
+                ControlButton(symbol: "power", tint: color, isActive: isOn, label: isOn ? String(localized: "Ausschalten") : String(localized: "Einschalten")) {
                     context.run(HAServiceCall(domain: "humidifier", service: isOn ? "turn_off" : "turn_on", entityID: entityID), entity: entityID)
                 }
                 .frame(width: 56)
@@ -213,7 +213,7 @@ struct HumidifierCardView: View {
                             }
                         }
                     } label: {
-                        Label(state?.attributes["mode"]?.stringValue ?? "Modus", systemImage: "slider.horizontal.3")
+                        Label(state?.attributes["mode"]?.stringValue ?? String(localized: "Modus"), systemImage: "slider.horizontal.3")
                             .font(.subheadline.weight(.medium))
                             .frame(minHeight: 42)
                             .padding(.horizontal, 14)
@@ -230,10 +230,10 @@ extension HumidifierCardView {
     /// `hvac_action`-style values of a humidifier (`action` attribute).
     nonisolated static func actionText(_ action: String) -> String {
         switch action {
-        case "humidifying": "Befeuchten"
-        case "drying": "Entfeuchten"
-        case "idle": "Untätig"
-        case "off": "Aus"
+        case "humidifying": String(localized: "Befeuchten")
+        case "drying": String(localized: "Entfeuchten")
+        case "idle": String(localized: "Untätig")
+        case "off": String(localized: "Aus")
         default: action
         }
     }

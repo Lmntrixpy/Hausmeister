@@ -10,17 +10,41 @@ public enum HARunnableKind: String, CaseIterable, Sendable, Identifiable {
 
     public var title: String {
         switch self {
-        case .automation: "Automationen"
-        case .scene: "Szenen"
-        case .script: "Skripte"
+        case .automation: String(localized: "Automationen")
+        case .scene: String(localized: "Szenen")
+        case .script: String(localized: "Skripte")
+        }
+    }
+
+    public var emptyTitle: String {
+        switch self {
+        case .automation: String(localized: "Keine Automationen")
+        case .scene: String(localized: "Keine Szenen")
+        case .script: String(localized: "Keine Skripte")
+        }
+    }
+
+    public var emptyText: String {
+        switch self {
+        case .automation: String(localized: "In Home Assistant sind keine Automationen eingerichtet.")
+        case .scene: String(localized: "In Home Assistant sind keine Szenen eingerichtet.")
+        case .script: String(localized: "In Home Assistant sind keine Skripte eingerichtet.")
+        }
+    }
+
+    public var searchPrompt: String {
+        switch self {
+        case .automation: String(localized: "Automationen suchen")
+        case .scene: String(localized: "Szenen suchen")
+        case .script: String(localized: "Skripte suchen")
         }
     }
 
     public var runTitle: String {
         switch self {
-        case .automation: "Aktionen ausführen"
-        case .scene: "Aktivieren"
-        case .script: "Ausführen"
+        case .automation: String(localized: "Aktionen ausführen")
+        case .scene: String(localized: "Aktivieren")
+        case .script: String(localized: "Ausführen")
         }
     }
 

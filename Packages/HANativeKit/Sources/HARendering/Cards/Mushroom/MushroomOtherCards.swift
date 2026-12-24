@@ -56,7 +56,7 @@ struct MushroomHumidifierCard: View {
             showControls: card["show_target_humidity_control"]?.boolValue == true && (card["collapsible_controls"]?.boolValue != true || on),
             defaultTap: .toggle, defaultHold: .moreInfo(entity: nil), badge: Mushroom.unavailableBadge(state)
         ) {
-            BarSlider(value: state?.attributes["humidity"]?.doubleValue ?? min, range: min...max, tint: color, label: "Zielluftfeuchtigkeit") { value in
+            BarSlider(value: state?.attributes["humidity"]?.doubleValue ?? min, range: min...max, tint: color, label: String(localized: "Zielluftfeuchtigkeit")) { value in
                 context.run(HAServiceCall(domain: "humidifier", service: "set_humidity", entityID: entityID, data: ["humidity": .number(value.rounded())]), entity: entityID)
             }
         }

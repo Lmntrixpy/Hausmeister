@@ -141,7 +141,7 @@ struct AlarmPanelCardView: View {
                         actionButton(Self.title(arm), service: "alarm_\(arm)", entityID: entityID, needsCode: needsCode)
                     }
                 } else {
-                    actionButton("Deaktivieren", service: "alarm_disarm", entityID: entityID, needsCode: needsCode)
+                    actionButton(String(localized: "Deaktivieren"), service: "alarm_disarm", entityID: entityID, needsCode: needsCode)
                 }
             }
             if needsCode {
@@ -177,11 +177,11 @@ struct AlarmPanelCardView: View {
 
     nonisolated static func title(_ arm: String) -> String {
         switch arm {
-        case "arm_home": "Zuhause"
-        case "arm_away": "Abwesend"
-        case "arm_night": "Nacht"
-        case "arm_vacation": "Urlaub"
-        case "arm_custom_bypass": "Benutzerdefiniert"
+        case "arm_home": String(localized: "Zuhause")
+        case "arm_away": String(localized: "Abwesend")
+        case "arm_night": String(localized: "Nacht")
+        case "arm_vacation": String(localized: "Urlaub")
+        case "arm_custom_bypass": String(localized: "Benutzerdefiniert")
         default: arm
         }
     }
@@ -223,7 +223,7 @@ private struct Keypad: View {
                     Text(key).font(.title3.weight(.medium)).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
-                .accessibilityLabel(key == "⌫" ? "Löschen" : key == "C" ? "Zurücksetzen" : key)
+                .accessibilityLabel(key == "⌫" ? String(localized: "Löschen") : key == "C" ? String(localized: "Zurücksetzen") : key)
             }
         }
     }

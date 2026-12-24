@@ -31,14 +31,13 @@ public struct RunnableListView: View {
                 ProgressView()
             } else if sections.isEmpty {
                 if searchText.isEmpty {
-                    ContentUnavailableView("Keine \(kind.title)", systemImage: Self.symbol(kind),
-                                           description: Text("In Home Assistant sind keine \(kind.title) eingerichtet."))
+                    ContentUnavailableView(kind.emptyTitle, systemImage: Self.symbol(kind), description: Text(kind.emptyText))
                 } else {
                     ContentUnavailableView.search(text: searchText)
                 }
             }
         }
-        .searchable(text: $searchText, prompt: "\(kind.title) suchen")
+        .searchable(text: $searchText, prompt: kind.searchPrompt)
         .navigationTitle(kind.title)
         .alert("Ausführen fehlgeschlagen", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
@@ -61,7 +60,7 @@ public struct RunnableListView: View {
         }
         let named = grouped.compactMap { area, items in area.map { (title: $0, ids: items.map(\.entityID)) } }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        let rest = grouped[nil].map { [(title: "Ohne Bereich", ids: $0.map(\.entityID))] } ?? []
+        let rest = grouped[nil].map { [(title: String(localized: "Ohne Bereich"), ids: $0.map(\.entityID))] } ?? []
         return named + rest
     }
 

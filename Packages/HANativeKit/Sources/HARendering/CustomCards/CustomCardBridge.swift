@@ -41,7 +41,7 @@ enum CustomCardMessage: Equatable {
             guard let path = body["path"]?.stringValue, path.hasPrefix("/") else { return nil }
             self = .navigate(path: path)
         case "error":
-            self = .failed(body["message"]?.stringValue ?? "Unbekannter Fehler")
+            self = .failed(body["message"]?.stringValue ?? String(localized: "Unbekannter Fehler"))
         case "log":
             self = .log(body["message"]?.stringValue ?? "")
         default:

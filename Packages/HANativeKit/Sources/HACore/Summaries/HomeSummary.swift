@@ -10,14 +10,14 @@ public enum HomeSummary: String, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .alerts: "Alarme"
-        case .light: "Beleuchtung"
-        case .climate: "Raumklima"
-        case .security: "Sicherheit"
-        case .mediaPlayers: "Medien"
-        case .maintenance: "Wartung"
-        case .energy: "Energie"
-        case .persons: "Personen"
+        case .alerts: String(localized: "Alarme")
+        case .light: String(localized: "Beleuchtung")
+        case .climate: String(localized: "Raumklima")
+        case .security: String(localized: "Sicherheit")
+        case .mediaPlayers: String(localized: "Medien")
+        case .maintenance: String(localized: "Wartung")
+        case .energy: String(localized: "Energie")
+        case .persons: String(localized: "Personen")
         }
     }
 
@@ -83,7 +83,7 @@ public enum HomeSummary: String, CaseIterable, Sendable {
 
     /// The secondary text of the card; nil when there is nothing to show (no sensors, no alerts).
     /// `energyUsed` is today's consumption in kWh (energy summary only).
-    public func text(_ sources: Sources, alerts: [AlertEntity] = [], energyUsed: Double? = nil, locale: Locale = Locale(identifier: "de_DE")) -> String? {
+    public func text(_ sources: Sources, alerts: [AlertEntity] = [], energyUsed: Double? = nil, locale: Locale = .current) -> String? {
         let states = sources.state
         func count(_ filters: [Filter], where predicate: (HAEntityState) -> Bool) -> (all: [String], matching: Int) {
             let ids = Self.find(filters, in: sources)
@@ -93,7 +93,7 @@ public enum HomeSummary: String, CaseIterable, Sendable {
         case .light:
             let lights = Self.groupsWithoutListedMembers(Self.find(Self.lightFilters, in: sources), state: states)
             let on = lights.filter { states($0)?.state == "on" }.count
-            return on > 0 ? "\(on) ein" : "Alle aus"
+            return on > 0 ? String(localized: "\(on) ein") : String(localized: "Alle aus")
         case .climate:
             let values = sources.registry.areaDetails.values
                 .compactMap(\.temperatureEntityID)
@@ -103,7 +103,7 @@ public enum HomeSummary: String, CaseIterable, Sendable {
             return format(low) == format(high) ? "\(format(low))°" : "\(format(low)) - \(format(high))°"
         case .alerts:
             let active = alerts.filter { Self.isAlertActive(states($0.entity)) }.count
-            return active > 0 ? "\(active) \(active == 1 ? "aktiver Alarm" : "aktive Alarme")" : nil
+            return active > 0 ? (active == 1 ? String(localized: "1 aktiver Alarm") : String(localized: "\(active) aktive Alarme")) : nil
         case .security:
             let ids = Self.find(Self.securityFilters, in: sources)
             let locks = ids.filter { HAEntityID.domain(of: $0) == "lock" }
@@ -112,32 +112,32 @@ public enum HomeSummary: String, CaseIterable, Sendable {
             let warnings = alerts.filter { alert in
                 Self.severity(alert, state: states(alert.entity)) == "warning" && Self.isAlertActive(states(alert.entity))
             }.count
-            let warningText = warnings > 0 ? "\(warnings) \(warnings == 1 ? "Warnung" : "Warnungen")" : nil
+            let warningText = warnings > 0 ? (warnings == 1 ? String(localized: "1 Warnung") : String(localized: "\(warnings) Warnungen")) : nil
             if locks.isEmpty && alarms.isEmpty { return warningText }
             let unlocked = locks.filter { ["unlocked", "jammed", "open"].contains(states($0)?.state) }.count
-            let status: String? = unlocked > 0 ? "\(unlocked) entriegelt"
-                : disarmed > 0 ? "\(disarmed) deaktiviert"
-                : warningText != nil ? nil : "Alles sicher"
+            let status: String? = unlocked > 0 ? String(localized: "\(unlocked) entriegelt")
+                : disarmed > 0 ? String(localized: "\(disarmed) deaktiviert")
+                : warningText != nil ? nil : String(localized: "Alles sicher")
             return [warningText, status].compactMap { $0 }.joined(separator: ", ")
         case .mediaPlayers:
             let playing = count([Filter(domains: ["media_player"], entityCategories: ["none"])]) { $0.state == "playing" }.matching
-            return playing > 0 ? "\(playing) \(playing == 1 ? "Wiedergabe" : "Wiedergaben")" : "Keine Wiedergabe"
+            return playing > 0 ? (playing == 1 ? String(localized: "1 Wiedergabe") : String(localized: "\(playing) Wiedergaben")) : String(localized: "Keine Wiedergabe")
         case .maintenance:
             let ids = Self.find(Self.maintenanceFilters, in: sources)
             let low = Self.lowBattery(ids, sources: sources).count
             let problems = ids.filter { states($0)?.attributes["device_class"]?.stringValue == "problem" && states($0)?.state == "on" }.count
             let unavailable = ids.filter { states($0)?.state == "unavailable" }.count
             let parts = [
-                low > 0 ? "\(low) \(low == 1 ? "niedriger Batteriestand" : "niedrige Batteriestände")" : nil,
-                problems > 0 ? "\(problems) \(problems == 1 ? "Problem" : "Probleme")" : nil,
-                unavailable > 0 ? "\(unavailable) \(unavailable == 1 ? "nicht verfügbares Gerät" : "nicht verfügbare Geräte")" : nil,
+                low > 0 ? (low == 1 ? String(localized: "1 niedriger Batteriestand") : String(localized: "\(low) niedrige Batteriestände")) : nil,
+                problems > 0 ? (problems == 1 ? String(localized: "1 Problem") : String(localized: "\(problems) Probleme")) : nil,
+                unavailable > 0 ? (unavailable == 1 ? String(localized: "1 nicht verfügbares Gerät") : String(localized: "\(unavailable) nicht verfügbare Geräte")) : nil,
             ].compactMap { $0 }
-            return parts.isEmpty ? "Alles in Ordnung" : parts.joined(separator: ", ")
+            return parts.isEmpty ? String(localized: "Alles in Ordnung") : parts.joined(separator: ", ")
         case .energy:
             return energyUsed.map { Self.consumptionShort($0, locale: locale) }
         case .persons:
             let home = count([Filter(domains: ["person"])]) { $0.state == "home" }.matching
-            return home > 0 ? "\(home) \(home == 1 ? "Person" : "Personen") zuhause" : "Niemand zuhause"
+            return home > 0 ? (home == 1 ? String(localized: "1 Person zuhause") : String(localized: "\(home) Personen zuhause")) : String(localized: "Niemand zuhause")
         }
     }
 
@@ -264,7 +264,7 @@ public enum HomeSummary: String, CaseIterable, Sendable {
     }
 
     /// `formatConsumptionShort` for kWh: smaller units below 1, larger from 1000.
-    public static func consumptionShort(_ kWh: Double, locale: Locale = Locale(identifier: "de_DE")) -> String {
+    public static func consumptionShort(_ kWh: Double, locale: Locale = .current) -> String {
         let units = ["Wh", "kWh", "MWh", "GWh", "TWh"]
         var value = kWh
         var index = 1

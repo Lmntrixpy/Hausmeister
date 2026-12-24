@@ -161,7 +161,7 @@ struct BubbleMediaPlayerCard: View {
                 }
             }
             if showVolume {
-                BarSlider(value: (state?.attributes["volume_level"]?.doubleValue ?? 0) * 100, tint: accent, height: 32, cornerRadius: 16, label: "Lautstärke") { value in
+                BarSlider(value: (state?.attributes["volume_level"]?.doubleValue ?? 0) * 100, tint: accent, height: 32, cornerRadius: 16, label: String(localized: "Lautstärke")) { value in
                     context.run(HAServiceCall(domain: "media_player", service: "volume_set", entityID: entityID, data: ["volume_level": .number(value / 100)]), entity: entityID)
                 }
             }

@@ -30,21 +30,21 @@ struct FiremoteCardView: View {
             DirectionPad { key in adb(key, entityID) }
                 .frame(maxWidth: 260)
             HStack(spacing: 14) {
-                RemoteKey(symbol: "arrow.uturn.backward", label: "Zurück") { adb("BACK", entityID) }
-                RemoteKey(symbol: "house.fill", label: "Home") { adb("HOME", entityID) }
-                RemoteKey(symbol: "line.3.horizontal", label: "Menü") { adb("MENU", entityID) }
+                RemoteKey(symbol: "arrow.uturn.backward", label: String(localized: "Zurück")) { adb("BACK", entityID) }
+                RemoteKey(symbol: "house.fill", label: String(localized: "Home")) { adb("HOME", entityID) }
+                RemoteKey(symbol: "line.3.horizontal", label: String(localized: "Menü")) { adb("MENU", entityID) }
             }
             HStack(spacing: 14) {
-                RemoteKey(symbol: "backward.fill", label: "Zurückspulen") { adb("REWIND", entityID) }
-                RemoteKey(symbol: "playpause.fill", label: "Wiedergabe") {
+                RemoteKey(symbol: "backward.fill", label: String(localized: "Zurückspulen")) { adb("REWIND", entityID) }
+                RemoteKey(symbol: "playpause.fill", label: String(localized: "Wiedergabe")) {
                     context.run(HAServiceCall(domain: "media_player", service: "media_play_pause", entityID: entityID), entity: entityID)
                 }
-                RemoteKey(symbol: "forward.fill", label: "Vorspulen") { adb("FAST_FORWARD", entityID) }
+                RemoteKey(symbol: "forward.fill", label: String(localized: "Vorspulen")) { adb("FAST_FORWARD", entityID) }
             }
             HStack(spacing: 14) {
-                RemoteKey(symbol: "speaker.minus.fill", label: "Leiser") { adb("VOLUME_DOWN", entityID) }
-                RemoteKey(symbol: "speaker.slash.fill", label: "Stumm") { adb("MUTE", entityID) }
-                RemoteKey(symbol: "speaker.plus.fill", label: "Lauter") { adb("VOLUME_UP", entityID) }
+                RemoteKey(symbol: "speaker.minus.fill", label: String(localized: "Leiser")) { adb("VOLUME_DOWN", entityID) }
+                RemoteKey(symbol: "speaker.slash.fill", label: String(localized: "Stumm")) { adb("MUTE", entityID) }
+                RemoteKey(symbol: "speaker.plus.fill", label: String(localized: "Lauter")) { adb("VOLUME_UP", entityID) }
             }
         }
         .disabled(!available)

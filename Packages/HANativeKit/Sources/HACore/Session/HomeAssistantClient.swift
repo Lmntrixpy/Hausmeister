@@ -212,9 +212,9 @@ public final class HomeAssistantClient {
     }
 
     private func loadTranslationsIfNeeded(fallbackLanguage: String?) async {
-        // The frontend uses the user's language; the app follows the device language and
-        // falls back to the server language.
-        let language = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? fallbackLanguage ?? "en"
+        // The frontend uses the user's language; the app uses the language iOS picked for the
+        // app (de, en or fr, following the system), so HA's texts match the app's own.
+        let language = Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? fallbackLanguage ?? "en"
         guard translations.language != language || translations == .empty else { return }
         do {
             let json = try await connection.send(["type": "frontend/get_translations", "language": .string(language), "category": "entity_component"])

@@ -25,8 +25,8 @@ public struct HATranslations: Sendable, Equatable {
     ///   applied to numeric states like the frontend does.
     public func displayState(_ state: HAEntityState, precision: Int? = nil, locale: Locale = .current) -> String {
         switch state.state {
-        case HAEntityState.unavailable: return isGerman ? "Nicht verfügbar" : "Unavailable"
-        case HAEntityState.unknown: return isGerman ? "Unbekannt" : "Unknown"
+        case HAEntityState.unavailable: return String(localized: "Nicht verfügbar")
+        case HAEntityState.unknown: return String(localized: "Unbekannt")
         default: break
         }
         if state.deviceClass == "timestamp", let date = HADate.parse(state.state) {
@@ -55,7 +55,6 @@ public struct HATranslations: Sendable, Equatable {
         resources["component.\(domain).entity_component._.state_attributes.\(attribute).name"]
     }
 
-    private var isGerman: Bool { language.hasPrefix("de") }
 
     /// Keeps the precision HA sent (e.g. "21.50" → "21,50") but uses the locale's separators.
     static func format(_ number: Double, original: String, locale: Locale) -> String {

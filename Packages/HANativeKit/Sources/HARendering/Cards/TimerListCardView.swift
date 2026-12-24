@@ -143,9 +143,9 @@ private struct TimerCreateSheet: View {
                 TextField("Name (optional)", text: $name)
                 Section("Dauer") {
                     HStack(spacing: 0) {
-                        wheel($hours, range: 0..<24, unit: "Std.")
-                        wheel($minutes, range: 0..<60, unit: "Min.")
-                        wheel($seconds, range: 0..<60, unit: "Sek.")
+                        wheel($hours, range: 0..<24, unit: String(localized: "Std."))
+                        wheel($minutes, range: 0..<60, unit: String(localized: "Min."))
+                        wheel($seconds, range: 0..<60, unit: String(localized: "Sek."))
                     }
                     .frame(height: 150)
                 }

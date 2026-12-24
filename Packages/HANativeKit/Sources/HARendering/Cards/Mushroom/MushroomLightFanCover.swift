@@ -40,7 +40,7 @@ struct MushroomLightCard: View {
             HStack(spacing: 8) {
                 switch current {
                 case "brightness":
-                    BarSlider(value: on ? (brightness ?? 0) : 0, range: 1...100, tint: color, label: "Helligkeit") { value in
+                    BarSlider(value: on ? (brightness ?? 0) : 0, range: 1...100, tint: color, label: String(localized: "Helligkeit")) { value in
                         context.run(HAServiceCall(domain: "light", service: "turn_on", entityID: entityID, data: ["brightness_pct": .number(value.rounded())]), entity: entityID)
                     }
                 case "color_temp":
@@ -48,14 +48,14 @@ struct MushroomLightCard: View {
                     let maxK = state?.attributes["max_color_temp_kelvin"]?.doubleValue ?? 6500
                     BarSlider(value: state?.attributes["color_temp_kelvin"]?.doubleValue ?? minK, range: minK...max(minK + 1, maxK), step: 50,
                               track: AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xFFA757), .white, Color(hex: 0xA6C8FF)], startPoint: .leading, endPoint: .trailing)),
-                              label: "Farbtemperatur") { value in
+                              label: String(localized: "Farbtemperatur")) { value in
                         context.run(HAServiceCall(domain: "light", service: "turn_on", entityID: entityID, data: ["color_temp_kelvin": .number(value.rounded())]), entity: entityID)
                     }
                 case "color":
                     let hue = state?.attributes["hs_color"]?.arrayValue?.first?.doubleValue ?? 0
                     BarSlider(value: hue, range: 0...360,
                               track: AnyShapeStyle(LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 1.0 / 6).map { Color(hue: $0, saturation: 1, brightness: 1) }, startPoint: .leading, endPoint: .trailing)),
-                              label: "Farbe") { value in
+                              label: String(localized: "Farbe")) { value in
                         context.run(HAServiceCall(domain: "light", service: "turn_on", entityID: entityID, data: ["hs_color": [.number(value.rounded()), 100]]), entity: entityID)
                     }
                 default:
@@ -97,20 +97,20 @@ struct MushroomFanCard: View {
         ) {
             HStack(spacing: 8) {
                 if showPercentage {
-                    BarSlider(value: on ? (percentage ?? 0) : 0, step: state?.attributes["percentage_step"]?.doubleValue ?? 1, tint: color, label: "Geschwindigkeit") { value in
+                    BarSlider(value: on ? (percentage ?? 0) : 0, step: state?.attributes["percentage_step"]?.doubleValue ?? 1, tint: color, label: String(localized: "Geschwindigkeit")) { value in
                         context.run(HAServiceCall(domain: "fan", service: "set_percentage", entityID: entityID, data: ["percentage": .number(value.rounded())]), entity: entityID)
                     }
                 }
                 if showOscillate {
                     let oscillating = state?.attributes["oscillating"]?.boolValue == true
-                    ControlButton(symbol: "arrow.left.and.right", tint: color, isActive: oscillating, label: "Oszillieren") {
+                    ControlButton(symbol: "arrow.left.and.right", tint: color, isActive: oscillating, label: String(localized: "Oszillieren")) {
                         context.run(HAServiceCall(domain: "fan", service: "oscillate", entityID: entityID, data: ["oscillating": .bool(!oscillating)]), entity: entityID)
                     }
                     .frame(maxWidth: showPercentage ? 42 : .infinity)
                 }
                 if showDirection {
                     let forward = state?.attributes["direction"]?.stringValue != "reverse"
-                    ControlButton(symbol: forward ? "arrow.clockwise" : "arrow.counterclockwise", tint: color, label: "Richtung") {
+                    ControlButton(symbol: forward ? "arrow.clockwise" : "arrow.counterclockwise", tint: color, label: String(localized: "Richtung")) {
                         context.run(HAServiceCall(domain: "fan", service: "set_direction", entityID: entityID, data: ["direction": .string(forward ? "reverse" : "forward")]), entity: entityID)
                     }
                     .frame(maxWidth: showPercentage ? 42 : .infinity)
@@ -155,11 +155,11 @@ struct MushroomCoverCard: View {
                 case "buttons":
                     ServiceButtonRow(entityID: entityID, domain: "cover", buttons: CoverControls.buttons(state), tint: color)
                 case "position":
-                    BarSlider(value: position ?? 0, tint: color, label: "Position") { value in
+                    BarSlider(value: position ?? 0, tint: color, label: String(localized: "Position")) { value in
                         context.run(HAServiceCall(domain: "cover", service: "set_cover_position", entityID: entityID, data: ["position": .number(value.rounded())]), entity: entityID)
                     }
                 case "tilt":
-                    BarSlider(value: state?.attributes["current_tilt_position"]?.doubleValue ?? 0, tint: color, label: "Neigung") { value in
+                    BarSlider(value: state?.attributes["current_tilt_position"]?.doubleValue ?? 0, tint: color, label: String(localized: "Neigung")) { value in
                         context.run(HAServiceCall(domain: "cover", service: "set_cover_tilt_position", entityID: entityID, data: ["tilt_position": .number(value.rounded())]), entity: entityID)
                     }
                 default:

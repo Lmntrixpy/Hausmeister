@@ -28,7 +28,7 @@ struct GaugeCardView: View {
                     GaugeDial(model: model, value: model.min, decimals: 0, unit: unit, placeholder: true)
                         .redacted(reason: .placeholder)
                 } else {
-                    Label(state.map { context.client.displayState($0) } ?? "Entität nicht gefunden", systemImage: "exclamationmark.triangle")
+                    Label(state.map { context.client.displayState($0) } ?? String(localized: "Entität nicht gefunden"), systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)

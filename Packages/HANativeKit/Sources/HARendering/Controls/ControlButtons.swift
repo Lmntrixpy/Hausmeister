@@ -65,20 +65,20 @@ struct VolumeControls: View {
     var body: some View {
         HStack(spacing: 8) {
             if volume.showSlider {
-                BarSlider(value: (volume.level ?? 0) * 100, tint: tint, height: height, label: "Lautstärke") { value in
+                BarSlider(value: (volume.level ?? 0) * 100, tint: tint, height: height, label: String(localized: "Lautstärke")) { value in
                     run("volume_set", ["volume_level": .number(value / 100)])
                 }
             }
             if volume.showMute {
-                ControlButton(symbol: volume.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", tint: tint, isActive: volume.isMuted, height: height, label: "Stumm") {
+                ControlButton(symbol: volume.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", tint: tint, isActive: volume.isMuted, height: height, label: String(localized: "Stumm")) {
                     run("volume_mute", ["is_volume_muted": .bool(!volume.isMuted)])
                 }
                 .frame(maxWidth: volume.showSlider ? height : .infinity)
             }
             if volume.showButtons {
-                ControlButton(symbol: "speaker.minus.fill", height: height, label: "Leiser") { run("volume_down", [:]) }
+                ControlButton(symbol: "speaker.minus.fill", height: height, label: String(localized: "Leiser")) { run("volume_down", [:]) }
                     .frame(maxWidth: volume.showSlider ? height : .infinity)
-                ControlButton(symbol: "speaker.plus.fill", height: height, label: "Lauter") { run("volume_up", [:]) }
+                ControlButton(symbol: "speaker.plus.fill", height: height, label: String(localized: "Lauter")) { run("volume_up", [:]) }
                     .frame(maxWidth: volume.showSlider ? height : .infinity)
             }
         }

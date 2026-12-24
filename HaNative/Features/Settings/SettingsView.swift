@@ -27,7 +27,7 @@ struct SettingsView: View {
             if let user = client.currentUser {
                 Section("Benutzer") {
                     LabeledContent("Name", value: user.name)
-                    LabeledContent("Rolle", value: user.isOwner ? "Besitzer" : user.isAdmin ? "Administrator" : "Benutzer")
+                    LabeledContent("Rolle", value: user.isOwner ? String(localized: "Besitzer") : user.isAdmin ? String(localized: "Administrator") : String(localized: "Benutzer"))
                 }
             }
             AdminSettingsSection(client: client)
@@ -110,9 +110,9 @@ struct SettingsView: View {
 
     private var accentFooter: String {
         switch accentSource {
-        case .homeAssistant: "Wie im Home-Assistant-Frontend: die Primärfarbe deines Themes. Ansichten mit eigenem Theme nutzen dessen Farbe."
-        case .system: "Das Standard-Blau von iOS, unabhängig vom Home-Assistant-Theme."
-        case .custom: "Gilt für die ganze App und alle Dashboards. Zustandsfarben von Geräten, etwa für eingeschaltetes Licht, bleiben unverändert."
+        case .homeAssistant: String(localized: "Wie im Home-Assistant-Frontend: die Primärfarbe deines Themes. Ansichten mit eigenem Theme nutzen dessen Farbe.")
+        case .system: String(localized: "Das Standard-Blau von iOS, unabhängig vom Home-Assistant-Theme.")
+        case .custom: String(localized: "Gilt für die ganze App und alle Dashboards. Zustandsfarben von Geräten, etwa für eingeschaltetes Licht, bleiben unverändert.")
         }
     }
 
@@ -126,16 +126,16 @@ struct SettingsView: View {
     private var serverDefaultTitle: String {
         let path = DashboardRepository.startDashboard(preferred: nil, serverDefault: dashboards.serverDefaultPanel, dashboards: dashboards.dashboards)
         let title = dashboards.dashboards.first { $0.urlPath == path }?.title
-        return title.map { "Wie in Home Assistant (\($0))" } ?? "Wie in Home Assistant"
+        return title.map { String(localized: "Wie in Home Assistant (\($0))") } ?? String(localized: "Wie in Home Assistant")
     }
 
     private var connectionText: String {
         switch client.connectionState {
-        case .connected: "Verbunden"
-        case .idle: "Getrennt"
+        case .connected: String(localized: "Verbunden")
+        case .idle: String(localized: "Getrennt")
         case .connecting, .authenticating: "Verbinde …"
         case .waitingToReconnect(let attempt, _, let error): "Wiederverbinden (#\(attempt))\(error.map { " – \($0)" } ?? "")"
-        case .authenticationFailed: "Anmeldung fehlgeschlagen"
+        case .authenticationFailed: String(localized: "Anmeldung fehlgeschlagen")
         }
     }
 }
@@ -165,17 +165,18 @@ private struct AccentPresetGrid: View {
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 36), spacing: 10)], spacing: 10) {
-            ForEach(accentPresets, id: \.name) { preset in
-                let stored = "system:" + preset.name
+            ForEach(accentPresets, id: \.id) { preset in
+                let stored = "system:" + preset.id
+                let isSelected = selection == stored || selection == "system:" + preset.legacyName
                 Button {
                     withAnimation(.snappy) { selection = stored }
                 } label: {
-                    AccentSwatch(color: preset.color, selected: selection == stored)
+                    AccentSwatch(color: preset.color, selected: isSelected)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(preset.name)
-                .accessibilityAddTraits(selection == stored ? .isSelected : [])
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .padding(.vertical, 4)

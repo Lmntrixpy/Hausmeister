@@ -80,7 +80,7 @@ struct LoginFormSection: View {
                 }
             }
         case .unsupported(let type):
-            LabeledContent(label, value: "Nicht unterstützter Feldtyp: \(type)")
+            LabeledContent(label, value: String(localized: "Nicht unterstützter Feldtyp: \(type)"))
         }
     }
 
@@ -90,10 +90,10 @@ struct LoginFormSection: View {
 
     private static func label(for name: String) -> String {
         switch name {
-        case "username": "Benutzername"
-        case "password": "Passwort"
-        case "code": "Code"
-        case "user": "Benutzer"
+        case "username": String(localized: "Benutzername")
+        case "password": String(localized: "Passwort")
+        case "code": String(localized: "Code")
+        case "user": String(localized: "Benutzer")
         default: name.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }

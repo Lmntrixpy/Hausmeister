@@ -43,7 +43,7 @@ struct GraphDetailSheet: View {
                     }
                 }
             }
-            .navigationTitle(target.title ?? "Verlauf")
+            .navigationTitle(target.title ?? String(localized: "Verlauf"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

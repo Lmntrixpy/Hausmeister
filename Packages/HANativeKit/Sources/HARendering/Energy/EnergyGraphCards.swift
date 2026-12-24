@@ -70,26 +70,26 @@ struct EnergyUsageGraphCardView: View {
             let hasBattery = data.prefs.hasBattery
             let bars = sums.timestamps.flatMap { t -> [EnergyBar] in
                 let flows = consumption.perPeriod[t] ?? EnergyFlows()
-                var result = [EnergyBar(series: "Netz", date: t, value: flows.usedGrid)]
-                if hasSolar { result.append(EnergyBar(series: "Solar", date: t, value: flows.usedSolar)) }
+                var result = [EnergyBar(series: String(localized: "Netz"), date: t, value: flows.usedGrid)]
+                if hasSolar { result.append(EnergyBar(series: String(localized: "Solar"), date: t, value: flows.usedSolar)) }
                 if hasBattery {
-                    result.append(EnergyBar(series: "Batterie", date: t, value: flows.usedBattery))
-                    result.append(EnergyBar(series: "In Batterie", date: t, value: -(flows.solarToBattery + flows.gridToBattery)))
+                    result.append(EnergyBar(series: String(localized: "Batterie"), date: t, value: flows.usedBattery))
+                    result.append(EnergyBar(series: String(localized: "In Batterie"), date: t, value: -(flows.solarToBattery + flows.gridToBattery)))
                 }
                 let exported = sums.value(.toGrid, at: t) ?? 0
-                if exported > 0 { result.append(EnergyBar(series: "Einspeisung", date: t, value: -exported)) }
+                if exported > 0 { result.append(EnergyBar(series: String(localized: "Einspeisung"), date: t, value: -exported)) }
                 return result
             }
             EnergyTotalsHeader(items: [
-                ("Verbrauch", consumption.total.usedTotal, Color.primary),
-                ("Netz", sums.total(.fromGrid) ?? 0, EnergyColors.gridImport(context)),
-                ("Einspeisung", sums.total(.toGrid) ?? 0, EnergyColors.gridExport(context)),
-            ].filter { $0.0 != "Einspeisung" || $0.1 > 0 })
+                (String(localized: "Verbrauch"), consumption.total.usedTotal, Color.primary),
+                (String(localized: "Netz"), sums.total(.fromGrid) ?? 0, EnergyColors.gridImport(context)),
+                (String(localized: "Einspeisung"), sums.total(.toGrid) ?? 0, EnergyColors.gridExport(context)),
+            ].filter { $0.0 != String(localized: "Einspeisung") || $0.1 > 0 })
             let present = Set(bars.map(\.series))
             EnergyBarChart(bars: bars, colors: [
-                ("Netz", EnergyColors.gridImport(context)), ("Solar", EnergyColors.solar(context)),
-                ("Batterie", EnergyColors.batteryOut(context)), ("In Batterie", EnergyColors.batteryIn(context)),
-                ("Einspeisung", EnergyColors.gridExport(context)),
+                (String(localized: "Netz"), EnergyColors.gridImport(context)), (String(localized: "Solar"), EnergyColors.solar(context)),
+                (String(localized: "Batterie"), EnergyColors.batteryOut(context)), (String(localized: "In Batterie"), EnergyColors.batteryIn(context)),
+                (String(localized: "Einspeisung"), EnergyColors.gridExport(context)),
             ].filter { present.contains($0.0) }, unit: "kWh", data: data)
         }
     }
@@ -133,8 +133,8 @@ struct EnergySolarGraphCardView: View {
             }
             let forecastLine = card["show_forecast"]?.boolValue == false ? [] : Self.forecast(sources, forecasts: forecasts, data: data)
             let total = bars.reduce(0) { $0 + $1.value }
-            EnergyTotalsHeader(items: [("Produktion", total, EnergyColors.solar(context))]
-                               + (forecastLine.isEmpty ? [] : [("Prognose", forecastLine.reduce(0) { $0 + $1.value }, Color.secondary)]))
+            EnergyTotalsHeader(items: [(String(localized: "Produktion"), total, EnergyColors.solar(context))]
+                               + (forecastLine.isEmpty ? [] : [(String(localized: "Prognose"), forecastLine.reduce(0) { $0 + $1.value }, Color.secondary)]))
             let names = sources.enumerated().map { Self.name($0.element, index: $0.offset, context: context) }
             EnergyBarChart(bars: bars, colors: names.enumerated().map { ($0.element, EnergyColors.solar(context).opacity(1 - Double($0.offset) * 0.2)) },
                            unit: "kWh", data: data, line: forecastLine, lineColor: EnergyColors.solar(context).opacity(0.7))
@@ -161,7 +161,7 @@ struct EnergySolarGraphCardView: View {
                 buckets[bucket, default: 0] += wh / 1000
             }
         }
-        return buckets.keys.sorted().map { EnergyBar(series: "Prognose", date: $0, value: buckets[$0] ?? 0) }
+        return buckets.keys.sorted().map { EnergyBar(series: String(localized: "Prognose"), date: $0, value: buckets[$0] ?? 0) }
     }
 }
 
@@ -187,9 +187,9 @@ struct EnergyMeterGraphCardView: View {
                 }
             }
             if sources.isEmpty {
-                EnergyMessage(text: type == .gas ? "Kein Gaszähler eingerichtet." : "Kein Wasserzähler eingerichtet.", symbol: type == .gas ? "flame" : "drop")
+                EnergyMessage(text: type == .gas ? String(localized: "Kein Gaszähler eingerichtet.") : String(localized: "Kein Wasserzähler eingerichtet."), symbol: type == .gas ? "flame" : "drop")
             } else {
-                EnergyTotalsHeader(items: [("Verbrauch", bars.reduce(0) { $0 + $1.value }, base)], unit: unit)
+                EnergyTotalsHeader(items: [(String(localized: "Verbrauch"), bars.reduce(0) { $0 + $1.value }, base)], unit: unit)
                 EnergyBarChart(bars: bars, colors: names.enumerated().map { ($0.element, base.opacity(1 - Double($0.offset) * 0.2)) }, unit: unit, data: data)
             }
         }
@@ -217,7 +217,7 @@ struct EnergyDevicesGraphCardView: View {
                 .sorted { $0.value > $1.value }
             let limit = card["max_devices"]?.intValue ?? devices.count
             if devices.isEmpty {
-                EnergyMessage(text: "Keine Geräte im Energie-Dashboard.", symbol: "powerplug")
+                EnergyMessage(text: String(localized: "Keine Geräte im Energie-Dashboard."), symbol: "powerplug")
             } else {
                 let shown = Array(devices.prefix(limit).enumerated())
                 let maximum = max(0.000_001, shown.map { max($0.element.value, $0.element.compare ?? 0) }.max() ?? 1)
@@ -287,11 +287,11 @@ struct EnergyDevicesDetailGraphCardView: View {
                 .mapValues { $0.compactMap(\.change).reduce(0, +) }
             let untracked = showUntracked ? consumption.perPeriod.compactMap { t, flows -> EnergyBar? in
                 let rest = flows.usedTotal - (tracked[t] ?? 0)
-                return rest > 0 ? EnergyBar(series: "Nicht erfasst", date: t, value: rest) : nil
+                return rest > 0 ? EnergyBar(series: String(localized: "Nicht erfasst"), date: t, value: rest) : nil
             } : []
-            let names = shown.map { $0.label(context) } + (untracked.isEmpty ? [] : ["Nicht erfasst"])
+            let names = shown.map { $0.label(context) } + (untracked.isEmpty ? [] : [String(localized: "Nicht erfasst")])
             if shown.isEmpty {
-                EnergyMessage(text: "Keine Geräte im Energie-Dashboard.", symbol: "powerplug")
+                EnergyMessage(text: String(localized: "Keine Geräte im Energie-Dashboard."), symbol: "powerplug")
             } else {
                 EnergyBarChart(bars: deviceBars + untracked, colors: names.enumerated().map { index, name in
                     (name, index == shown.count ? Color.secondary.opacity(0.35) : GraphPalette.color(index, custom: nil, context: context))
@@ -312,9 +312,9 @@ struct PowerSourcesGraphCardView: View {
     var body: some View {
         EnergyCardShell(card: card) { _, data in
             let series: [(String, [EnergyPreferences.Source], Color)] = [
-                ("Solar", data.prefs.sources(.solar), EnergyColors.solar(context)),
-                ("Netz", data.prefs.sources(.grid), EnergyColors.gridImport(context)),
-                ("Batterie", data.prefs.sources(.battery), EnergyColors.batteryOut(context)),
+                (String(localized: "Solar"), data.prefs.sources(.solar), EnergyColors.solar(context)),
+                (String(localized: "Netz"), data.prefs.sources(.grid), EnergyColors.gridImport(context)),
+                (String(localized: "Batterie"), data.prefs.sources(.battery), EnergyColors.batteryOut(context)),
             ].filter { !$0.1.compactMap(\.statRate).isEmpty }
             let points = series.flatMap { name, sources, _ -> [EnergyBar] in
                 let rows = sources.compactMap(\.statRate).flatMap { data.stats[$0] ?? [] }
@@ -323,7 +323,7 @@ struct PowerSourcesGraphCardView: View {
                 }.sorted { $0.date < $1.date }
             }
             if series.isEmpty {
-                EnergyMessage(text: "Keine Leistungssensoren im Energie-Dashboard.", symbol: "bolt")
+                EnergyMessage(text: String(localized: "Keine Leistungssensoren im Energie-Dashboard."), symbol: "bolt")
             } else {
                 Chart {
                     ForEach(points) { point in

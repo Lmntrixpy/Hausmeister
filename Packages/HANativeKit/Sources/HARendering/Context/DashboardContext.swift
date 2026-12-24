@@ -267,8 +267,8 @@ public final class DashboardContext {
         let name = entity.flatMap { entities.state($0)?.friendlyName } ?? entity ?? ""
         switch action.kind {
         case .toggle: return "„\(name)“ umschalten?"
-        case .performAction(let domain, let service, _, _): return "Aktion \(domain).\(service) ausführen?"
-        default: return "Aktion ausführen?"
+        case .performAction(let domain, let service, _, _): return String(localized: "Aktion \(domain).\(service) ausführen?")
+        default: return String(localized: "Aktion ausführen?")
         }
     }
 }

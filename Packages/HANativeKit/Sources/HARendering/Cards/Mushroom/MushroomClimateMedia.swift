@@ -102,7 +102,7 @@ struct MushroomMediaPlayerCard: View {
                     ServiceButtonRow(entityID: entityID, domain: "media_player", buttons: buttons, tint: color)
                 }
                 if !buttons.isEmpty && !volume.isEmpty {
-                    ControlButton(symbol: showVolume ? "playpause.fill" : "speaker.wave.2.fill", label: showVolume ? "Wiedergabe" : "Lautstärke") {
+                    ControlButton(symbol: showVolume ? "playpause.fill" : "speaker.wave.2.fill", label: showVolume ? String(localized: "Wiedergabe") : String(localized: "Lautstärke")) {
                         withAnimation(.snappy) { showVolume.toggle() }
                     }
                     .frame(width: 42)
@@ -165,9 +165,9 @@ struct MushroomNumberCard: View {
         ) {
             if card["display_mode"]?.stringValue == "buttons" {
                 HStack(spacing: 8) {
-                    ControlButton(symbol: "minus", tint: color, label: "Verringern") { set(Swift.max(min, value - step)) }
+                    ControlButton(symbol: "minus", tint: color, label: String(localized: "Verringern")) { set(Swift.max(min, value - step)) }
                     Text(state.map { context.client.displayState($0) } ?? "—").font(.body.monospacedDigit().weight(.semibold)).frame(maxWidth: .infinity)
-                    ControlButton(symbol: "plus", tint: color, label: "Erhöhen") { set(Swift.min(max, value + step)) }
+                    ControlButton(symbol: "plus", tint: color, label: String(localized: "Erhöhen")) { set(Swift.min(max, value + step)) }
                 }
             } else {
                 BarSlider(value: value, range: min...max, step: step, tint: color, label: name, onCommit: set)

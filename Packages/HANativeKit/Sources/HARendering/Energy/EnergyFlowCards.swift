@@ -159,24 +159,24 @@ enum EnergySankeyBuilder {
         let homeValue = max(0, flows.usedTotal)
         graph.nodes.append(SankeyNode(id: "home", label: homeName, value: homeValue, color: .accentColor, column: 1))
         if sources.fromBattery > 0 {
-            graph.nodes.append(SankeyNode(id: "battery", label: "Batterie", value: sources.fromBattery, color: EnergyColors.batteryOut(context), column: 0))
+            graph.nodes.append(SankeyNode(id: "battery", label: String(localized: "Batterie"), value: sources.fromBattery, color: EnergyColors.batteryOut(context), column: 0))
             graph.links.append(SankeyLink(source: "battery", target: "home", value: flows.usedBattery))
         }
         if sources.toBattery > 0 {
-            graph.nodes.append(SankeyNode(id: "battery_in", label: "Batterie", value: sources.toBattery, color: EnergyColors.batteryIn(context), column: 1))
+            graph.nodes.append(SankeyNode(id: "battery_in", label: String(localized: "Batterie"), value: sources.toBattery, color: EnergyColors.batteryIn(context), column: 1))
             graph.links.append(SankeyLink(source: "grid", target: "battery_in", value: flows.gridToBattery))
             graph.links.append(SankeyLink(source: "solar", target: "battery_in", value: flows.solarToBattery))
         }
         if sources.fromGrid > 0 {
-            graph.nodes.append(SankeyNode(id: "grid", label: "Netz", value: sources.fromGrid, color: EnergyColors.gridImport(context), column: 0))
+            graph.nodes.append(SankeyNode(id: "grid", label: String(localized: "Netz"), value: sources.fromGrid, color: EnergyColors.gridImport(context), column: 0))
             graph.links.append(SankeyLink(source: "grid", target: "home", value: flows.usedGrid))
         }
         if sources.solar > 0 {
-            graph.nodes.append(SankeyNode(id: "solar", label: "Solar", value: sources.solar, color: EnergyColors.solar(context), column: 0))
+            graph.nodes.append(SankeyNode(id: "solar", label: String(localized: "Solar"), value: sources.solar, color: EnergyColors.solar(context), column: 0))
             graph.links.append(SankeyLink(source: "solar", target: "home", value: flows.usedSolar))
         }
         if sources.toGrid > 0 {
-            graph.nodes.append(SankeyNode(id: "grid_return", label: "Einspeisung", value: sources.toGrid, color: EnergyColors.gridExport(context), column: 1))
+            graph.nodes.append(SankeyNode(id: "grid_return", label: String(localized: "Einspeisung"), value: sources.toGrid, color: EnergyColors.gridExport(context), column: 1))
             graph.links.append(SankeyLink(source: "battery", target: "grid_return", value: flows.batteryToGrid))
             graph.links.append(SankeyLink(source: "solar", target: "grid_return", value: flows.solarToGrid))
         }
@@ -239,12 +239,12 @@ enum EnergySankeyBuilder {
             graph.links.append(SankeyLink(source: parentDevice.id, target: device.id, value: value))
         }
         if other > 0 {
-            graph.nodes.append(SankeyNode(id: "other", label: "Weitere", value: other, color: .secondary, column: column))
+            graph.nodes.append(SankeyNode(id: "other", label: String(localized: "Weitere"), value: other, color: .secondary, column: column))
             graph.links.append(SankeyLink(source: root, target: "other", value: other))
         }
         let untracked = rootValue - shown.reduce(0) { $0 + $1.1 } - other
         if untracked > max(threshold, 0.000_1) {
-            graph.nodes.append(SankeyNode(id: "untracked", label: "Nicht erfasst", value: untracked, color: Color.secondary.opacity(0.5), column: column))
+            graph.nodes.append(SankeyNode(id: "untracked", label: String(localized: "Nicht erfasst"), value: untracked, color: Color.secondary.opacity(0.5), column: column))
             graph.links.append(SankeyLink(source: root, target: "untracked", value: untracked))
         }
     }
@@ -265,7 +265,7 @@ struct EnergySankeyCardView: View {
                 flows: consumption.total,
                 sources: (sums.total(.solar) ?? 0, sums.total(.fromGrid) ?? 0, sums.total(.toGrid) ?? 0, sums.total(.fromBattery) ?? 0, sums.total(.toBattery) ?? 0),
                 devices: data.prefs.devices.map { ($0, max(0, data.total($0.statConsumption) ?? 0)) },
-                card: card, context: context, homeName: context.client.config?.locationName ?? "Zuhause")
+                card: card, context: context, homeName: context.client.config?.locationName ?? String(localized: "Zuhause"))
             SankeyContent(graph: graph, card: card) { EnergyFormat.energy($0) }
         }
     }
@@ -283,7 +283,7 @@ struct PowerSankeyCardView: View {
                 flows: power.flows,
                 sources: (power.solar, power.fromGrid, power.toGrid, power.fromBattery, power.toBattery),
                 devices: data.prefs.devices.compactMap { device in device.statRate.map { (device, max(0, power.watts($0))) } },
-                card: card, context: context, homeName: context.client.config?.locationName ?? "Zuhause")
+                card: card, context: context, homeName: context.client.config?.locationName ?? String(localized: "Zuhause"))
             SankeyContent(graph: graph, card: card) { EnergyFormat.power($0) }
         }
     }
@@ -313,14 +313,14 @@ struct MeterSankeyCardView: View {
             }
             let total = sources.reduce(0) { $0 + max(0, value(live ? $1.statRate : $1.statEnergyFrom)) }
             let graph = EnergySankeyBuilder.meter(
-                total: total, name: type == .gas ? "Gas" : "Wasser", color: color,
+                total: total, name: type == .gas ? String(localized: "Gas") : String(localized: "Wasser"), color: color,
                 devices: devices.compactMap { device in
                     let id = live ? device.statRate : device.statConsumption
                     return id.map { (device, max(0, value($0))) }
                 },
                 card: card, context: context)
             if sources.isEmpty {
-                EnergyMessage(text: type == .gas ? "Kein Gaszähler eingerichtet." : "Kein Wasserzähler eingerichtet.", symbol: type == .gas ? "flame" : "drop")
+                EnergyMessage(text: type == .gas ? String(localized: "Kein Gaszähler eingerichtet.") : String(localized: "Kein Wasserzähler eingerichtet."), symbol: type == .gas ? "flame" : "drop")
             } else {
                 SankeyContent(graph: graph, card: card) { "\($0.formatted(.number.precision(.fractionLength(0...2)))) \(unit)" }
             }
@@ -337,7 +337,7 @@ private struct SankeyContent: View {
     var body: some View {
         let vertical = card["layout"]?.stringValue == "vertical" || (card["layout"]?.stringValue != "horizontal" && layout.width < 500)
         if graph.isEmpty {
-            EnergyMessage(text: "Keine Daten im Zeitraum", symbol: "chart.bar.xaxis")
+            EnergyMessage(text: String(localized: "Keine Daten im Zeitraum"), symbol: "chart.bar.xaxis")
         } else {
             SankeyView(graph: graph, format: format, vertical: vertical)
                 .padding(.horizontal, vertical ? 0 : 50)
@@ -504,19 +504,19 @@ struct EnergyDistributionDiagram: View {
                     }
                 }
                 if let fromGrid {
-                    EnergyNode(symbol: "bolt.horizontal.fill", title: "Netz", lines: [("↓ " + EnergyFormat.energy(fromGrid), EnergyColors.gridImport(context))]
+                    EnergyNode(symbol: "bolt.horizontal.fill", title: String(localized: "Netz"), lines: [("↓ " + EnergyFormat.energy(fromGrid), EnergyColors.gridImport(context))]
                                + (toGrid.map { [("↑ " + EnergyFormat.energy($0), EnergyColors.gridExport(context))] } ?? []),
                                color: EnergyColors.gridImport(context), radius: r)
                         .position(grid)
                 }
-                EnergyNode(symbol: "house.fill", title: "Zuhause", lines: [(EnergyFormat.energy(max(0, flows.usedTotal)), Color.primary)], color: homeRingColor, radius: r)
+                EnergyNode(symbol: "house.fill", title: String(localized: "Zuhause"), lines: [(EnergyFormat.energy(max(0, flows.usedTotal)), Color.primary)], color: homeRingColor, radius: r)
                     .position(home)
                 if let solar {
-                    EnergyNode(symbol: "sun.max.fill", title: "Solar", lines: [(EnergyFormat.energy(solar), EnergyColors.solar(context))], color: EnergyColors.solar(context), radius: r)
+                    EnergyNode(symbol: "sun.max.fill", title: String(localized: "Solar"), lines: [(EnergyFormat.energy(solar), EnergyColors.solar(context))], color: EnergyColors.solar(context), radius: r)
                         .position(solarPoint)
                 }
                 if let fromBattery, let toBattery {
-                    EnergyNode(symbol: "battery.75percent", title: "Batterie",
+                    EnergyNode(symbol: "battery.75percent", title: String(localized: "Batterie"),
                                lines: [("↓ " + EnergyFormat.energy(toBattery), EnergyColors.batteryIn(context)), ("↑ " + EnergyFormat.energy(fromBattery), EnergyColors.batteryOut(context))],
                                color: EnergyColors.batteryOut(context), radius: r)
                         .position(battery)
@@ -526,11 +526,11 @@ struct EnergyDistributionDiagram: View {
                         .position(x: r + 4, y: r + 18)
                 }
                 if let gas {
-                    EnergyNode(symbol: "flame.fill", title: "Gas", lines: [(Self.amount(gas, gasUnit), EnergyColors.gas(context))], color: EnergyColors.gas(context), radius: r * 0.8)
+                    EnergyNode(symbol: "flame.fill", title: String(localized: "Gas"), lines: [(Self.amount(gas, gasUnit), EnergyColors.gas(context))], color: EnergyColors.gas(context), radius: r * 0.8)
                         .position(x: w - r - 4, y: h - r - 18)
                 }
                 if let water {
-                    EnergyNode(symbol: "drop.fill", title: "Wasser", lines: [(Self.amount(water, waterUnit), EnergyColors.water(context))], color: EnergyColors.water(context), radius: r * 0.8)
+                    EnergyNode(symbol: "drop.fill", title: String(localized: "Wasser"), lines: [(Self.amount(water, waterUnit), EnergyColors.water(context))], color: EnergyColors.water(context), radius: r * 0.8)
                         .position(x: r + 4, y: h - r - 18)
                 }
             }

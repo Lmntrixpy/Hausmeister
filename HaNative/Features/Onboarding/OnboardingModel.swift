@@ -181,10 +181,10 @@ final class OnboardingModel {
     /// Human-readable text for HA login-flow error keys.
     static func describe(errorKey: String) -> String {
         switch errorKey {
-        case "invalid_auth": "Benutzername oder Passwort ist falsch."
-        case "invalid_code": "Der Bestätigungscode ist ungültig."
-        case "invalid_login": "Anmeldung ungültig."
-        default: "Anmeldung fehlgeschlagen (\(errorKey))."
+        case "invalid_auth": String(localized: "Benutzername oder Passwort ist falsch.")
+        case "invalid_code": String(localized: "Der Bestätigungscode ist ungültig.")
+        case "invalid_login": String(localized: "Anmeldung ungültig.")
+        default: String(localized: "Anmeldung fehlgeschlagen (\(errorKey)).")
         }
     }
 }
@@ -198,15 +198,15 @@ enum OnboardingError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: "Bitte gib eine gültige Adresse ein, z. B. https://ha.example.com oder 192.168.1.10:8123."
-        case .unreachable: "Home Assistant ist unter keiner der angegebenen Adressen erreichbar."
-        case .noProviders: "Der Server bietet keine Anmeldemethode an."
-        case .invalidToken: "Der Token wurde von Home Assistant abgelehnt."
+        case .invalidURL: String(localized: "Bitte gib eine gültige Adresse ein, z. B. https://ha.example.com oder 192.168.1.10:8123.")
+        case .unreachable: String(localized: "Home Assistant ist unter keiner der angegebenen Adressen erreichbar.")
+        case .noProviders: String(localized: "Der Server bietet keine Anmeldemethode an.")
+        case .invalidToken: String(localized: "Der Token wurde von Home Assistant abgelehnt.")
         case .aborted(let reason):
             switch reason {
-            case "login_expired": "Die Anmeldung ist abgelaufen. Bitte erneut versuchen."
-            case "not_allowed": "Anmeldung von diesem Netzwerk aus nicht erlaubt."
-            default: "Anmeldung abgebrochen (\(reason))."
+            case "login_expired": String(localized: "Die Anmeldung ist abgelaufen. Bitte erneut versuchen.")
+            case "not_allowed": String(localized: "Anmeldung von diesem Netzwerk aus nicht erlaubt.")
+            default: String(localized: "Anmeldung abgebrochen (\(reason)).")
             }
         }
     }

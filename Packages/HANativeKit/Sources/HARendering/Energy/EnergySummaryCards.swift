@@ -22,7 +22,7 @@ struct EnergyCardShell<Content: View>: View {
                     .opacity(collection.isLoading ? 0.6 : 1)
                     .animation(.easeInOut(duration: 0.2), value: collection.isLoading)
             } else if collection.notConfigured {
-                EnergyMessage(text: "Energie ist in Home Assistant nicht eingerichtet.", symbol: "bolt.slash")
+                EnergyMessage(text: String(localized: "Energie ist in Home Assistant nicht eingerichtet."), symbol: "bolt.slash")
             } else if let error = collection.error {
                 EnergyMessage(text: error, symbol: "exclamationmark.triangle")
             } else {
@@ -173,17 +173,17 @@ struct EnergyGaugeCardView: View {
         case .selfSufficiency:
             return EnergyGauges.selfSufficiency(sums).map {
                 Gauge(model: Self.model(segments: [(0, "yellow"), (50, "normal"), (75.0001, "green")]), value: $0, unit: "%", text: nil,
-                      label: "Autarkiegrad", help: "Anteil des Verbrauchs, der nicht aus dem Netz kam.")
+                      label: String(localized: "Autarkiegrad"), help: String(localized: "Anteil des Verbrauchs, der nicht aus dem Netz kam."))
             }
         case .solarConsumed:
             return EnergyGauges.solarConsumed(sums, hasBattery: data.prefs.hasBattery).map {
                 Gauge(model: Self.model(segments: [(0, "yellow"), (50, "normal"), (75.0001, "green")]), value: $0, unit: "%", text: nil,
-                      label: "Selbst verbrauchte Solarenergie", help: "Anteil der Solarenergie, der im Haus verbraucht statt eingespeist wurde.")
+                      label: String(localized: "Selbst verbrauchte Solarenergie"), help: String(localized: "Anteil der Solarenergie, der im Haus verbraucht statt eingespeist wurde."))
             }
         case .carbonConsumed:
             return EnergyGauges.lowCarbon(sums, fossil: data.fossil).map {
                 Gauge(model: Self.model(segments: [(0, "red"), (10, "yellow"), (30, "normal"), (75.0001, "green")]), value: $0, unit: "%", text: nil,
-                      label: "CO₂-arme Energie", help: "Anteil CO₂-armer Energie am Verbrauch (laut CO2 Signal).")
+                      label: String(localized: "CO₂-arme Energie"), help: String(localized: "Anteil CO₂-armer Energie am Verbrauch (laut CO2 Signal)."))
             }
         case .gridNeutrality:
             guard let value = EnergyGauges.gridNeutrality(sums) else { return nil }
@@ -193,17 +193,17 @@ struct EnergyGaugeCardView: View {
             ])
             return Gauge(model: model, value: value, unit: "kWh",
                          text: abs(returned - consumed).formatted(.number.precision(.fractionLength(0...2))),
-                         label: returned >= consumed ? "Netto ins Netz eingespeist" : "Netto aus dem Netz bezogen",
-                         help: "Links: mehr eingespeist als bezogen. Rechts: mehr bezogen als eingespeist.")
+                         label: returned >= consumed ? String(localized: "Netto ins Netz eingespeist") : String(localized: "Netto aus dem Netz bezogen"),
+                         help: String(localized: "Links: mehr eingespeist als bezogen. Rechts: mehr bezogen als eingespeist."))
         }
     }
 
     private var unavailableText: String {
         switch kind {
-        case .selfSufficiency: "Autarkiegrad nicht berechenbar"
-        case .solarConsumed: "Keine Solarproduktion im Zeitraum"
-        case .carbonConsumed: "CO₂-Anteil nicht verfügbar (CO2 Signal fehlt)"
-        case .gridNeutrality: "Netzbilanz nicht berechenbar"
+        case .selfSufficiency: String(localized: "Autarkiegrad nicht berechenbar")
+        case .solarConsumed: String(localized: "Keine Solarproduktion im Zeitraum")
+        case .carbonConsumed: String(localized: "CO₂-Anteil nicht verfügbar (CO2 Signal fehlt)")
+        case .gridNeutrality: String(localized: "Netzbilanz nicht berechenbar")
         }
     }
 
@@ -243,7 +243,7 @@ struct EnergyGridBalanceCardView: View {
                     Image(systemName: "bolt.horizontal.circle.fill")
                         .font(.title2).foregroundStyle(importColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(card["title"]?.stringValue ?? "Netzbilanz").font(.subheadline.weight(.semibold))
+                        Text(card["title"]?.stringValue ?? String(localized: "Netzbilanz")).font(.subheadline.weight(.semibold))
                         (Text(EnergyFormat.energy(imported)).foregroundStyle(importColor)
                          + Text(" − ").foregroundStyle(.secondary)
                          + Text(EnergyFormat.energy(exported)).foregroundStyle(exportColor)
@@ -369,7 +369,7 @@ struct EnergySourcesTableCardView: View {
             return data.total(stat).map { $0 * sign }
         }
         for (index, source) in prefs.sources(.solar).enumerated() {
-            rows.append(Row(id: "solar\(index)", name: label(source.statEnergyFrom, "Solar", name: source.name), color: EnergyColors.solar(context),
+            rows.append(Row(id: "solar\(index)", name: label(source.statEnergyFrom, String(localized: "Solar"), name: source.name), color: EnergyColors.solar(context),
                             energy: data.total(source.statEnergyFrom), compareEnergy: data.total(source.statEnergyFrom, compare: true), unit: "kWh", cost: nil))
         }
         for (index, source) in prefs.sources(.battery).enumerated() {
@@ -381,20 +381,20 @@ struct EnergySourcesTableCardView: View {
         }
         for (index, source) in prefs.sources(.grid).enumerated() {
             if let from = source.statEnergyFrom {
-                rows.append(Row(id: "grid-from\(index)", name: label(from, "Netzbezug", name: source.name.map { "\($0) – Bezug" }), color: EnergyColors.gridImport(context),
+                rows.append(Row(id: "grid-from\(index)", name: label(from, String(localized: "Netzbezug"), name: source.name.map { "\($0) – Bezug" }), color: EnergyColors.gridImport(context),
                                 energy: data.total(from), compareEnergy: data.total(from, compare: true), unit: "kWh", cost: cost(from, source.statCost, sign: 1)))
             }
             if let to = source.statEnergyTo {
-                rows.append(Row(id: "grid-to\(index)", name: label(to, "Einspeisung", name: source.name.map { "\($0) – Einspeisung" }), color: EnergyColors.gridExport(context),
+                rows.append(Row(id: "grid-to\(index)", name: label(to, String(localized: "Einspeisung"), name: source.name.map { "\($0) – Einspeisung" }), color: EnergyColors.gridExport(context),
                                 energy: data.total(to), compareEnergy: data.total(to, compare: true), unit: "kWh", cost: cost(to, source.statCompensation, sign: -1)))
             }
         }
         for (index, source) in prefs.sources(.gas).enumerated() {
-            rows.append(Row(id: "gas\(index)", name: label(source.statEnergyFrom, "Gas", name: source.name), color: EnergyColors.gas(context),
+            rows.append(Row(id: "gas\(index)", name: label(source.statEnergyFrom, String(localized: "Gas"), name: source.name), color: EnergyColors.gas(context),
                             energy: data.total(source.statEnergyFrom), compareEnergy: data.total(source.statEnergyFrom, compare: true), unit: data.gasUnit, cost: cost(source.statEnergyFrom, source.statCost, sign: 1)))
         }
         for (index, source) in prefs.sources(.water).enumerated() {
-            rows.append(Row(id: "water\(index)", name: label(source.statEnergyFrom, "Wasser", name: source.name), color: EnergyColors.water(context),
+            rows.append(Row(id: "water\(index)", name: label(source.statEnergyFrom, String(localized: "Wasser"), name: source.name), color: EnergyColors.water(context),
                             energy: data.total(source.statEnergyFrom), compareEnergy: data.total(source.statEnergyFrom, compare: true), unit: data.waterUnit, cost: cost(source.statEnergyFrom, source.statCost, sign: 1)))
         }
         return rows

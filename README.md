@@ -54,6 +54,9 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   bewusst nicht gespeichert.
 - **Versionsprüfung:** Die App zeigt in den Einstellungen, ob deine Home-Assistant-Version aktuell ist.
 - **iPhone und iPad:** Seitenleiste, mehrspaltige Layouts und dynamische Schriftgrößen.
+- **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache. Texte aus Home Assistant
+  (Zustände, Reparaturen) kommen in derselben Sprache vom Server.
+- **Willkommensbildschirm:** Beim ersten Start vor der Einrichtung.
 
 ## Voraussetzungen
 
