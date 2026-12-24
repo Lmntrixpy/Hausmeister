@@ -29,10 +29,7 @@ struct LoginFormSection: View {
         }
         .onAppear { focused = fields.first?.name }
 
-        Section {
-            Button("Anmelden", action: onSubmit)
-                .disabled(!isComplete)
-        }
+        OnboardingActions(title: "Anmelden", isEnabled: isComplete, action: onSubmit)
     }
 
     private var isComplete: Bool {

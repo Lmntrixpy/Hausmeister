@@ -16,8 +16,9 @@ struct OnboardingView: View {
                         ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
-                // Readable width on iPad: keep the form at most ~600 pt wide, centred.
-                .contentMargins(.horizontal, max(0, (proxy.size.width - 600) / 2), for: .scrollContent)
+                // Readable width on iPad: at most ~600 pt wide, centred. iPhone keeps the
+                // system margins.
+                .readableFormWidth(proxy.size.width)
             }
             .navigationTitle(existingServer == nil ? "Verbinden" : "Erneut anmelden")
         }
@@ -57,6 +58,7 @@ private struct OnboardingStepView: View {
                 }
             }
         }
+        .scrollDismissesKeyboard(.interactively)
         .disabled(model.isBusy)
         .overlay {
             if model.isBusy { ProgressView().controlSize(.large) }
@@ -110,7 +112,10 @@ private struct ServerAddressSection: View {
 
         Section {
             TextField("http://192.168.1.10:8123", text: $model.internalURLText)
+                .textContentType(.URL)
                 .keyboardType(.URL)
+                .submitLabel(.go)
+                .onSubmit { if model.canConnect { Task { await model.connect() } } }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         } header: {
@@ -119,23 +124,10 @@ private struct ServerAddressSection: View {
             Text("Wird bevorzugt, wenn sie erreichbar ist.")
         }
 
-        Section {
-            Button {
-                Task { await model.connect() }
-            } label: {
-                Text("Weiter").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(!model.canConnect)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-
-            Button("Mit Long-Lived Access Token anmelden") { model.showLongLivedTokenEntry() }
-                .font(.footnote)
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-                .disabled(!model.canConnect)
-        }
+        OnboardingActions(title: "Weiter", isEnabled: model.canConnect,
+                          action: { Task { await model.connect() } },
+                          secondaryTitle: "Mit Long-Lived Access Token anmelden",
+                          secondaryAction: { model.showLongLivedTokenEntry() })
     }
 }
 
@@ -154,9 +146,6 @@ private struct LongLivedTokenSection: View {
         } footer: {
             Text("Erstellbar in Home Assistant unter Profil → Sicherheit. Dieser Token läuft nicht ab und wird nicht erneuert.")
         }
-        Section {
-            Button("Anmelden", action: onSubmit)
-                .disabled(model.longLivedToken.isEmpty)
-        }
+        OnboardingActions(title: "Anmelden", isEnabled: !model.longLivedToken.isEmpty, action: onSubmit)
     }
 }
