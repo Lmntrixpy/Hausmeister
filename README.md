@@ -60,6 +60,19 @@ Wähle das Schema **HaNative** und einen iPhone- oder iPad-Simulator und starte 
 du die externe und/oder lokale Adresse deines Servers ein und meldest dich an. Die Zugangsdaten liegen nur im
 Schlüsselbund des Geräts. Abmelden widerruft den Token auf dem Server.
 
+### Signing für echte Geräte
+
+Team und Bundle-ID stehen nicht im Projekt, damit sie nicht im öffentlichen Repo landen. Das Projekt liest
+`Config/Signing.xcconfig`, und die bindet die von git ignorierte `Config/Signing.local.xcconfig` ein:
+
+```sh
+cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
+# DEVELOPMENT_TEAM und PRODUCT_BUNDLE_IDENTIFIER eintragen
+```
+
+Wähle das Team nicht im Signing-Tab von Xcode aus: Xcode schreibt es sonst wieder in `project.xcproj`. Für den
+Simulator ist kein Team nötig.
+
 Für Adressen im lokalen Netz per `http://` erlaubt `Config/Info.plist` unverschlüsselte Verbindungen, weil die
 Adresse erst zur Laufzeit feststeht.
 

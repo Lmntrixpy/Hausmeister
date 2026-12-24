@@ -198,6 +198,16 @@ target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
 ```
 `xcprojformatter` verwirft unbekannte Schlüssel ohne Fehlermeldung.
 
+Eine xcconfig als Basis einer Konfiguration heißt im neuen Format `specialized-configurations` und die
+Datei muss im Gruppenbaum stehen. Am einfachsten setzt man das mit dem mitgelieferten Werkzeug
+`xcrun xcodeproj` (`group add`, `group add-file`, `config set … --target HaNative`):
+```
+"specialized-configurations": [ { "name": "Debug", "file": "Config/Signing.xcconfig" }, … ]
+```
+Target-Einstellungen gehen der xcconfig vor. Deshalb stehen `DEVELOPMENT_TEAM` und
+`PRODUCT_BUNDLE_IDENTIFIER` nicht im Target, sondern in `Config/Signing.xcconfig`. Die bindet mit
+`#include?` die ignorierte `Signing.local.xcconfig` ein; fehlt sie, baut das Projekt ohne Team.
+
 ## Tests
 
 `cd Packages/HANativeKit && swift test`: 57 Tests (Parser, Stable IDs, Diff, Repository/Sync, WebSocket
