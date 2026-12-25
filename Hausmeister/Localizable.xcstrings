@@ -40,6 +40,10 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "$ ls" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
     "${action} ${entity}" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -639,6 +643,29 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "%@:%lld antwortet nicht." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@:%lld antwortet nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@:%lld is not responding."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@:%lld ne répond pas."
+          }
+        }
+      }
+    },
     "%@°" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
@@ -1234,6 +1261,10 @@
         }
       }
     },
+    "22" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
     "Abbrechen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1506,6 +1537,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administrateur"
+          }
+        }
+      }
+    },
+    "Adresse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse"
           }
         }
       }
@@ -2614,6 +2668,29 @@
         }
       }
     },
+    "Anmeldung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identification"
+          }
+        }
+      }
+    },
     "Anmeldung abgebrochen (%@)." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2679,6 +2756,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion refusée : %@"
+          }
+        }
+      }
+    },
+    "Anmeldung als „%@“ fehlgeschlagen. Prüfe Benutzername und Passwort." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung als „%@“ fehlgeschlagen. Prüfe Benutzername und Passwort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in as “%@” failed. Check the user name and password."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’identification en tant que « %@ » a échoué. Vérifiez le nom d’utilisateur et le mot de passe."
           }
         }
       }
@@ -3304,6 +3404,52 @@
         }
       }
     },
+    "Aus Datei importieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Datei importieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer depuis un fichier"
+          }
+        }
+      }
+    },
+    "Aus der Zwischenablage einsetzen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Zwischenablage einsetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste from clipboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller depuis le presse-papiers"
+          }
+        }
+      }
+    },
     "Aus, alle Leuchten in %@ einschalten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3668,6 +3814,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher des automatisations"
+          }
+        }
+      }
+    },
+    "Automatisch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
           }
         }
       }
@@ -4067,6 +4236,29 @@
         }
       }
     },
+    "Beim nächsten Verbinden wirst du gefragt, ob du dem Schlüssel des Servers vertraust – nötig etwa nach einer Neuinstallation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim nächsten Verbinden wirst du gefragt, ob du dem Schlüssel des Servers vertraust – nötig etwa nach einer Neuinstallation."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the next connection you’ll be asked whether to trust the server’s key – needed e.g. after a reinstall."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À la prochaine connexion, il vous sera demandé si vous faites confiance à la clé du serveur – nécessaire p. ex. après une réinstallation."
+          }
+        }
+      }
+    },
     "Beim Öffnen fragt die App nach %@ oder dem Gerätecode. Widgets, Steuerelemente und Kurzbefehle funktionieren weiterhin ohne Entsperren." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4247,6 +4439,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cartes personnalisées"
+          }
+        }
+      }
+    },
+    "Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom cards are rendered with the Home Assistant frontend of your own server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cartes personnalisées sont affichées avec l’interface Home Assistant de votre propre serveur."
           }
         }
       }
@@ -4573,6 +4788,52 @@
         }
       }
     },
+    "Bild ab" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild ab"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page down"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page suivante"
+          }
+        }
+      }
+    },
+    "Bild auf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild auf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page précédente"
+          }
+        }
+      }
+    },
     "Bild von ${camera}" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4661,6 +4922,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garder l’écran allumé"
+          }
+        }
+      }
+    },
+    "Bildschirm leeren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm leeren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l’écran"
           }
         }
       }
@@ -5075,6 +5359,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le bleu standard d’iOS, indépendamment du thème de Home Assistant."
+          }
+        }
+      }
+    },
+    "Das ist ein öffentlicher Schlüssel (.pub). Wähle die Datei ohne Endung, z. B. id_ed25519." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist ein öffentlicher Schlüssel (.pub). Wähle die Datei ohne Endung, z. B. id_ed25519."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a public key (.pub). Choose the file without an extension, e.g. id_ed25519."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci est une clé publique (.pub). Choisissez le fichier sans extension, p. ex. id_ed25519."
           }
         }
       }
@@ -5562,6 +5869,75 @@
         }
       }
     },
+    "Der Schlüssel ist beschädigt oder unvollständig." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel ist beschädigt oder unvollständig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key is damaged or incomplete."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé est endommagée ou incomplète."
+          }
+        }
+      }
+    },
+    "Der Schlüssel ist mit einer Passphrase geschützt. Gib sie in den Shell-Einstellungen ein." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel ist mit einer Passphrase geschützt. Gib sie in den Shell-Einstellungen ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key is protected by a passphrase. Enter it in the shell settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé est protégée par une phrase secrète. Saisissez-la dans les réglages du shell."
+          }
+        }
+      }
+    },
+    "Der Server %@ meldet einen anderen Schlüssel als beim letzten Mal. Das passiert nach einer Neuinstallation – oder wenn jemand die Verbindung abfängt.\n\nNeu (%@):\n%@\n\nBisher:\n%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server %@ meldet einen anderen Schlüssel als beim letzten Mal. Das passiert nach einer Neuinstallation – oder wenn jemand die Verbindung abfängt.\n\nNeu (%@):\n%@\n\nBisher:\n%@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server %@ reports a different key than last time. This happens after a reinstall – or when someone intercepts the connection.\n\nNew (%@):\n%@\n\nPrevious:\n%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur %@ présente une clé différente de la dernière fois. Cela arrive après une réinstallation – ou si quelqu’un intercepte la connexion.\n\nNouvelle (%@) :\n%@\n\nPrécédente :\n%@"
+          }
+        }
+      }
+    },
     "Der Server bietet keine Anmeldemethode an." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5581,6 +5957,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur ne propose aucune méthode de connexion."
+          }
+        }
+      }
+    },
+    "Der Server hat den Schlüssel für „%@“ abgelehnt. Ist der öffentliche Schlüssel in authorized_keys eingetragen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server hat den Schlüssel für „%@“ abgelehnt. Ist der öffentliche Schlüssel in authorized_keys eingetragen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server rejected the key for “%@”. Is the public key in authorized_keys?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a refusé la clé pour « %@ ». La clé publique figure-t-elle dans authorized_keys ?"
           }
         }
       }
@@ -5627,6 +6026,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le jeton d’accès est révoqué sur le serveur."
+          }
+        }
+      }
+    },
+    "Der private Schlüssel wird von diesem Gerät gelöscht. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der private Schlüssel wird von diesem Gerät gelöscht. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The private key is deleted from this device. A generated key cannot be recovered."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé privée est supprimée de cet appareil. Une clé générée ne peut pas être récupérée."
           }
         }
       }
@@ -5746,29 +6168,6 @@
         }
       }
     },
-    "Die App nutzt keine Bibliotheken von Drittanbietern. Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App nutzt keine Bibliotheken von Drittanbietern. Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app uses no third-party libraries. Custom cards are rendered with the Home Assistant frontend of your own server."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app n’utilise aucune bibliothèque tierce. Les cartes personnalisées sont affichées avec l’interface Home Assistant de votre propre serveur."
-          }
-        }
-      }
-    },
     "Die App verbindet sich nur mit deinem Home Assistant. Zugangsdaten liegen im Schlüsselbund." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5811,6 +6210,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’app Apple Watch reçoit de l’app iPhone, via la connexion chiffrée entre l’iPhone et la montre, l’adresse du serveur, une copie des identifiants, vos favoris pour la montre ainsi que les noms et icônes de vos entités. Elle conserve les identifiants dans le trousseau de la montre et communique ensuite directement avec votre serveur. Se déconnecter sur l’iPhone supprime aussi les données sur la montre."
+          }
+        }
+      }
+    },
+    "Die Datei konnte nicht gelesen werden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht gelesen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be read."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’a pas pu être lu."
           }
         }
       }
@@ -5880,6 +6302,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'intégration de la prédiction d'utilisation n'est pas chargée."
+          }
+        }
+      }
+    },
+    "Die Passphrase des Schlüssels ist falsch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Passphrase des Schlüssels ist falsch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key’s passphrase is wrong."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La phrase secrète de la clé est incorrecte."
+          }
+        }
+      }
+    },
+    "Die SSH-Shell nutzt Open-Source-Bibliotheken: SwiftTerm (MIT, Miguel de Icaza), Citadel (MIT, Orlandos), BigInt (MIT, Károly Lőrentey), SwiftNIO, SwiftNIO SSH, Swift Crypto, Swift Log, Swift Collections, Swift Atomics, Swift System und Swift ASN.1 (Apache 2.0, Apple und Mitwirkende) sowie bcrypt_pbkdf und Blowfish aus OpenBSD (BSD/ISC). This product includes software developed by Niels Provos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die SSH-Shell nutzt Open-Source-Bibliotheken: SwiftTerm (MIT, Miguel de Icaza), Citadel (MIT, Orlandos), BigInt (MIT, Károly Lőrentey), SwiftNIO, SwiftNIO SSH, Swift Crypto, Swift Log, Swift Collections, Swift Atomics, Swift System und Swift ASN.1 (Apache 2.0, Apple und Mitwirkende) sowie bcrypt_pbkdf und Blowfish aus OpenBSD (BSD/ISC). This product includes software developed by Niels Provos."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The SSH shell uses open-source libraries: SwiftTerm (MIT, Miguel de Icaza), Citadel (MIT, Orlandos), BigInt (MIT, Károly Lőrentey), SwiftNIO, SwiftNIO SSH, Swift Crypto, Swift Log, Swift Collections, Swift Atomics, Swift System and Swift ASN.1 (Apache 2.0, Apple and contributors) as well as bcrypt_pbkdf and Blowfish from OpenBSD (BSD/ISC). This product includes software developed by Niels Provos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le shell SSH utilise des bibliothèques open source : SwiftTerm (MIT, Miguel de Icaza), Citadel (MIT, Orlandos), BigInt (MIT, Károly Lőrentey), SwiftNIO, SwiftNIO SSH, Swift Crypto, Swift Log, Swift Collections, Swift Atomics, Swift System et Swift ASN.1 (Apache 2.0, Apple et contributeurs) ainsi que bcrypt_pbkdf et Blowfish d’OpenBSD (BSD/ISC). This product includes software developed by Niels Provos."
           }
         }
       }
@@ -6455,6 +6923,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allumé, éteindre toutes les lumières de %@"
+          }
+        }
+      }
+    },
+    "Einfügen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller"
           }
         }
       }
@@ -7494,6 +7985,29 @@
         }
       }
     },
+    "Erste Verbindung mit %@. Prüfe den Fingerabdruck des Schlüssels (%@):\n\n%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Verbindung mit %@. Prüfe den Fingerabdruck des Schlüssels (%@):\n\n%@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First connection to %@. Check the key’s fingerprint (%@):\n\n%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première connexion à %@. Vérifiez l’empreinte de la clé (%@) :\n\n%@"
+          }
+        }
+      }
+    },
     "Erstellbar in Home Assistant unter Profil → Sicherheit. Dieser Token läuft nicht ab und wird nicht erneuert." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7513,6 +8027,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À créer dans Home Assistant sous Profil → Sécurité. Ce jeton n’expire pas et n’est pas renouvelé."
+          }
+        }
+      }
+    },
+    "Erzeugt wird ein Ed25519-Schlüssel. Importieren kannst du Ed25519-, ECDSA- und RSA-Schlüssel im OpenSSH-Format, auch mit Passphrase." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erzeugt wird ein Ed25519-Schlüssel. Importieren kannst du Ed25519-, ECDSA- und RSA-Schlüssel im OpenSSH-Format, auch mit Passphrase."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generates an Ed25519 key. You can import Ed25519, ECDSA and RSA keys in OpenSSH format, also with a passphrase."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Génère une clé Ed25519. Vous pouvez importer des clés Ed25519, ECDSA et RSA au format OpenSSH, y compris avec une phrase secrète."
           }
         }
       }
@@ -7559,6 +8096,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun nouvel appareil n’a été trouvé."
+          }
+        }
+      }
+    },
+    "Escape" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escape"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échap"
           }
         }
       }
@@ -7816,6 +8376,29 @@
         }
       }
     },
+    "Fingerabdruck" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fingerabdruck"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fingerprint"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empreinte"
+          }
+        }
+      }
+    },
     "Fortsetzen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8065,6 +8648,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exécute n’importe quelle action Home Assistant, p. ex. light.turn_on avec des données JSON."
+          }
+        }
+      }
+    },
+    "Für Home Assistant OS: Installiere das Add-on „Terminal & SSH“ und trage dort ein Passwort oder deinen öffentlichen Schlüssel ein. Benutzer ist „root“, der Port wird in der Konfiguration des Add-ons freigegeben (Standard 22)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Home Assistant OS: Installiere das Add-on „Terminal & SSH“ und trage dort ein Passwort oder deinen öffentlichen Schlüssel ein. Benutzer ist „root“, der Port wird in der Konfiguration des Add-ons freigegeben (Standard 22)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For Home Assistant OS: install the “Terminal & SSH” add-on and enter a password or your public key there. The user is “root”; the port is opened in the add-on’s configuration (default 22)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour Home Assistant OS : installez le module « Terminal & SSH » et saisissez-y un mot de passe ou votre clé publique. L’utilisateur est « root », le port s’ouvre dans la configuration du module (22 par défaut)."
           }
         }
       }
@@ -8644,6 +9250,29 @@
         }
       }
     },
+    "Gib Adresse, Benutzer und Anmeldung für SSH an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib Adresse, Benutzer und Anmeldung für SSH an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the address, user and sign-in for SSH."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indiquez l’adresse, l’utilisateur et l’identification pour SSH."
+          }
+        }
+      }
+    },
     "Gilt für die ganze App und alle Dashboards. Zustandsfarben von Geräten, etwa für eingeschaltetes Licht, bleiben unverändert." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8732,6 +9361,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groupe"
+          }
+        }
+      }
+    },
+    "Größer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus grand"
           }
         }
       }
@@ -9541,6 +10193,98 @@
         }
       }
     },
+    "Hostschlüssel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hostschlüssel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé de l’hôte"
+          }
+        }
+      }
+    },
+    "Hostschlüssel hat sich geändert!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hostschlüssel hat sich geändert!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host key has changed!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé de l’hôte a changé !"
+          }
+        }
+      }
+    },
+    "Hostschlüssel nicht vertraut – Verbindung abgebrochen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hostschlüssel nicht vertraut – Verbindung abgebrochen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host key not trusted – connection cancelled."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé de l’hôte non approuvée – connexion annulée."
+          }
+        }
+      }
+    },
+    "Hostschlüssel vergessen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hostschlüssel vergessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget host key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier la clé de l’hôte"
+          }
+        }
+      }
+    },
     "ID %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9813,6 +10557,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À propos"
+          }
+        }
+      }
+    },
+    "Inhalt der Datei mit dem privaten Schlüssel, beginnend mit „-----BEGIN OPENSSH PRIVATE KEY-----“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhalt der Datei mit dem privaten Schlüssel, beginnend mit „-----BEGIN OPENSSH PRIVATE KEY-----“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contents of the private key file, starting with “-----BEGIN OPENSSH PRIVATE KEY-----”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenu du fichier de la clé privée, commençant par « -----BEGIN OPENSSH PRIVATE KEY----- »."
           }
         }
       }
@@ -10227,6 +10994,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun compteur d’eau configuré."
+          }
+        }
+      }
+    },
+    "Kein privater Schlüssel hinterlegt. Erstelle oder importiere einen in den Shell-Einstellungen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein privater Schlüssel hinterlegt. Erstelle oder importiere einen in den Shell-Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No private key stored. Create or import one in the shell settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune clé privée enregistrée. Créez-en ou importez-en une dans les réglages du shell."
+          }
+        }
+      }
+    },
+    "Kein privater Schlüssel im OpenSSH-Format (-----BEGIN OPENSSH PRIVATE KEY-----). Ältere PEM-Schlüssel kannst du mit „ssh-keygen -p -f <datei>“ umwandeln." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein privater Schlüssel im OpenSSH-Format (-----BEGIN OPENSSH PRIVATE KEY-----). Ältere PEM-Schlüssel kannst du mit „ssh-keygen -p -f <datei>“ umwandeln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a private key in OpenSSH format (-----BEGIN OPENSSH PRIVATE KEY-----). You can convert older PEM keys with “ssh-keygen -p -f <file>”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas une clé privée au format OpenSSH (-----BEGIN OPENSSH PRIVATE KEY-----). Vous pouvez convertir les anciennes clés PEM avec « ssh-keygen -p -f <fichier> »."
           }
         }
       }
@@ -10714,6 +11527,29 @@
         }
       }
     },
+    "Keine Verbindung zu %@:%lld – %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zu %@:%lld – %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot connect to %@:%lld – %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de se connecter à %@:%lld – %@"
+          }
+        }
+      }
+    },
     "Keine Verbindung zu Home Assistant." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11009,6 +11845,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode sonore"
+          }
+        }
+      }
+    },
+    "Kleiner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleiner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus petit"
           }
         }
       }
@@ -13106,6 +13965,52 @@
         }
       }
     },
+    "Neuem Schlüssel vertrauen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuem Schlüssel vertrauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trust new key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire confiance à la nouvelle clé"
+          }
+        }
+      }
+    },
+    "Neuen Schlüssel erzeugen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuen Schlüssel erzeugen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generate new key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Générer une nouvelle clé"
+          }
+        }
+      }
+    },
     "Neuer Timer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13704,6 +14609,29 @@
         }
       }
     },
+    "Ohne Passwort: Die App meldet sich mit einem privaten Schlüssel an, der Server kennt den passenden öffentlichen Schlüssel aus „authorized_keys“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Passwort: Die App meldet sich mit einem privaten Schlüssel an, der Server kennt den passenden öffentlichen Schlüssel aus „authorized_keys“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a password: the app signs in with a private key, and the server knows the matching public key from “authorized_keys”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans mot de passe : l’app s’identifie avec une clé privée, et le serveur connaît la clé publique correspondante grâce à « authorized_keys »."
+          }
+        }
+      }
+    },
     "Ohne eigene Anpassung übernimmt die App Reihenfolge und ausgeblendete Dashboards aus deinem Home-Assistant-Profil. Änderungen hier gelten nur für diese App und ändern nichts in Home Assistant." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13980,6 +14908,75 @@
         }
       }
     },
+    "Passphrase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrase secrète"
+          }
+        }
+      }
+    },
+    "Passphrase gespeichert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phrase secrète enregistrée"
+          }
+        }
+      }
+    },
+    "Passphrase prüfen und speichern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase prüfen und speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and save passphrase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier et enregistrer la phrase secrète"
+          }
+        }
+      }
+    },
     "Passwort" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13999,6 +14996,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mot de passe"
+          }
+        }
+      }
+    },
+    "Passwort für %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort für %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password for %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe pour %@"
           }
         }
       }
@@ -14095,6 +15115,98 @@
         }
       }
     },
+    "Pfeil nach links" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfeil nach links"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left arrow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flèche vers la gauche"
+          }
+        }
+      }
+    },
+    "Pfeil nach oben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfeil nach oben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up arrow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flèche vers le haut"
+          }
+        }
+      }
+    },
+    "Pfeil nach rechts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfeil nach rechts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right arrow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flèche vers la droite"
+          }
+        }
+      }
+    },
+    "Pfeil nach unten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfeil nach unten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down arrow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flèche vers le bas"
+          }
+        }
+      }
+    },
     "Pink" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14137,6 +15249,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pop-up introuvable"
+          }
+        }
+      }
+    },
+    "Port" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Port"
+          }
+        }
+      }
+    },
+    "Pos1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pos1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début"
           }
         }
       }
@@ -14229,6 +15387,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévision"
+          }
+        }
+      }
+    },
+    "Prüfe Passphrase …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe Passphrase …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking passphrase …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de la phrase secrète …"
           }
         }
       }
@@ -14996,6 +16177,121 @@
         }
       }
     },
+    "Schlüssel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé"
+          }
+        }
+      }
+    },
+    "Schlüssel einfügen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel einfügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coller une clé"
+          }
+        }
+      }
+    },
+    "Schlüssel entfernen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la clé"
+          }
+        }
+      }
+    },
+    "Schlüssel entfernen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel entfernen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove key?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la clé ?"
+          }
+        }
+      }
+    },
+    "Schlüsseltyp %@ wird nicht unterstützt. Verwende Ed25519, ECDSA oder RSA." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüsseltyp %@ wird nicht unterstützt. Verwende Ed25519, ECDSA oder RSA."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key type %@ is not supported. Use Ed25519, ECDSA or RSA."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le type de clé %@ n’est pas pris en charge. Utilisez Ed25519, ECDSA ou RSA."
+          }
+        }
+      }
+    },
     "Schnellaktionen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15038,6 +16334,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélection rapide"
+          }
+        }
+      }
+    },
+    "Schriftgröße" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schriftgröße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font size"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille de police"
           }
         }
       }
@@ -15295,6 +16614,75 @@
         }
       }
     },
+    "Shell" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        }
+      }
+    },
+    "Shell beendet (Code %lld)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell beendet (Code %lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell exited (code %lld)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell terminé (code %lld)"
+          }
+        }
+      }
+    },
+    "Shell einrichten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up shell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer le shell"
+          }
+        }
+      }
+    },
     "Sicherheit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15314,6 +16702,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sécurité"
+          }
+        }
+      }
+    },
+    "Sichern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
           }
         }
       }
@@ -15521,6 +16932,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solaire"
+          }
+        }
+      }
+    },
+    "Solarized Dunkel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Dunkel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Dark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized sombre"
+          }
+        }
+      }
+    },
+    "Solarized Hell" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Hell"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized clair"
           }
         }
       }
@@ -16100,6 +17557,29 @@
         }
       }
     },
+    "Steuerung (Ctrl)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuerung (Ctrl)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control (Ctrl)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle (Ctrl)"
+          }
+        }
+      }
+    },
     "Stockwerke hinab" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16491,6 +17971,29 @@
         }
       }
     },
+    "Tabulator" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabulator"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabulation"
+          }
+        }
+      }
+    },
     "Tag" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16510,6 +18013,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour"
+          }
+        }
+      }
+    },
+    "Tastatur" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clavier"
+          }
+        }
+      }
+    },
+    "Tastatur ausblenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tastatur ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide keyboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le clavier"
           }
         }
       }
@@ -16629,6 +18178,29 @@
         }
       }
     },
+    "Theme" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thème"
+          }
+        }
+      }
+    },
     "Thermostat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16717,6 +18289,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeton"
+          }
+        }
+      }
+    },
+    "Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Der private Schlüssel verlässt dieses Gerät nicht." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Der private Schlüssel verlässt dieses Gerät nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the public key on the server: in the “Terminal & SSH” add-on under “authorized_keys”, otherwise in ~/.ssh/authorized_keys. The private key never leaves this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez la clé publique sur le serveur : dans le module « Terminal & SSH » sous « authorized_keys », sinon dans ~/.ssh/authorized_keys. La clé privée ne quitte jamais cet appareil."
+          }
+        }
+      }
+    },
+    "Trennen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter"
+          }
+        }
+      }
+    },
+    "Typ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
           }
         }
       }
@@ -16947,6 +18588,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erreur inconnue"
+          }
+        }
+      }
+    },
+    "Unbekannter Server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Server"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur inconnu"
           }
         }
       }
@@ -17250,6 +18914,29 @@
         }
       }
     },
+    "Verbinde mit %@ …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde mit %@ …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to %@ …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à %@ …"
+          }
+        }
+      }
+    },
     "Verbinde mit Home Assistant …" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17296,6 +18983,29 @@
         }
       }
     },
+    "Verbindet sich per SSH mit deinem Server, zum Beispiel mit dem Add-on „Terminal & SSH“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindet sich per SSH mit deinem Server, zum Beispiel mit dem Add-on „Terminal & SSH“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connects to your server over SSH, for example to the “Terminal & SSH” add-on."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecte à votre serveur via SSH, par exemple au module « Terminal & SSH »."
+          }
+        }
+      }
+    },
     "Verbindung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17315,6 +19025,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion"
+          }
+        }
+      }
+    },
+    "Verbindung fehlgeschlagen: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung fehlgeschlagen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection failed: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de la connexion : %@"
+          }
+        }
+      }
+    },
+    "Verbindung getrennt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung getrennt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecté"
           }
         }
       }
@@ -17779,6 +19535,29 @@
         }
       }
     },
+    "Vertrauen und verbinden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertrauen und verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trust and connect"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire confiance et se connecter"
+          }
+        }
+      }
+    },
     "Verwaltung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18120,6 +19899,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avant"
+          }
+        }
+      }
+    },
+    "Wahltaste (Alt)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahltaste (Alt)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (Alt)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option (Alt)"
           }
         }
       }
@@ -18971,6 +20773,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement …"
+          }
+        }
+      }
+    },
+    "Wird im Schlüsselbund dieses Geräts gespeichert. Leer lassen, um bei jeder Verbindung zu fragen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird im Schlüsselbund dieses Geräts gespeichert. Leer lassen, um bei jeder Verbindung zu fragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stored in this device’s keychain. Leave empty to be asked on every connection."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré dans le trousseau de cet appareil. Laissez vide pour être invité à chaque connexion."
+          }
+        }
+      }
+    },
+    "Wird nicht gespeichert. Ein Passwort zum Merken legst du in den Shell-Einstellungen fest." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nicht gespeichert. Ein Passwort zum Merken legst du in den Shell-Einstellungen fest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved. To remember a password, set it in the shell settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré. Pour mémoriser un mot de passe, définissez-le dans les réglages du shell."
           }
         }
       }
@@ -20493,6 +22341,10 @@
         }
       }
     },
+    "homeassistant.local" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
     "http://192.168.1.10:8123" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
@@ -20830,6 +22682,10 @@
           }
         }
       }
+    },
+    "root" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
     },
     "schließen" : {
       "extractionState" : "manual",
@@ -21264,6 +23120,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variation"
+          }
+        }
+      }
+    },
+    "Öffentlichen Schlüssel kopieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffentlichen Schlüssel kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy public key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier la clé publique"
+          }
+        }
+      }
+    },
+    "Öffentlichen Schlüssel teilen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffentlichen Schlüssel teilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share public key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la clé publique"
           }
         }
       }
@@ -21774,6 +23676,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » n’est pas une action valide. Format attendu : « domaine.action », p. ex. light.turn_on."
+          }
+        }
+      }
+    },
+    "„Automatisch“ wechselt mit dem Erscheinungsbild der App zwischen Hell und Dunkel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Automatisch“ wechselt mit dem Erscheinungsbild der App zwischen Hell und Dunkel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Automatic” switches between Light and Dark with the app’s appearance."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Automatique » alterne entre Clair et Sombre selon l’apparence de l’app."
           }
         }
       }
