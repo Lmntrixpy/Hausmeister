@@ -14720,6 +14720,29 @@
         }
       }
     },
+    "Schaltet ein Licht, einen Schalter, Ventilator oder eine Abdeckung." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltet ein Licht, einen Schalter, Ventilator oder eine Abdeckung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches a light, switch, fan or cover."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active une lumière, un interrupteur, un ventilateur ou un volet."
+          }
+        }
+      }
+    },
     "Schaltet einen Schalter oder Helfer ein und aus." : {
       "extractionState" : "manual",
       "localizations" : {

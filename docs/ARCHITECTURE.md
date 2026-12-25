@@ -576,3 +576,9 @@ Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteil
   Favoriten-Widget ist eine `AccessoryWidgetGroup` mit drei Knöpfen. Ecke und Zeile bleiben Links. Unter
   watchOS 10 sind alle Komplikationen Links. Im Smart Stack schalten die Knöpfe zuverlässig; auf
   Zifferblättern öffnet watchOS je nach Version stattdessen die App (`widgetURL` bleibt deshalb gesetzt).
+- **Steuerelemente (watchOS 26):** In derselben Erweiterung, als zweites `WidgetBundle`, das ein Starter
+  nur ab watchOS 26 lädt (wie `WidgetLauncher` auf dem iPhone). „Gerät schalten“ ist ein
+  `ControlWidgetToggle` mit Zielzustand (`IntentActions.turn`), „Skript oder Szene“ ein `ControlWidgetButton`.
+  Die Auswahl bieten nur passende Domains an, Favoriten zuerst; Schlösser fehlen wie überall auf der Uhr.
+  Eigene, kleine Typen statt der iPhone-Steuerelemente: Deren gemeinsamer Code (`Shared/Intents`) hängt an
+  `ControlCenter` ab iOS 18 und an Typen, die es unter watchOS nicht gibt.

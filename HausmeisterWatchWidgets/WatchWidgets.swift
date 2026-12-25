@@ -4,12 +4,34 @@ import HADashboard
 import SwiftUI
 import WidgetKit
 
-/// Complications and Smart Stack widgets of the watch app. Like the iPhone widgets they
-/// fetch their own states over REST (`HAExtensionSession`) with what the watch app keeps in
-/// the App Group: server, credentials, catalogue and favourites. Offline they show "—".
+/// Complications and Smart Stack widgets of the watch app, plus controls from watchOS 26.
+/// Like the iPhone widgets they fetch their own states over REST (`HAExtensionSession`) with
+/// what the watch app keeps in the App Group: server, credentials, catalogue and favourites.
+/// Offline they show "—".
 @main
+enum WatchWidgetLauncher {
+    static func main() {
+        if #available(watchOS 26.0, *) {
+            HausmeisterWatchWidgets26.main()
+        } else {
+            HausmeisterWatchWidgets.main()
+        }
+    }
+}
+
 struct HausmeisterWatchWidgets: WidgetBundle {
     var body: some Widget {
+        EntityComplication()
+        FavoritesWidget()
+        AppComplication()
+    }
+}
+
+@available(watchOS 26.0, *)
+struct HausmeisterWatchWidgets26: WidgetBundle {
+    var body: some Widget {
+        WatchToggleControl()
+        WatchRunControl()
         EntityComplication()
         FavoritesWidget()
         AppComplication()
@@ -121,13 +143,9 @@ struct ComplicationActionIntent: nonisolated AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let session = try await HAExtensionSession.current()
-        let call = ComplicationData.kind(of: entityID) == .runnable
+        try await WatchActions.call(ComplicationData.kind(of: entityID) == .runnable
             ? IntentActions.run(entityID)
-            : IntentActions.toggle(entityID, currentState: currentState)
-        _ = try await session.rest.callService(call)
-        // Like the iPhone widgets: give Home Assistant a moment, so the reload shows the new state.
-        try? await Task.sleep(for: .milliseconds(600))
+            : IntentActions.toggle(entityID, currentState: currentState))
         return .result()
     }
 }

@@ -192,6 +192,7 @@ final class WatchModel: NSObject {
             try? await Task.sleep(for: .milliseconds(600))
             await refresh([entityID])
             WidgetCenter.shared.reloadAllTimelines()
+            if #available(watchOS 26.0, *) { ControlCenter.shared.reloadAllControls() }
         } catch HAError.notAuthenticated, HAError.reauthenticationRequired {
             signInLost()
             WKInterfaceDevice.current().play(.failure)
