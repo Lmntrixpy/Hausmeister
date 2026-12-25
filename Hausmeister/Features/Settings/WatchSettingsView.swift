@@ -14,7 +14,11 @@ struct WatchSettingsView: View {
                     Text(statusText)
                 }
             } footer: {
-                Text("Die Watch bekommt Server und Anmeldung von diesem iPhone und fragt Home Assistant danach selbst ab, auch wenn das iPhone nicht in der Nähe ist.")
+                if sync.isPaired, !sync.isWatchAppInstalled, !sync.watchAppAsked {
+                    Text("Installiere Hausmeister in der Watch-App des iPhone unter „Verfügbare Apps“. Danach öffne Hausmeister einmal auf der Watch.")
+                } else {
+                    Text("Die Watch bekommt Server und Anmeldung von diesem iPhone und fragt Home Assistant danach selbst ab, auch wenn das iPhone nicht in der Nähe ist.")
+                }
             }
             Section {
                 ForEach(sync.favorites, id: \.self) { id in
@@ -55,7 +59,8 @@ struct WatchSettingsView: View {
 
     private var statusText: LocalizedStringKey {
         if !sync.isPaired { return "Keine Apple Watch gekoppelt" }
-        if !sync.isWatchAppInstalled { return "App nicht auf der Watch installiert" }
+        // iOS reports a fresh install late; a watch that already asked us is clearly there.
+        if !sync.isWatchAppInstalled, !sync.watchAppAsked { return "App nicht auf der Watch installiert" }
         return "Verbunden"
     }
 

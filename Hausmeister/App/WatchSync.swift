@@ -23,7 +23,7 @@ final class WatchSync: NSObject {
     @ObservationIgnored private let credentialStore = CredentialStore()
     /// The watch app asked for the context itself, so it is installed whatever
     /// `isWatchAppInstalled` says (it lags behind after a fresh install).
-    @ObservationIgnored private var watchAppAsked = false
+    private(set) var watchAppAsked = false
     /// Encoded context for replies, which arrive on WatchConnectivity's queue.
     private nonisolated let replyContext = OSAllocatedUnfairLock<[String: Data]>(initialState: [:])
 

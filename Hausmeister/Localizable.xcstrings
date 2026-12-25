@@ -9817,6 +9817,29 @@
         }
       }
     },
+    "Installiere Hausmeister in der Watch-App des iPhone unter „Verfügbare Apps“. Danach öffne Hausmeister einmal auf der Watch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installiere Hausmeister in der Watch-App des iPhone unter „Verfügbare Apps“. Danach öffne Hausmeister einmal auf der Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Hausmeister in the iPhone’s Watch app under “Available Apps”. Then open Hausmeister once on the watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installez Hausmeister dans l’app Watch de l’iPhone, sous « Apps disponibles ». Ouvrez ensuite Hausmeister une fois sur la montre."
+          }
+        }
+      }
+    },
     "Installieren" : {
       "extractionState" : "manual",
       "localizations" : {
