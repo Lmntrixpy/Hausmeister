@@ -12,7 +12,9 @@ enum WidgetSync {
         let client = session.client
         guard client.entities.hasSnapshot else { return }
         let states = client.entities.entityIDs.compactMap(client.entities.state)
-        let dashboards = session.dashboards.dashboards.map {
+        // Sidebar order, hidden dashboards last (widgets and quick actions can still use them).
+        let sidebar = session.dashboards.sidebar
+        let dashboards = (sidebar.visible + sidebar.hidden).map {
             HAWidgetCatalog.Dashboard(id: $0.urlPath, title: $0.title, icon: $0.icon)
         }
         let registry = client.registry
@@ -62,6 +64,7 @@ private struct WidgetCatalogSyncModifier: ViewModifier {
             .onChange(of: session.client.registry) { WidgetSync.update(session) }
             .onChange(of: session.client.translations) { WidgetSync.update(session) }
             .onChange(of: session.dashboards.dashboards) { WidgetSync.update(session) }
+            .onChange(of: session.dashboards.sidebar) { WidgetSync.update(session) }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { WidgetSync.reloadExtensions() }
             }

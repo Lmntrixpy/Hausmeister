@@ -15,7 +15,7 @@ final class AppModel {
         let dashboards: DashboardRepository
 
         nonisolated var id: UUID { serverID }
-        private let serverID: UUID
+        let serverID: UUID
 
         init(server: HAServerConfiguration, dependencies: HomeAssistantClient.Dependencies) {
             serverID = server.id
@@ -24,6 +24,7 @@ final class AppModel {
                 api: LiveDashboardAPI(connection: client.connection),
                 cache: FileDashboardCache(namespace: server.id.uuidString)
             )
+            dashboards.localSidebar = SidebarPreferences.load(serverID: server.id)
         }
 
         func start() {

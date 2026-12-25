@@ -386,7 +386,7 @@ struct PictureGlanceCardView: View {
         let tap = CardAction.parse(card["tap_action"], fallback: mainEntity != nil || cameraID != nil ? CardAction(kind: .moreInfo(entity: mainEntity ?? cameraID)) : .none)
 
         ZStack(alignment: .bottom) {
-            RemoteImage(path: path, refreshInterval: cameraID != nil ? .seconds(10) : nil, contentMode: .fill)
+            CardPicture(path: path, cameraID: stateImage == nil ? cameraID : nil, live: card["camera_view"]?.stringValue == "live", contentMode: .fill)
                 .frame(maxWidth: .infinity, minHeight: 140, maxHeight: .infinity)
                 .clipped()
                 .contentShape(Rectangle())
@@ -439,7 +439,7 @@ struct PictureElementsCardView: View {
         let path = stateImage ?? camera?.attributes["entity_picture"]?.stringValue ?? card["image"]?.stringValue
         let elements = PictureElementLayout.flatten(card["elements"]?.arrayValue ?? [], context: context)
 
-        RemoteImage(path: path, refreshInterval: cameraID != nil ? .seconds(10) : nil, contentMode: .fit)
+        CardPicture(path: path, cameraID: stateImage == nil ? cameraID : nil, live: card["camera_view"]?.stringValue == "live", contentMode: .fit)
             .overlay {
                 GeometryReader { proxy in
                     ForEach(Array(elements.enumerated()), id: \.offset) { _, element in

@@ -68,6 +68,15 @@ public final class DashboardRepository {
     public private(set) var serverDefaultPanel: String?
     /// True while `dashboards` comes from the cache and was not confirmed by the server yet.
     public private(set) var isListStale = false
+    /// Sidebar order and hidden dashboards from Home Assistant (user data `sidebar`).
+    public private(set) var serverSidebar = SidebarPreferences()
+    /// The app's own arrangement for this server; nil follows Home Assistant.
+    public var localSidebar: SidebarPreferences?
+
+    /// The sidebar as shown: Home Assistant's arrangement unless the app has its own.
+    public var sidebar: SidebarArrangement.Result {
+        SidebarArrangement.arrange(dashboards, defaultPanel: serverDefaultPanel, server: serverSidebar, local: localSidebar)
+    }
 
     /// Cache key of the dashboard list; HA url paths never start with an underscore.
     static let indexCacheKey = "_index"
@@ -88,6 +97,7 @@ public final class DashboardRepository {
         if let index = cache.load(urlPath: Self.indexCacheKey) {
             dashboards = parser.parseDashboards(panels: index["panels"] ?? [:], dashboards: index["dashboards"])
             serverDefaultPanel = index["default_panel"]?.stringValue
+            serverSidebar = SidebarPreferences(userData: index["sidebar"])
             isListStale = !dashboards.isEmpty
         }
     }
@@ -96,15 +106,17 @@ public final class DashboardRepository {
     /// panel, else the overview (`lovelace`), else the first dashboard. Choices that no longer
     /// exist are skipped.
     public func startDashboard(preferred: String?) -> String? {
-        Self.startDashboard(preferred: preferred, serverDefault: serverDefaultPanel, dashboards: dashboards)
+        Self.startDashboard(preferred: preferred, serverDefault: serverDefaultPanel, dashboards: dashboards,
+                            firstVisible: sidebar.visible.first?.urlPath)
     }
 
-    public nonisolated static func startDashboard(preferred: String?, serverDefault: String?, dashboards: [DashboardSummary]) -> String? {
+    public nonisolated static func startDashboard(preferred: String?, serverDefault: String?, dashboards: [DashboardSummary],
+                                                  firstVisible: String? = nil) -> String? {
         let paths = Set(dashboards.map(\.urlPath))
         for candidate in [preferred, serverDefault, "lovelace"] {
             if let candidate, paths.contains(candidate) { return candidate }
         }
-        return dashboards.first(where: \.showInSidebar)?.urlPath ?? dashboards.first?.urlPath
+        return firstVisible ?? dashboards.first(where: \.showInSidebar)?.urlPath ?? dashboards.first?.urlPath
     }
 
     // MARK: - Public API
@@ -128,15 +140,19 @@ public final class DashboardRepository {
             // The list command may be unavailable to non-admin users on some versions; it is optional.
             async let list = try? api.fetchDashboardList()
             async let defaultPanel = try? api.fetchDefaultPanel()
-            let (panelsJSON, listJSON, panel) = try await (panels, list, defaultPanel)
+            async let sidebarData = try? api.fetchUserData(key: "sidebar")
+            let (panelsJSON, listJSON, panel, sidebarJSON) = try await (panels, list, defaultPanel, sidebarData)
             let parsed = parser.parseDashboards(panels: panelsJSON, dashboards: listJSON)
             if parsed != dashboards { dashboards = parsed }
             if panel != serverDefaultPanel { serverDefaultPanel = panel }
+            let sidebarPreferences = SidebarPreferences(userData: sidebarJSON ?? nil)
+            if sidebarPreferences != serverSidebar { serverSidebar = sidebarPreferences }
             isListStale = false
             listError = nil
             var index: [String: JSONValue] = ["panels": panelsJSON]
             if let listJSON { index["dashboards"] = listJSON }
             if let panel { index["default_panel"] = .string(panel) }
+            if let sidebarJSON = sidebarJSON ?? nil { index["sidebar"] = sidebarJSON }
             cache.store(.object(index), urlPath: Self.indexCacheKey)
         } catch {
             listError = error.localizedDescription

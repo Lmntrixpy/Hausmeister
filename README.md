@@ -70,6 +70,10 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
     ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
     Kamerabild abrufen, Dashboard oder Entität öffnen.
   - **Siri:** Phrasen wie „Führe Gute Nacht mit Hausmeister aus“, auf Deutsch, Englisch und Französisch.
+- **Kamera-Livestreams:** HLS im nativen Player, sonst der MJPEG-Stream von Home Assistant. Live in den
+  Kamera-Details (mit Vollbild) und in Bildkarten mit `camera_view: live`.
+- **Seitenleiste anpassen:** Dashboards ausblenden und neu anordnen. Standard sind Reihenfolge und
+  ausgeblendete Dashboards aus dem Home-Assistant-Profil; Änderungen gelten nur in der App.
 - **Kiosk-Modus für Wand-Tablets:** Bildschirm bleibt an, Vollbild ohne Seitenleiste, nach einer Weile ohne
   Berührung zurück zum Start-Dashboard, optional abgedunkelt mit Uhr (auch nur nachts). Beenden: oben rechts
   zwei Sekunden halten, auf Wunsch mit Face ID.

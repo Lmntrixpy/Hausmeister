@@ -43,6 +43,17 @@ struct SettingsView: View {
             } footer: {
                 Text("Dieses Dashboard ist beim Start der App ausgewählt. „Wie in Home Assistant“ nutzt das in Home Assistant eingestellte Standard-Dashboard. Du kannst ein Dashboard auch in der Seitenleiste lange drücken.")
             }
+            Section {
+                NavigationLink {
+                    SidebarSettingsView(repository: dashboards, serverID: client.server.id)
+                } label: {
+                    LabeledContent {
+                        Text(dashboards.localSidebar == nil ? String(localized: "Wie in Home Assistant") : String(localized: "Angepasst"))
+                    } label: {
+                        Label("Seitenleiste", systemImage: "sidebar.left")
+                    }
+                }
+            }
             DeviceSettingsSection(client: client)
             accentSection
             Section {

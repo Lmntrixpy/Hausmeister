@@ -16,8 +16,13 @@ public struct DashboardSummary: Sendable, Hashable, Identifiable {
     public let mode: Mode
     public let requireAdmin: Bool
     public let showInSidebar: Bool
+    /// `default_visible` of the panel: false hides it until the user puts it in the sidebar order.
+    public let defaultVisible: Bool
 
     public var id: String { urlPath }
+
+    /// Lovelace dashboards come before the other panels in the frontend's default order.
+    public var isLovelace: Bool { mode != .energy && mode != .panel }
 
     public enum Mode: String, Sendable, Hashable {
         case storage, yaml, unknown
@@ -28,13 +33,14 @@ public struct DashboardSummary: Sendable, Hashable, Identifiable {
         case panel
     }
 
-    public init(urlPath: String, title: String, icon: String?, mode: Mode, requireAdmin: Bool, showInSidebar: Bool) {
+    public init(urlPath: String, title: String, icon: String?, mode: Mode, requireAdmin: Bool, showInSidebar: Bool, defaultVisible: Bool = true) {
         self.urlPath = urlPath
         self.title = title
         self.icon = icon
         self.mode = mode
         self.requireAdmin = requireAdmin
         self.showInSidebar = showInSidebar
+        self.defaultVisible = defaultVisible
     }
 }
 

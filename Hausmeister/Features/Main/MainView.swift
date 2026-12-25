@@ -184,7 +184,7 @@ private struct DashboardSidebar: View {
         let repository = session.dashboards
         List(selection: $selection) {
             Section("Dashboards") {
-                ForEach(repository.dashboards.filter(\.showInSidebar)) { dashboard in
+                ForEach(repository.sidebar.visible) { dashboard in
                     let isStart = repository.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) == dashboard.urlPath
                     NavigationLink(value: MainView.SidebarItem.dashboard(dashboard.urlPath)) {
                         HStack {
@@ -203,6 +203,9 @@ private struct DashboardSidebar: View {
                             Button("Standard von Home Assistant verwenden", systemImage: "arrow.uturn.backward") { defaultDashboard = "" }
                         } else if !isStart {
                             Button("Beim Start öffnen", systemImage: "star") { defaultDashboard = dashboard.urlPath }
+                        }
+                        Button("Ausblenden", systemImage: "eye.slash") {
+                            SidebarEditor(session: session).hide(dashboard.urlPath)
                         }
                     }
                 }
@@ -236,11 +239,14 @@ private struct DashboardSidebar: View {
 }
 
 extension DashboardSidebar {
-    func symbol(for dashboard: DashboardSummary) -> String {
-        if let icon = dashboard.icon {
-            return EntityIcon.symbol(icon: icon, state: nil, entityID: "")
-        }
-        return dashboard.urlPath == "lovelace" ? "house" : "square.grid.2x2"
+    func symbol(for dashboard: DashboardSummary) -> String { dashboard.symbol }
+}
+
+extension DashboardSummary {
+    /// SF Symbol for the dashboard's Material Design icon.
+    var symbol: String {
+        if let icon { return EntityIcon.symbol(icon: icon, state: nil, entityID: "") }
+        return urlPath == "lovelace" ? "house" : "square.grid.2x2"
     }
 }
 

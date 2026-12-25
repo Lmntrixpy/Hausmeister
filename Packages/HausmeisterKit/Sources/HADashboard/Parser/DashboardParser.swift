@@ -25,13 +25,15 @@ public struct DashboardParser: Sendable {
             if panel["component_name"]?.stringValue == "energy" {
                 result.append(DashboardSummary(
                     urlPath: panel["url_path"]?.stringValue ?? key, title: String(localized: "Energie"), icon: "mdi:lightning-bolt",
-                    mode: .energy, requireAdmin: panel["require_admin"]?.boolValue ?? false, showInSidebar: true))
+                    mode: .energy, requireAdmin: panel["require_admin"]?.boolValue ?? false,
+                    showInSidebar: panel["show_in_sidebar"]?.boolValue ?? true, defaultVisible: panel["default_visible"]?.boolValue ?? true))
                 continue
             }
             if let component = panel["component_name"]?.stringValue, let title = Self.builtInPanelTitle(component) {
                 result.append(DashboardSummary(
                     urlPath: panel["url_path"]?.stringValue ?? key, title: title, icon: panel["icon"]?.stringValue,
-                    mode: .panel, requireAdmin: panel["require_admin"]?.boolValue ?? false, showInSidebar: true))
+                    mode: .panel, requireAdmin: panel["require_admin"]?.boolValue ?? false,
+                    showInSidebar: panel["show_in_sidebar"]?.boolValue ?? true, defaultVisible: panel["default_visible"]?.boolValue ?? true))
                 continue
             }
             guard panel["component_name"]?.stringValue == "lovelace" else { continue }
@@ -47,7 +49,8 @@ public struct DashboardParser: Sendable {
                 icon: panel["icon"]?.stringValue ?? extra?["icon"]?.stringValue,
                 mode: DashboardSummary.Mode(rawValue: modeString) ?? .unknown,
                 requireAdmin: panel["require_admin"]?.boolValue ?? extra?["require_admin"]?.boolValue ?? false,
-                showInSidebar: panel["show_in_sidebar"]?.boolValue ?? extra?["show_in_sidebar"]?.boolValue ?? true
+                showInSidebar: panel["show_in_sidebar"]?.boolValue ?? extra?["show_in_sidebar"]?.boolValue ?? true,
+                defaultVisible: panel["default_visible"]?.boolValue ?? true
             ))
         }
         return result.sorted { lhs, rhs in

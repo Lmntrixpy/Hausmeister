@@ -25,12 +25,22 @@ struct MoreInfoContent: View {
     let entityID: String
     @State private var range: HistoryRange = .day
     @State private var end = Date()
+    @State private var fullScreenCamera = false
 
     var body: some View {
         let state = context.entities.state(entityID)
         let domain = HAEntityID.domain(of: entityID)
         let translations = context.client.translations
             Form {
+                if domain == "camera", state?.isUnavailable == false {
+                    Section {
+                        CameraLiveView(entityID: entityID, contentMode: .fit, showsControls: true)
+                            .aspectRatio(16 / 9, contentMode: .fit)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .listRowInsets(EdgeInsets())
+                        Button("Vollbild", systemImage: "arrow.up.left.and.arrow.down.right") { fullScreenCamera = true }
+                    }
+                }
                 Section {
                     VStack(spacing: 10) {
                         EntityIconBadge(
@@ -85,6 +95,9 @@ struct MoreInfoContent: View {
                     LabeledContent("Entität", value: entityID).font(.caption)
                 }
             }
+            #if os(iOS)
+            .fullScreenCover(isPresented: $fullScreenCamera) { CameraFullScreenView(entityID: entityID) }
+            #endif
             .navigationTitle(state?.friendlyName ?? entityID)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

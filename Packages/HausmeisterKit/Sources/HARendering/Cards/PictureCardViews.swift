@@ -47,7 +47,8 @@ struct PictureEntityCardView: View {
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity)
             } else {
-                RemoteImage(path: path, refreshInterval: isCamera ? .seconds(10) : nil)
+                CardPicture(path: path, cameraID: isCamera ? (cameraID ?? entityID) : nil,
+                            live: card["camera_view"]?.stringValue == "live", contentMode: .fill)
                     .frame(minHeight: 160)
             }
             if (card["show_name"]?.boolValue ?? true) || (card["show_state"]?.boolValue ?? true) {
@@ -70,5 +71,22 @@ struct PictureEntityCardView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { context.perform(tap, entity: entityID) }
+    }
+}
+
+/// The picture of a picture card: a camera live stream with `camera_view: live`, otherwise
+/// a camera snapshot every 10 s (`camera_view: auto`, the default) or a fixed image.
+struct CardPicture: View {
+    let path: String?
+    let cameraID: String?
+    let live: Bool
+    var contentMode: ContentMode = .fill
+
+    var body: some View {
+        if let cameraID, live {
+            CameraLiveView(entityID: cameraID, contentMode: contentMode)
+        } else {
+            RemoteImage(path: path, refreshInterval: cameraID != nil ? .seconds(10) : nil, contentMode: contentMode)
+        }
     }
 }

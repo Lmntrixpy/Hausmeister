@@ -397,6 +397,28 @@ Frontend selbst.
   `hausmeister://`-Link als ID, neu indiziert, wenn sich der Katalog ändert. Treffer öffnen Details statt
   etwas auszuführen, ein Suchtreffer soll nichts schalten. Abschaltbar; Abmelden leert den Index.
 
+**ADR-36 – Kamera-Livestreams und Seitenleiste.**
+- **Stream-Auswahl wie `ha-camera-stream`:** `camera/capabilities` liefert die Stream-Typen. Bei `hls`
+  holt `camera/stream` die Playlist (Token in der URL) für `AVPlayer`. Sonst, auch bei reinen
+  WebRTC-Kameras, der MJPEG-Proxy `/api/camera_proxy_stream/<id>?token=<access_token>`, den jede Kamera
+  kann. WebRTC selbst bräuchte eine Fremdbibliothek.
+- **MJPEG:** Home Assistant kündigt im Header eine andere Boundary an, als es schreibt, und
+  durchgereichte Kameras haben eigene Formate. Der Parser sucht deshalb JPEG-Startmarker, nimmt
+  `Content-Length` aus dem Teil-Header, wenn vorhanden, und sonst den Endmarker. Pro Datenpaket zählt
+  nur das neueste Bild; dekodiert wird außerhalb des Main Actors (`byPreparingForDisplay`).
+- **Lebensdauer:** Streams laufen nur, solange die Ansicht sichtbar und die App aktiv ist. Nach
+  Abbrüchen gibt es einen neuen Versuch mit dem aktuellen Token (er wechselt alle 5 Minuten); nach drei
+  Fehlschlägen zeigt die Ansicht wieder Standbilder alle 10 s.
+- **Wo live:** Kamera-Details immer (mit Vollbild), Bildkarten nur mit `camera_view: live`; der
+  Standard `auto` bleibt wie im Frontend bei Standbildern.
+- **Seitenleiste:** `computePanels`/`panelSorter` aus `ha-sidebar.ts` nachgebaut. Standard sind
+  `panelOrder` und `hiddenPanels` aus `frontend/get_user_data` (Schlüssel `sidebar`), dazu
+  `show_in_sidebar` und `default_visible` der Panels. Das Standard-Panel bleibt sichtbar. Eine
+  Anpassung in der App ersetzt beides und wird pro Server lokal gespeichert, nicht nach Home Assistant
+  zurückgeschrieben: die App soll die Web-Seitenleiste nicht verändern. Dashboards, die später dazukommen,
+  folgen den Regeln von Home Assistant. Eingebaute Panels (Übersicht, Beleuchtung, …) halten sich jetzt
+  ebenfalls an `show_in_sidebar`.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

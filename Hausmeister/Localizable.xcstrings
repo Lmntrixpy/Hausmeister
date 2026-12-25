@@ -232,6 +232,52 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "%@ anzeigen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher %@"
+          }
+        }
+      }
+    },
+    "%@ ausblenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer %@"
+          }
+        }
+      }
+    },
     "%@ diesen Monat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1832,6 +1878,52 @@
         }
       }
     },
+    "Angepasst" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angepasst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customized"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisé"
+          }
+        }
+      }
+    },
+    "Angezeigt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angezeigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichés"
+          }
+        }
+      }
+    },
     "Anhalten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2453,6 +2545,29 @@
         }
       }
     },
+    "Ausblenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer"
+          }
+        }
+      }
+    },
     "Ausführen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2495,6 +2610,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échec de l’exécution"
+          }
+        }
+      }
+    },
+    "Ausgeblendet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masqués"
           }
         }
       }
@@ -8985,6 +9123,29 @@
         }
       }
     },
+    "Live-Bild von %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Bild von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live picture of %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image en direct de %@"
+          }
+        }
+      }
+    },
     "Lokal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10411,6 +10572,29 @@
         }
       }
     },
+    "Ohne eigene Anpassung übernimmt die App Reihenfolge und ausgeblendete Dashboards aus deinem Home-Assistant-Profil. Änderungen hier gelten nur für diese App und ändern nichts in Home Assistant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne eigene Anpassung übernimmt die App Reihenfolge und ausgeblendete Dashboards aus deinem Home-Assistant-Profil. Änderungen hier gelten nur für diese App und ändern nichts in Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without your own arrangement, the app uses the order and hidden dashboards from your Home Assistant profile. Changes here apply only to this app and change nothing in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans réglage personnel, l’app reprend l’ordre et les tableaux de bord masqués de votre profil Home Assistant. Les modifications ici ne s’appliquent qu’à cette app et ne changent rien dans Home Assistant."
+          }
+        }
+      }
+    },
     "Ohne eingerichteten Gerätecode lässt sich der Kiosk-Modus immer beenden." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11465,6 +11649,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le type de section « %@ » n’est pas pris en charge"
+          }
+        }
+      }
+    },
+    "Seitenleiste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seitenleiste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidebar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barre latérale"
           }
         }
       }
@@ -13562,6 +13769,29 @@
         }
       }
     },
+    "Vollbild" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollbild"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plein écran"
+          }
+        }
+      }
+    },
     "Von" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14501,6 +14731,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La requête a expiré."
+          }
+        }
+      }
+    },
+    "Ziehe Dashboards, um sie neu anzuordnen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe Dashboards, um sie neu anzuordnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag dashboards to reorder them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser les tableaux de bord pour les réorganiser."
           }
         }
       }
