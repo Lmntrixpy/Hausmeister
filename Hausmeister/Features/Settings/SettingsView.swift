@@ -303,6 +303,11 @@ private struct DeviceSettingsSection: View {
                 }
             }
             NavigationLink {
+                WatchSettingsView()
+            } label: {
+                Label("Apple Watch", systemImage: "applewatch")
+            }
+            NavigationLink {
                 SpotlightSettingsView()
             } label: {
                 LabeledContent { Text(spotlight ? "Ein" : "Aus") } label: {

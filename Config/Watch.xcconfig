@@ -1,0 +1,6 @@
+// Apple Watch app: same team as the iPhone app, bundle ID `<app id>.watchkitapp`
+// (the prefix watchOS requires for a companion app). No App Group: the watch has its own
+// storage and Keychain and gets server and sign-in from the iPhone (WatchSync).
+#include "Signing.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(HAUSMEISTER_BUNDLE_ID).watchkitapp

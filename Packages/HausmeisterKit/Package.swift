@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "HausmeisterKit",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.iOS(.v17), .macOS(.v14), .watchOS(.v10)],
     products: [
         .library(name: "HACore", targets: ["HACore"]),
         .library(name: "HADashboard", targets: ["HADashboard"]),

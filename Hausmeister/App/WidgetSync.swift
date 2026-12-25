@@ -28,6 +28,7 @@ enum WidgetSync {
                 HausmeisterShortcuts.updateAppShortcutParameters()
                 SpotlightIndexer.update(catalog)
                 QuickActionManager.apply(serverID: serverID, catalog: catalog)
+                WatchSync.shared.catalogChanged()
             }
         }
     }

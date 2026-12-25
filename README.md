@@ -63,6 +63,13 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   - **Sensoren:** Messwerte in großer Schrift.
   - **Dashboards:** Springt direkt in ein Dashboard.
   - **Sperrbildschirm:** „Anzeige“ (Ring zwischen Minimum und Maximum) und „Details“ (bis zu drei Zustände).
+- **Apple Watch:** Eigene App (watchOS 10+), die Server und Anmeldung vom iPhone übernimmt und danach
+  selbst mit Home Assistant spricht, auch ohne iPhone in der Nähe:
+  - **Favoriten:** Auswahl und Reihenfolge auf dem iPhone (Einstellungen → Dieses Gerät → Apple Watch).
+  - **Bedienen:** Tippen schaltet Geräte und führt Skripte und Szenen aus, Wischen öffnet die Details.
+  - **Details:** Helligkeit, Geschwindigkeit, Position, Lautstärke und Zieltemperatur mit der Digital Crown,
+    Heizmodi, Abdeckungen, Schlösser und Mediensteuerung.
+  - **Durchsuchen:** Szenen und Skripte, Bereiche und Suche über alle Entitäten.
 - **Steuerelemente (iOS 18):** Für Kontrollzentrum, Sperrbildschirm und Aktionstaste: Licht, Schalter,
   Ventilator, Abdeckung, Skript oder Szene, Dashboard, Entität, App öffnen.
 - **Home-Assistant-App (Mobile App):** Wie die offizielle App registriert sich Hausmeister als Gerät in Home
@@ -144,7 +151,7 @@ cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
 ```
 
 Die Widget-Erweiterung bekommt automatisch `<Bundle-ID>.Widgets`, beide teilen die App Group
-`group.<Bundle-ID>`. Xcode legt sie mit automatischem Signing selbst an.
+`group.<Bundle-ID>`. Die Watch-App bekommt `<Bundle-ID>.watchkitapp`. Xcode legt sie mit automatischem Signing selbst an.
 
 Wähle das Team nicht im Signing-Tab von Xcode aus: Xcode schreibt es sonst wieder in `project.xcproj`. Für den
 Simulator ist kein Team nötig.
@@ -178,11 +185,12 @@ ins Repository.
 ```
 Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding, Siri-Phrasen
 HausmeisterWidgets/          Widget-Erweiterung: Widgets, Steuerelemente und Live-Aktivitäten
+HausmeisterWatch/            Apple-Watch-App: Favoriten, Bereiche, Suche, Details mit Digital Crown
 HausmeisterNotifications/    Notification-Service-Erweiterung: Aktionen und Anhänge von Benachrichtigungen
 NotificationSupport/         Benachrichtigungsinhalt, gemeinsam für App und Notification-Erweiterung
 Shared/                      App Intents, App-Entitäten und Live-Aktivitäts-Modell, gehören zu App und Erweiterung
 PushServer/                  Optionaler Push-Server (Python): Benachrichtigungen und Live-Aktivitäten bei geschlossener App
-scripts/update-simulators.sh Baut die App und installiert sie auf allen gestarteten Simulatoren
+scripts/update-simulators.sh Baut die App und installiert sie auf allen gestarteten Simulatoren (Watch: die Watch-App)
 Packages/HausmeisterKit/
   HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen, Mobile-App-Protokoll
   HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine

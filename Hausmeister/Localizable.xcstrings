@@ -1671,6 +1671,29 @@
         }
       }
     },
+    "Aktion fehlgeschlagen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktion fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action failed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l’action"
+          }
+        }
+      }
+    },
     "Aktionen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1878,6 +1901,29 @@
         }
       }
     },
+    "Aktuell %@%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuell %@%@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently %1$@%2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actuellement %1$@%2$@"
+          }
+        }
+      }
+    },
     "Aktueller Gasfluss" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2035,6 +2081,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les conditions remplies"
+          }
+        }
+      }
+    },
+    "Alle Entitäten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Entitäten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All entities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les entités"
           }
         }
       }
@@ -2913,6 +2982,29 @@
         }
       }
     },
+    "App nicht auf der Watch installiert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App nicht auf der Watch installiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App not installed on the watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App non installée sur la montre"
+          }
+        }
+      }
+    },
     "App-Sperre" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2955,6 +3047,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activer le verrouillage de l’app"
+          }
+        }
+      }
+    },
+    "Apple Watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
           }
         }
       }
@@ -5539,6 +5654,29 @@
         }
       }
     },
+    "Die Anmeldung ist abgelaufen. Öffne Hausmeister auf dem iPhone und melde dich neu an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung ist abgelaufen. Öffne Hausmeister auf dem iPhone und melde dich neu an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in has expired. Open Hausmeister on your iPhone and sign in again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion a expiré. Ouvrez Hausmeister sur l’iPhone et reconnectez-vous."
+          }
+        }
+      }
+    },
     "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5604,6 +5742,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’app se connecte uniquement à votre Home Assistant. Les identifiants sont stockés dans le trousseau."
+          }
+        }
+      }
+    },
+    "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Apple Watch reçoit de l’app iPhone, via la connexion chiffrée entre l’iPhone et la montre, l’adresse du serveur, une copie des identifiants, vos favoris pour la montre ainsi que les noms et icônes de vos entités. Elle conserve les identifiants dans le trousseau de la montre et communique ensuite directement avec votre serveur. Se déconnecter sur l’iPhone supprime aussi les données sur la montre."
           }
         }
       }
@@ -5742,6 +5903,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La connexion à Home Assistant a été interrompue."
+          }
+        }
+      }
+    },
+    "Die Watch bekommt Server und Anmeldung von diesem iPhone und fragt Home Assistant danach selbst ab, auch wenn das iPhone nicht in der Nähe ist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Watch bekommt Server und Anmeldung von diesem iPhone und fragt Home Assistant danach selbst ab, auch wenn das iPhone nicht in der Nähe ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The watch gets the server and sign-in from this iPhone and then queries Home Assistant itself, even when the iPhone is not nearby."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La montre reçoit le serveur et la connexion de cet iPhone, puis interroge Home Assistant elle-même, même lorsque l’iPhone n’est pas à proximité."
           }
         }
       }
@@ -7172,6 +7356,29 @@
         }
       }
     },
+    "Erscheinen auf der Watch zuerst. Tippen schaltet oder führt aus, Wischen öffnet die Details." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinen auf der Watch zuerst. Tippen schaltet oder führt aus, Wischen öffnet die Details."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown first on the watch. Tap to switch or run, swipe to open the details."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichés en premier sur la montre. Touchez pour activer ou exécuter, balayez pour ouvrir les détails."
+          }
+        }
+      }
+    },
     "Erscheinungsbild" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7421,6 +7628,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teinte"
+          }
+        }
+      }
+    },
+    "Favorit hinzufügen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorit hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add favourite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un favori"
           }
         }
       }
@@ -9127,6 +9357,29 @@
         }
       }
     },
+    "Home Assistant nicht erreichbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant nicht erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant unreachable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant injoignable"
+          }
+        }
+      }
+    },
     "Home Assistant wird gestartet, bitte warten …" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9928,6 +10181,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune vue"
+          }
+        }
+      }
+    },
+    "Keine Apple Watch gekoppelt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Apple Watch gekoppelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Apple Watch paired"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune Apple Watch jumelée"
           }
         }
       }
@@ -12090,6 +12366,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se connecter avec un jeton d’accès longue durée"
+          }
+        }
+      }
+    },
+    "Mit dem iPhone verbinden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem iPhone verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect with iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter avec l’iPhone"
           }
         }
       }
@@ -15824,6 +16123,29 @@
         }
       }
     },
+    "Suchen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
+          }
+        }
+      }
+    },
     "System" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15889,6 +16211,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scènes"
+          }
+        }
+      }
+    },
+    "Szenen & Skripte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szenen & Skripte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenes & scripts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scènes et scripts"
           }
         }
       }
@@ -17457,6 +17802,29 @@
         }
       }
     },
+    "Vorheriger Titel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Titel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous track"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piste précédente"
+          }
+        }
+      }
+    },
     "Vorheriger Zeitraum" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18193,6 +18561,29 @@
         }
       }
     },
+    "Wiedergabe/Pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiedergabe/Pause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play/Pause"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture/Pause"
+          }
+        }
+      }
+    },
     "Wiederherstellungsmodus aktiviert" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18400,6 +18791,29 @@
         }
       }
     },
+    "Wischen für Details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wischen für Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe for details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayez pour les détails"
+          }
+        }
+      }
+    },
     "Woche" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18419,6 +18833,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semaine"
+          }
+        }
+      }
+    },
+    "Wähle Favoriten auf dem iPhone unter Einstellungen → Apple Watch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Favoriten auf dem iPhone unter Einstellungen → Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose favourites on the iPhone under Settings → Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez des favoris sur l’iPhone dans Réglages → Apple Watch."
           }
         }
       }
@@ -18879,6 +19316,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Température cible"
+          }
+        }
+      }
+    },
+    "Zufallswiedergabe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zufallswiedergabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture aléatoire"
           }
         }
       }
@@ -20532,6 +20992,52 @@
         }
       }
     },
+    "Öffne Hausmeister auf dem iPhone und melde dich bei Home Assistant an. Die Watch übernimmt Server und Anmeldung automatisch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Hausmeister auf dem iPhone und melde dich bei Home Assistant an. Die Watch übernimmt Server und Anmeldung automatisch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Hausmeister on your iPhone and sign in to Home Assistant. The watch takes over the server and sign-in automatically."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Hausmeister sur l’iPhone et connectez-vous à Home Assistant. La montre reprend automatiquement le serveur et la connexion."
+          }
+        }
+      }
+    },
+    "Öffne Hausmeister auf dem iPhone, um die Entitäten zu übertragen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Hausmeister auf dem iPhone, um die Entitäten zu übertragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Hausmeister on your iPhone to transfer the entities."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Hausmeister sur l’iPhone pour transférer les entités."
+          }
+        }
+      }
+    },
     "Öffnen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20597,6 +21103,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre l’app."
+          }
+        }
+      }
+    },
+    "Öffnet die Details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the details"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre les détails"
           }
         }
       }

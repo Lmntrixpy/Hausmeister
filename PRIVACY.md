@@ -22,6 +22,8 @@ Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Ger
 Einstellungen abschalten.
 Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles.
 
+**Apple Watch.** Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch.
+
 **Home-Assistant-App.** Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert.
 
 **Push-Server.** Benachrichtigungen und Live-Aktivitäten bei geschlossener App laufen über einen Push-Server, den du selbst betreibst, und über den Apple Push Notification Service. Der Push-Server erhält den Inhalt der Benachrichtigungen und Live-Aktivitäten sowie Push-Token deines Geräts. Ohne eingetragenen Push-Server wird nichts davon übertragen.
@@ -58,6 +60,8 @@ Device states aren’t stored. For widgets and Shortcuts, the app shares the ser
 the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores
 the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the
 credentials; deleting the app removes everything.
+
+**Apple Watch.** The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the watch.
 
 **Home Assistant App.** Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data.
 

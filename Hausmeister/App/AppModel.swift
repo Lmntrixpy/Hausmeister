@@ -34,6 +34,8 @@ final class AppModel {
             dashboards.startSynchronization()
             // Local push: notifications over this connection while the app runs.
             MobileAppService.shared.attach(client.connection)
+            // Apple Watch: server and sign-in for its own REST access.
+            WatchSync.shared.signedIn(server: client.server)
         }
 
         func stop() {
@@ -95,6 +97,7 @@ final class AppModel {
         await session.client.signOut()
         serverStore.clear()
         WidgetSync.signedOut()
+        WatchSync.shared.signedOut()
         MobileAppService.shared.signedOut()
         phase = .onboarding(existing: nil)
     }

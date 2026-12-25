@@ -542,3 +542,24 @@ weicht Home Assistant auf Push aus) und `push_url` beim eigenen Push-Server, wei
 App an deren APNs-Zertifikate gebunden ist. Aktionen brauchen unter iOS registrierte Kategorien; die
 Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteilung erscheint.
 
+**ADR – Apple-Watch-App.**
+- **Eigenständig nach der Einrichtung:** Die Watch-App (`HausmeisterWatch`, watchOS 10+, eigenes Target im
+  iPhone-App-Bundle unter `Watch/`) spricht selbst per REST mit Home Assistant (`HAExtensionSession`, wie die
+  Widgets). WebSockets sind unter watchOS außerhalb von Audio-Apps nicht erlaubt. Zustände werden alle 10 s
+  (Details: 5 s) für die sichtbaren Entitäten geholt, solange die App aktiv ist; offline zeigt sie „—“.
+- **Einrichtung vom iPhone (`WatchSync` ↔ `WatchModel`, WatchConnectivity):** Der Application Context
+  (`HAWatchContext`, HACore, getestet) enthält Server, Zugangsdaten und Favoriten. Wie bei der offiziellen App
+  bekommt die Watch eine Kopie des Refresh-Tokens; Home-Assistant-Refresh-Tokens rotieren nicht, beide Geräte
+  erneuern unabhängig. Das Access-Token wird weggelassen, sonst änderte sich der Kontext alle 30 Minuten. Die
+  Watch behält ihre eigenen Tokens, solange das Refresh-Token gleich bleibt. Ohne Server im Kontext
+  (Abmelden) löscht die Watch alles.
+- **Katalog:** Namen, Symbole, Bereiche und Zustandstexte kommen aus dem Widget-Katalog (`HAWidgetCatalog`),
+  als Datei übertragen, wenn sich sein Hash ändert. Fehlgeschlagene Übertragungen werden wiederholt.
+- **Rückfrage der Watch:** Direkt nach der Installation meldet `isWatchAppInstalled` auf dem iPhone oft noch
+  `false` (im Simulator dauerhaft, wenn die Apps mit `simctl` installiert werden); dann verweigert iOS Kontext
+  und Dateien. Die Watch fragt deshalb per `sendMessage` nach und bekommt den Kontext in der Antwort, ohne
+  Katalog zusätzlich LZFSE-komprimiert, sofern er in eine Nachricht passt (60 KB).
+- **Bedienung:** Tippen schaltet (Regel der Widgets) oder führt aus; Schlösser öffnen auf der Uhr nur über
+  den Knopf in den Details. Regler folgen der Digital Crown und senden 0,6 s nach der letzten Drehung. Welche
+  Regler es gibt, entscheidet `CardFeatureSupport` wie bei den Tile-Features.
+- **Favoriten** werden auf dem iPhone pro Server gewählt und sortiert (Einstellungen → Apple Watch).
