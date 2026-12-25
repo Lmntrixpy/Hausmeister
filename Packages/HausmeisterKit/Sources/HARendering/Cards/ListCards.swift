@@ -138,9 +138,12 @@ struct LogbookSection: View {
     let window: HistoryWindow
     var limit = 30
     var header = true
+    /// Shows only this many entries until "Alle anzeigen" (entity details).
+    var collapsedLimit: Int?
 
     @State private var entries: [HALogbookEntry] = []
     @State private var loaded = false
+    @State private var expanded = false
 
     var body: some View {
         Section {
@@ -149,7 +152,8 @@ struct LogbookSection: View {
             } else if entries.isEmpty {
                 Text("Keine Einträge in diesem Zeitraum").foregroundStyle(.secondary)
             } else {
-                ForEach(entries.prefix(limit)) { entry in
+                let shown = collapsedLimit.map { expanded ? limit : min($0, limit) } ?? limit
+                ForEach(entries.prefix(shown)) { entry in
                     VStack(alignment: .leading, spacing: 2) {
                         LogbookRow(entry: entry)
                         Text(entry.when.formatted(.dateTime.day().month().hour().minute()))
@@ -158,7 +162,10 @@ struct LogbookSection: View {
                             .padding(.leading, 32)
                     }
                 }
-                if entries.count > limit {
+                if let collapsedLimit, !expanded, entries.count > collapsedLimit {
+                    Button("Alle \(min(entries.count, limit)) anzeigen") { withAnimation(.smooth) { expanded = true } }
+                        .font(.subheadline)
+                } else if entries.count > limit {
                     Text("\(entries.count - limit) weitere Einträge – wähle einen kürzeren Zeitraum.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
