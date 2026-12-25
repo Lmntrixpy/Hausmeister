@@ -8,12 +8,11 @@ struct GraphDetailSheet: View {
     @Environment(DashboardContext.self) private var context
     @Environment(\.dismiss) private var dismiss
     let target: DashboardContext.GraphDetailTarget
-    @State private var range: HistoryRange
-    @State private var end = Date()
+    @State private var window: HistoryWindow
 
     init(target: DashboardContext.GraphDetailTarget) {
         self.target = target
-        _range = State(initialValue: target.range)
+        _window = State(initialValue: HistoryWindow(preset: target.range))
     }
 
     var body: some View {
@@ -21,8 +20,8 @@ struct GraphDetailSheet: View {
         NavigationStack {
             List {
                 Section {
-                    HistoryRangeControls(range: $range, end: $end)
-                    DetailedHistoryChart(entities: entities, range: range, end: end, forceStatistics: target.statistics, chartHeight: 280)
+                    HistoryRangeControls(window: $window)
+                    DetailedHistoryChart(entities: entities, window: window, forceStatistics: target.statistics, chartHeight: 280)
                         .padding(.vertical, 4)
                 }
                 Section("Entitäten") {

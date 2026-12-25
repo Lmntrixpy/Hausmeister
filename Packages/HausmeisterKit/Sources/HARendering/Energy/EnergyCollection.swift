@@ -33,6 +33,8 @@ final class EnergyCollection {
     private(set) var range: Range = .day
     private(set) var start: Date
     private(set) var end: Date
+    /// Whole days chosen in the date picker instead of a calendar period.
+    private(set) var isCustom = false
     var compare: EnergyCompareMode = .none {
         didSet { if compare != oldValue { scheduleReload() } }
     }
@@ -72,6 +74,10 @@ final class EnergyCollection {
     var isCurrentPeriod: Bool { end >= Date() }
 
     var title: String {
+        if isCustom {
+            if calendar.isDate(start, inSameDayAs: end) { return start.formatted(.dateTime.weekday(.wide).day().month(.wide)) }
+            return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated).year()))"
+        }
         switch range {
         case .day:
             if calendar.isDateInToday(start) { return String(localized: "Heute") }
@@ -87,6 +93,7 @@ final class EnergyCollection {
     }
 
     func select(_ range: Range) {
+        isCustom = false
         self.range = range
         let reference = isCurrentPeriod ? Date() : start
         (start, end) = Self.interval(range, containing: reference, calendar: calendar)
@@ -94,12 +101,30 @@ final class EnergyCollection {
     }
 
     func shift(by steps: Int) {
+        if isCustom {
+            let days = (calendar.dateComponents([.day], from: start, to: end).day ?? 0) + 1
+            guard let newStart = calendar.date(byAdding: .day, value: days * steps, to: start),
+                  let newEnd = calendar.date(byAdding: .day, value: days * steps, to: end) else { return }
+            (start, end) = (newStart, newEnd)
+            scheduleReload()
+            return
+        }
         guard let moved = calendar.date(byAdding: range.component, value: steps, to: start) else { return }
         (start, end) = Self.interval(range, containing: moved, calendar: calendar)
         scheduleReload()
     }
 
+    /// Whole days from the date picker: from the start of the first to the end of the last day.
+    func select(from first: Date, through last: Date) {
+        let lastDay = calendar.startOfDay(for: max(first, last))
+        start = calendar.startOfDay(for: min(first, last))
+        end = (calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay).addingTimeInterval(-0.001)
+        isCustom = true
+        scheduleReload()
+    }
+
     func showNow() {
+        isCustom = false
         (start, end) = Self.interval(range, containing: Date(), calendar: calendar)
         scheduleReload()
     }

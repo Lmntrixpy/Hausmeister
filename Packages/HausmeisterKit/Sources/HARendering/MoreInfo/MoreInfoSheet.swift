@@ -23,8 +23,7 @@ struct MoreInfoSheet: View {
 struct MoreInfoContent: View {
     @Environment(DashboardContext.self) private var context
     let entityID: String
-    @State private var range: HistoryRange = .day
-    @State private var end = Date()
+    @State private var window = HistoryWindow(preset: .day)
     @State private var fullScreenCamera = false
 
     var body: some View {
@@ -77,10 +76,11 @@ struct MoreInfoContent: View {
                 }
                 if Self.hasHistory(domain) {
                     Section("Verlauf") {
-                        HistoryRangeControls(range: $range, end: $end)
-                        DetailedHistoryChart(entities: [GraphEntity(entityID: entityID, name: nil, color: nil)], range: range, end: end, chartHeight: 200)
+                        HistoryRangeControls(window: $window)
+                        DetailedHistoryChart(entities: [GraphEntity(entityID: entityID, name: nil, color: nil)], window: window, chartHeight: 200)
                             .padding(.vertical, 4)
                     }
+                    LogbookSection(entityIDs: [entityID], window: window)
                 }
                 if let attributes = state?.attributes, !attributes.isEmpty {
                     Section("Attribute") {

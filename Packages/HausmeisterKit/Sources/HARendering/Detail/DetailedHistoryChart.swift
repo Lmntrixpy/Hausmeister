@@ -59,8 +59,7 @@ enum HistoryRange: String, CaseIterable, Identifiable, Sendable {
 struct DetailedHistoryChart: View {
     @Environment(DashboardContext.self) private var context
     let entities: [GraphEntity]
-    let range: HistoryRange
-    let end: Date
+    let window: HistoryWindow
     /// `statistics-graph`: always statistics, also for statistic ids without an entity.
     var forceStatistics = false
     var chartHeight: CGFloat = 220
@@ -71,7 +70,8 @@ struct DetailedHistoryChart: View {
     @State private var loaded = false
     @State private var selection: Date?
 
-    private var start: Date { end.addingTimeInterval(-range.duration) }
+    private var start: Date { window.start }
+    private var end: Date { window.end }
 
     var body: some View {
         let numeric = entities.filter { isNumeric($0.entityID) }
@@ -93,7 +93,7 @@ struct DetailedHistoryChart: View {
                 }
             }
         }
-        .task(id: "\(entities.map(\.entityID))|\(range.rawValue)|\(Int(end.timeIntervalSince1970 / 60))|\(context.client.connectionEpoch)") {
+        .task(id: "\(entities.map(\.entityID))|\(Int(start.timeIntervalSince1970 / 60))|\(Int(end.timeIntervalSince1970 / 60))|\(context.client.connectionEpoch)") {
             await load()
         }
     }
@@ -101,7 +101,7 @@ struct DetailedHistoryChart: View {
     // MARK: Data
 
     private func usesStatistics(_ id: String) -> Bool {
-        guard range.statisticPeriod != nil else { return false }
+        guard window.statisticPeriod != nil else { return false }
         if forceStatistics || !id.contains(".") { return true }
         return context.entities.state(id)?.attributes["state_class"] != nil
     }
@@ -120,7 +120,7 @@ struct DetailedHistoryChart: View {
         let statIDs = entities.map(\.entityID).filter(usesStatistics)
         let historyIDs = forceStatistics ? [] : entities.map(\.entityID).filter { !statIDs.contains($0) }
         let client = context.client
-        let (start, end, period) = (start, end, range.statisticPeriod ?? "hour")
+        let (start, end, period) = (start, end, window.statisticPeriod ?? "hour")
         async let stats: [String: [HAStatisticPoint]] = statIDs.isEmpty ? [:]
             : ((try? await client.statistics(ids: statIDs, start: start, end: end, period: period, types: ["mean", "min", "max", "state"])) ?? [:])
         async let states: [String: [HAHistoryPoint]] = historyIDs.isEmpty ? [:]
@@ -188,27 +188,32 @@ struct DetailedHistoryChart: View {
         .chartYAxisLabel(unit)
         .chartLegend(series.count > 1 ? .visible : .hidden)
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: range == .week ? 7 : 4)) { _ in
+            AxisMarks(values: .automatic(desiredCount: scale == .week ? 7 : 4)) { _ in
                 AxisGridLine()
                 AxisValueLabel(format: axisFormat)
             }
         }
         .chartXSelection(value: $selection)
         .frame(height: chartHeight)
-        .sensoryFeedback(.selection, trigger: selection.map { Int($0.timeIntervalSince1970 / range.periodLength) })
+        .sensoryFeedback(.selection, trigger: selection.map { Int($0.timeIntervalSince1970 / scale.periodLength) })
     }
 
+    /// The preset whose axis labels fit the span best (also for a chosen span).
+    private var scale: HistoryRange { window.preset ?? .closest(hours: window.duration / 3600) }
+
     private var axisFormat: Date.FormatStyle {
-        switch range {
-        case .hour, .day: .dateTime.hour().minute()
-        case .week: .dateTime.weekday(.abbreviated)
-        case .month: .dateTime.day().month(.abbreviated)
+        if window.duration > 60 * 86400 { return .dateTime.month(.abbreviated).year(.twoDigits) }
+        if window.preset == nil, window.duration > 8 * 86400 { return .dateTime.day().month(.abbreviated) }
+        switch scale {
+        case .hour, .day: return .dateTime.hour().minute()
+        case .week: return .dateTime.weekday(.abbreviated)
+        case .month: return .dateTime.day().month(.abbreviated)
         }
     }
 
     private func selectionLabel(_ series: [GraphEntity], unit: String, at date: Date) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(date.formatted(range == .month ? .dateTime.day().month().hour() : .dateTime.weekday(.abbreviated).hour().minute()))
+            Text(date.formatted(scale == .month ? .dateTime.day().month().hour() : .dateTime.weekday(.abbreviated).hour().minute()))
                 .font(.caption2).foregroundStyle(.secondary)
             ForEach(series) { entity in
                 if let text = valueText(entity, unit: unit, at: date) {
@@ -272,35 +277,67 @@ struct DetailedHistoryChart: View {
     }
 }
 
-/// Range picker with previous / next period, shared by the detail views.
+/// Range presets, a calendar button for a chosen day or span, and previous / next; shared
+/// by the detail views.
 struct HistoryRangeControls: View {
-    @Binding var range: HistoryRange
-    @Binding var end: Date
+    @Binding var window: HistoryWindow
+    @State private var choosing = false
 
     var body: some View {
         VStack(spacing: 10) {
-            Picker("Zeitraum", selection: $range) {
-                ForEach(HistoryRange.allCases) { Text($0.title).tag($0) }
+            HStack(spacing: 8) {
+                Picker("Zeitraum", selection: Binding(
+                    get: { window.preset },
+                    set: { if let preset = $0 { window = HistoryWindow(preset: preset) } }
+                )) {
+                    ForEach(HistoryRange.allCases) { Text($0.title).tag(Optional($0)) }
+                }
+                .pickerStyle(.segmented)
+                Button {
+                    choosing = true
+                } label: {
+                    Image(systemName: window.preset == nil ? "calendar.circle.fill" : "calendar")
+                        .font(.title3)
+                        .frame(width: 34, height: 30)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Datum wählen")
             }
-            .pickerStyle(.segmented)
             HStack {
-                Button("Früher", systemImage: "chevron.left") { end = end.addingTimeInterval(-range.duration) }
+                Button("Früher", systemImage: "chevron.left") { window = window.shifted(by: -1) }
                     .labelStyle(.iconOnly)
                 Spacer()
-                Text(end.addingTimeInterval(-range.duration).formatted(.dateTime.day().month().hour().minute())
-                     + " – " + (isNow ? String(localized: "Jetzt") : end.formatted(.dateTime.day().month().hour().minute())))
-                    .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
-                Spacer()
-                Button("Später", systemImage: "chevron.right") {
-                    end = min(Date(), end.addingTimeInterval(range.duration))
+                Button {
+                    choosing = true
+                } label: {
+                    Text(HistoryRangeControls.label(window))
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(.secondary)
                 }
-                .labelStyle(.iconOnly)
-                .disabled(isNow)
+                Spacer()
+                Button("Später", systemImage: "chevron.right") { window = window.shifted(by: 1) }
+                    .labelStyle(.iconOnly)
+                    .disabled(window.isNow)
             }
             .buttonStyle(.borderless)
         }
-        .onChange(of: range) { end = Date() }
+        .sheet(isPresented: $choosing) {
+            HistoryDatePickerSheet(window: window) { window = $0 }
+        }
     }
 
-    private var isNow: Bool { Date().timeIntervalSince(end) < 60 }
+    static func label(_ window: HistoryWindow) -> String {
+        let calendar = Calendar.current
+        let start = window.start, end = window.end
+        let sameDay = calendar.isDate(start, inSameDayAs: end.addingTimeInterval(-1))
+        let startText = start.formatted(.dateTime.day().month().hour().minute())
+        if window.isNow { return startText + " – " + String(localized: "Jetzt") }
+        if sameDay {
+            if calendar.startOfDay(for: start) == start, end.timeIntervalSince(start) >= 86399 {
+                return start.formatted(.dateTime.weekday(.abbreviated).day().month().year())
+            }
+            return startText + " – " + end.formatted(.dateTime.hour().minute())
+        }
+        return startText + " – " + end.formatted(.dateTime.day().month().hour().minute())
+    }
 }

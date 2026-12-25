@@ -1,8 +1,8 @@
 import HACore
 import SwiftUI
 
-/// Native list of automations, scenes or scripts with a run button. Nothing here creates or
-/// edits them; that stays in Home Assistant.
+/// Native list of automations, scenes or scripts with a run button; a row opens the
+/// read-only details. Nothing here creates or edits them; that stays in Home Assistant.
 public struct RunnableListView: View {
     let client: HomeAssistantClient
     let kind: HARunnableKind
@@ -21,7 +21,11 @@ public struct RunnableListView: View {
             ForEach(sections, id: \.title) { section in
                 Section(section.title) {
                     ForEach(section.ids, id: \.self) { id in
-                        RunnableRow(client: client, kind: kind, entry: store.entry(id)) { error = $0 }
+                        NavigationLink {
+                            RunnableDetailView(client: client, kind: kind, entityID: id)
+                        } label: {
+                            RunnableRow(client: client, kind: kind, entry: store.entry(id)) { error = $0 }
+                        }
                     }
                 }
             }

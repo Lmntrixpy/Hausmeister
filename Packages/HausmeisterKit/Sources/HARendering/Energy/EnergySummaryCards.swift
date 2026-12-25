@@ -53,6 +53,7 @@ struct EnergyMessage: View {
 struct EnergyDateSelectionCardView: View {
     @Environment(DashboardContext.self) private var context
     let card: CardConfig
+    @State private var choosingDate = false
 
     var body: some View {
         let collection = context.energyCollection(for: card)
@@ -77,7 +78,8 @@ struct EnergyDateSelectionCardView: View {
             } label: {
                 VStack(spacing: 0) {
                     Text(collection.title).font(.headline).lineLimit(1)
-                    Text(collection.range.title).font(.caption).foregroundStyle(.secondary)
+                    Text(collection.isCustom ? String(localized: "Eigener Zeitraum") : collection.range.title)
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
@@ -88,6 +90,10 @@ struct EnergyDateSelectionCardView: View {
             }
             .disabled(collection.isCurrentPeriod)
             .accessibilityLabel("Nächster Zeitraum")
+            Button { choosingDate = true } label: {
+                Image(systemName: collection.isCustom ? "calendar.circle.fill" : "calendar").frame(width: 32, height: 32)
+            }
+            .accessibilityLabel("Datum wählen")
             if !collection.isCurrentPeriod {
                 Button("Jetzt") { collection.showNow() }
                     .font(.subheadline.weight(.medium))
@@ -97,6 +103,12 @@ struct EnergyDateSelectionCardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .cardSurface(padding: 10)
         .energyCollection(collection)
+        .sheet(isPresented: $choosingDate) {
+            HistoryDatePickerSheet(window: HistoryWindow(start: collection.start, end: collection.end), showsTime: false) { window in
+                // The picker ends a span at the following midnight; the energy period ends on the last day.
+                collection.select(from: window.start, through: window.end.addingTimeInterval(-1))
+            }
+        }
     }
 }
 

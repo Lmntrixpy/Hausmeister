@@ -419,6 +419,25 @@ Frontend selbst.
   folgen den Regeln von Home Assistant. Eingebaute Panels (Übersicht, Beleuchtung, …) halten sich jetzt
   ebenfalls an `show_in_sidebar`.
 
+**ADR-37 – Datumsauswahl für Verläufe, Automationen und Szenen ansehen.**
+- **`HistoryWindow`:** Statt fester Bereiche mit Endzeit gibt es ein Zeitfenster mit Start und Ende, das
+  entweder eine Vorgabe ist (1 Std. … 30 Tage) oder aus dem Datumsdialog kommt. Für einen frei gewählten
+  Zeitraum wählt die App die Statistik-Auflösung nach der Länge (unter 3 Std. Zustandsverlauf, dann
+  5 Minuten, Stunde, Tag, ab gut einem Jahr Monat), damit auch lange Zeiträume schnell laden.
+  „Früher“/„Später“ verschieben um die eigene Länge, nie über jetzt hinaus.
+- **Wo:** Details (mit neuem Logbuch-Abschnitt für denselben Zeitraum), Graph-Detail, Logbuch-Karte
+  (Kalender-Knopf öffnet ein Logbuch mit Zeitraumwahl) und Energie-Zeitraum (nur ganze Tage, da
+  Energiestatistiken stündlich sind).
+- **Automationen/Skripte:** `automation/config` und `script/config`, Szenen über
+  `GET /api/config/scene/config/<id>`. Alle drei verlangen in Home Assistant Admin-Rechte; die App fragt
+  sie nur für Admins an. Andere Nutzer sehen, was im Zustand steht: Modus, letzte Ausführung, bei Szenen
+  die Mitglieder aus dem Attribut `entity_id`. Bearbeiten gibt es bewusst nicht.
+- **Lesbare Schritte:** `HAConfigDescriber` (HACore, testbar) formuliert die verbreiteten Auslöser-,
+  Bedingungs- und Aktionstypen als Satz mit Namen statt IDs, verschachtelte Blöcke (`choose`, `if`,
+  `repeat`, `parallel`, `and`/`or`/`not`) als eingerückte Gruppen. Unbekannte Typen zeigen ihren Namen;
+  die YAML-Ansicht (`HAYAML`) zeigt immer die vollständige Konfiguration. Das Frontend formuliert noch
+  feiner (`describeTrigger`, `describeAction`); das nachzubauen hieße, seine Übersetzungslogik zu kopieren.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

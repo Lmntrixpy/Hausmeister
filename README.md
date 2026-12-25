@@ -70,6 +70,12 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
     ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
     Kamerabild abrufen, Dashboard oder Entität öffnen.
   - **Siri:** Phrasen wie „Führe Gute Nacht mit Hausmeister aus“, auf Deutsch, Englisch und Französisch.
+- **Verlauf mit Datumsauswahl:** In den Details, der Graph-Detailansicht, der Logbuch-Karte und der
+  Energie-Zeitraumauswahl lässt sich ein Tag (auch nur ein Zeitfenster daran) oder ein Zeitraum mit Start
+  und Ende wählen. Die Details zeigen dazu das Logbuch des gewählten Zeitraums.
+- **Automationen, Szenen und Skripte ansehen:** Auslöser, Bedingungen und Aktionen in lesbaren Schritten
+  und als YAML, Szenen mit ihren Entitäten und Zielzuständen. Nur ansehen, nicht bearbeiten; die
+  vollständige Konfiguration liefert Home Assistant nur an Administratoren.
 - **Kamera-Livestreams:** HLS im nativen Player, sonst der MJPEG-Stream von Home Assistant. Live in den
   Kamera-Details (mit Vollbild) und in Bildkarten mit `camera_view: live`.
 - **Seitenleiste anpassen:** Dashboards ausblenden und neu anordnen. Standard sind Reihenfolge und

@@ -11,6 +11,7 @@ struct LogbookCardView: View {
     let card: CardConfig
     @State private var entries: [HALogbookEntry] = []
     @State private var loaded = false
+    @State private var showsHistory = false
 
     var body: some View {
         let entityIDs = Self.entityIDs(card)
@@ -19,7 +20,19 @@ struct LogbookCardView: View {
         let signature = entityIDs.map { context.entities.state($0)?.lastChanged?.timeIntervalSince1970 ?? 0 }
 
         VStack(alignment: .leading, spacing: 8) {
-            if let title = card["title"]?.stringValue { Text(title).font(.headline) }
+            HStack {
+                if let title = card["title"]?.stringValue { Text(title).font(.headline) }
+                Spacer()
+                if !entityIDs.isEmpty {
+                    Button {
+                        showsHistory = true
+                    } label: {
+                        Image(systemName: "calendar")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Älteres Logbuch anzeigen")
+                }
+            }
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 80)
             } else if entries.isEmpty {
@@ -37,6 +50,9 @@ struct LogbookCardView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .cardSurface(padding: 14)
+        .sheet(isPresented: $showsHistory) {
+            LogbookHistorySheet(title: card["title"]?.stringValue, entityIDs: entityIDs, hours: hours)
+        }
         .task(id: "\(entityIDs)|\(hours)|\(signature)|\(context.client.connectionEpoch)") {
             guard !entityIDs.isEmpty else { loaded = true; return }
             if let result = try? await context.client.logbook(entityIDs: entityIDs, start: Date().addingTimeInterval(-hours * 3600)) {
@@ -53,7 +69,7 @@ struct LogbookCardView: View {
     }
 }
 
-private struct LogbookRow: View {
+struct LogbookRow: View {
     @Environment(DashboardContext.self) private var context
     let entry: HALogbookEntry
 
@@ -82,6 +98,81 @@ private struct LogbookRow: View {
                 .foregroundStyle(.tertiary)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The logbook of a time span from the date picker (logbook card and more-info).
+struct LogbookHistorySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String?
+    let entityIDs: [String]
+    @State private var window: HistoryWindow
+
+    init(title: String?, entityIDs: [String], hours: Double) {
+        self.title = title
+        self.entityIDs = entityIDs
+        _window = State(initialValue: HistoryWindow(preset: .closest(hours: hours)))
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section { HistoryRangeControls(window: $window) }
+                LogbookSection(entityIDs: entityIDs, window: window, limit: 500, header: false)
+            }
+            .navigationTitle(title ?? String(localized: "Logbuch"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Logbook entries of a time span, newest first (`logbook/get_events`).
+struct LogbookSection: View {
+    @Environment(DashboardContext.self) private var context
+    let entityIDs: [String]
+    let window: HistoryWindow
+    var limit = 30
+    var header = true
+
+    @State private var entries: [HALogbookEntry] = []
+    @State private var loaded = false
+
+    var body: some View {
+        Section {
+            if !loaded {
+                ProgressView().frame(maxWidth: .infinity)
+            } else if entries.isEmpty {
+                Text("Keine Einträge in diesem Zeitraum").foregroundStyle(.secondary)
+            } else {
+                ForEach(entries.prefix(limit)) { entry in
+                    VStack(alignment: .leading, spacing: 2) {
+                        LogbookRow(entry: entry)
+                        Text(entry.when.formatted(.dateTime.day().month().hour().minute()))
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .padding(.leading, 32)
+                    }
+                }
+                if entries.count > limit {
+                    Text("\(entries.count - limit) weitere Einträge – wähle einen kürzeren Zeitraum.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            if header { Text("Logbuch") }
+        }
+        .task(id: "\(entityIDs)|\(Int(window.start.timeIntervalSince1970))|\(Int(window.end.timeIntervalSince1970 / 60))|\(context.client.connectionEpoch)") {
+            loaded = false
+            let result = (try? await context.client.logbook(entityIDs: entityIDs, start: window.start, end: window.end)) ?? []
+            guard !Task.isCancelled else { return }
+            entries = result.sorted { $0.when > $1.when }
+            loaded = true
+        }
     }
 }
 
