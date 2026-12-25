@@ -32,6 +32,8 @@ final class AppModel {
         func start() {
             client.start()
             dashboards.startSynchronization()
+            // Local push: notifications over this connection while the app runs.
+            MobileAppService.shared.attach(client.connection)
         }
 
         func stop() {
@@ -74,6 +76,7 @@ final class AppModel {
         try dependencies.credentialStore.save(credentials, serverID: server.id)
         serverStore.save(server)
         session?.stop()
+        MobileAppService.shared.signedIn()
         let session = Session(server: server, dependencies: dependencies)
         phase = .signedIn(session)
         session.start()
@@ -92,11 +95,13 @@ final class AppModel {
         await session.client.signOut()
         serverStore.clear()
         WidgetSync.signedOut()
+        MobileAppService.shared.signedOut()
         phase = .onboarding(existing: nil)
     }
 
     func sceneBecameActive() {
         session?.client.resume()
         session?.liveActivities.reload()
+        Task { await MobileAppService.shared.refresh(trigger: .foreground) }
     }
 }

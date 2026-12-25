@@ -18,6 +18,16 @@
 				<string>CA92.1</string>
 			</array>
 		</dict>
+		<!-- Storage sensor of the Home Assistant app: free space, shown to the user in
+		     their own Home Assistant. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>85F4.1</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

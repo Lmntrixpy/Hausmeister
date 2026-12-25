@@ -37,6 +37,7 @@
       "children": [
         { "path": "<PRODUCTS>/Hausmeister.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/HausmeisterWidgets.appex", "id": "3FA77BF430DDE07E00E908C0", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Hausmeister/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/HausmeisterNotifications.appex", "id": "5C1E0A7B31F2A9D400C4B812", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Hausmeister/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     }, {
       "kind": "group",
@@ -44,10 +45,13 @@
       "children": [
         { "path": "Signing.xcconfig" },
         { "path": "Widgets.xcconfig" },
+        { "path": "Notifications.xcconfig" },
       ],
     },
     { "kind": "folder", "path": "Shared", "target-membership": [ "Hausmeister", "HausmeisterWidgets" ] },
     { "kind": "folder", "path": "HausmeisterWidgets", "target-membership": [ "HausmeisterWidgets" ] },
+    { "kind": "folder", "path": "HausmeisterNotifications", "target-membership": [ "HausmeisterNotifications" ] },
+    { "kind": "folder", "path": "NotificationSupport", "target-membership": [ "Hausmeister", "HausmeisterNotifications" ] },
   ],
   "targets": [
     {
@@ -64,6 +68,7 @@
         { "kind": "package", "product-name": "HADashboard" },
         { "kind": "package", "product-name": "HARendering" },
         "HausmeisterWidgets",
+        "HausmeisterNotifications",
       ],
       "build-phases": [
         "compile-sources",
@@ -103,6 +108,9 @@
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
         "INFOPLIST_KEY_NSFaceIDUsageDescription": "Hausmeister nutzt Face ID, um die App und den Kiosk-Modus zu entsperren.",
         "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Hausmeister verbindet sich mit deinem Home-Assistant-Server im lokalen Netzwerk.",
+        "INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription": "Hausmeister meldet deinen Standort an Home Assistant, auch im Hintergrund, damit Automationen wissen, ob du zu Hause bist.",
+        "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "Hausmeister meldet deinen Standort an Home Assistant, damit Automationen wissen, ob du zu Hause bist.",
+        "INFOPLIST_KEY_NSMotionUsageDescription": "Hausmeister meldet Aktivität und Schritte als Sensoren an Home Assistant.",
         "INFOPLIST_KEY_NSSupportsLiveActivities": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
@@ -178,6 +186,51 @@
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "HausmeisterNotifications",
+      "id": "5C1E0A7A31F2A9D400C4B812",
+      "product": "Products/HausmeisterNotifications.appex",
+      "product-type": "app-extension",
+      "specialized-configurations": [
+        { "name": "Debug", "file": "Config/Notifications.xcconfig" },
+        { "name": "Release", "file": "Config/Notifications.xcconfig" },
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "HausmeisterKit",
+          "product-name": "HACore",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "CODE_SIGN_ENTITLEMENTS": "Config/Notifications.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Config/Notifications-Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Hausmeister",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "MARKETING_VERSION": "1.4",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "auto",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "6.0",

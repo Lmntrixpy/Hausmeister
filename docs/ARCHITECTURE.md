@@ -530,3 +530,15 @@ Roh-Zustand (Zustand, wenige Attribute, letzte Änderung) und wird erst in der W
 weder Übersetzungen noch Symbol-Zuordnungen kennen. Ein Test im Server prüft, dass beide Attributlisten
 übereinstimmen.
 
+**ADR – Mobile-App-Integration wie die offizielle App.** Hausmeister registriert sich über
+`/api/mobile_app/registrations` und spricht danach über den Webhook des Geräts (ohne Zugriffstoken, mit
+Nabu-Casa-Cloudhook als Ausweichweg). Protokoll, Sensor-Format und das Lesen von Benachrichtigungen
+(`HAMobileApp`, `HANotification`) liegen in HACore und sind per `swift test` geprüft; die App liefert nur
+Gerätedaten (`DeviceSensors`, `LocationTracker`) und die Darstellung. Sensor-`unique_id`s und Zustände
+folgen der offiziellen App, damit bestehende Automationen weiterlaufen. Verschlüsselung der Webhook-Daten
+(`supports_encryption`) wird nicht genutzt: die Verbindung zum eigenen Server ist ohnehin TLS oder LAN.
+Benachrichtigungen kommen über zwei Wege: „local push“ über den WebSocket (mit Empfangsbestätigung, sonst
+weicht Home Assistant auf Push aus) und `push_url` beim eigenen Push-Server, weil das Relay der offiziellen
+App an deren APNs-Zertifikate gebunden ist. Aktionen brauchen unter iOS registrierte Kategorien; die
+Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteilung erscheint.
+

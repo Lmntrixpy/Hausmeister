@@ -65,6 +65,7 @@ class APNsClient:
         self._key_id = key_id
         self._team_id = team_id
         self.topic = f"{bundle_id}.push-type.liveactivity"
+        self.app_topic = bundle_id
         self._token: tuple[str, float] | None = None
         self._client = httpx.AsyncClient(http2=transport is None, transport=transport, timeout=15)
 
@@ -86,13 +87,24 @@ class APNsClient:
     async def send(
         self, push_token: str, environment: str, payload: dict[str, Any], priority: int
     ) -> APNsResult:
-        url = f"{HOSTS[environment]}/3/device/{push_token}"
-        headers = {
-            "authorization": f"bearer {self.provider_token()}",
+        """A Live Activity update."""
+        return await self.post(push_token, environment, payload, {
             "apns-push-type": "liveactivity",
             "apns-topic": self.topic,
             "apns-priority": str(priority),
-        }
+        })
+
+    async def send_notification(
+        self, push_token: str, environment: str, payload: dict[str, Any], headers: dict[str, str]
+    ) -> APNsResult:
+        """A regular (alert or background) notification to the app."""
+        return await self.post(push_token, environment, payload, {"apns-topic": self.app_topic, **headers})
+
+    async def post(
+        self, push_token: str, environment: str, payload: dict[str, Any], headers: dict[str, str]
+    ) -> APNsResult:
+        url = f"{HOSTS[environment]}/3/device/{push_token}"
+        headers = {"authorization": f"bearer {self.provider_token()}", **headers}
         try:
             response = await self._client.post(url, content=json.dumps(payload, separators=(",", ":")), headers=headers)
         except httpx.HTTPError as error:

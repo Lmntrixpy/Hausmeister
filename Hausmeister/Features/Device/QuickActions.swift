@@ -41,16 +41,6 @@ enum QuickActionManager {
 }
 
 /// Receives quick actions; SwiftUI has no scene API for them.
-final class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        if let item = options.shortcutItem { QuickActionManager.handle(item) }
-        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
-        configuration.delegateClass = QuickActionSceneDelegate.self
-        return configuration
-    }
-}
-
 final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
                      completionHandler: @escaping (Bool) -> Void) {

@@ -16,12 +16,16 @@ struct PrivacyPolicyView: View {
              text: "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation."),
         Part(title: "Auf deinem Gerät",
              text: "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."),
+        Part(title: "Home-Assistant-App",
+             text: "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert."),
+        Part(title: "Push-Server",
+             text: "Benachrichtigungen und Live-Aktivitäten bei geschlossener App laufen über einen Push-Server, den du selbst betreibst, und über den Apple Push Notification Service. Der Push-Server erhält den Inhalt der Benachrichtigungen und Live-Aktivitäten sowie Push-Token deines Geräts. Ohne eingetragenen Push-Server wird nichts davon übertragen."),
         Part(title: "Versionsprüfung",
              text: "Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne Anmeldung die öffentliche Datei version.home-assistant.io/stable.json ab, falls dein Server die Information nicht selbst liefert. Wie bei jedem Webseitenaufruf sieht der Betreiber dabei deine IP-Adresse. Daten über dich oder deinen Server werden nicht mitgeschickt."),
         Part(title: "Inhalte von anderen Anbietern",
              text: "Kartenansichten nutzen Apple Karten. Bild-, Webseiten- und benutzerdefinierte Karten laden Inhalte von den Adressen, die in deinem Dashboard eingetragen sind. Diese Anbieter sehen dabei deine IP-Adresse, und es gelten ihre Datenschutzbestimmungen."),
         Part(title: "Berechtigungen",
-             text: "Die App fragt nur nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen."),
+             text: "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."),
         Part(title: "Kontakt",
              text: "Fragen zum Datenschutz kannst du als Issue im GitHub-Repository des Projekts stellen. Änderungen an dieser Erklärung stehen dort ebenfalls."),
     ]
@@ -29,7 +33,7 @@ struct PrivacyPolicyView: View {
     var body: some View {
         List {
             Section {
-                Text("Stand: 24. Dezember 2026")
+                Text("Stand: 25. Dezember 2026")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

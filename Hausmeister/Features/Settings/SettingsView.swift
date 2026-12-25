@@ -272,6 +272,11 @@ private struct DeviceSettingsSection: View {
     var body: some View {
         Section("Dieses Gerät") {
             NavigationLink {
+                MobileAppSettingsView()
+            } label: {
+                Label("Home-Assistant-App", systemImage: "iphone.radiowaves.left.and.right")
+            }
+            NavigationLink {
                 KioskSettingsView()
             } label: {
                 LabeledContent { Text(kiosk.settings.isEnabled ? "Ein" : "Aus") } label: {

@@ -92,6 +92,75 @@
           }
         }
       }
+    },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister meldet deinen Standort an Home Assistant, auch im Hintergrund, damit Automationen wissen, ob du zu Hause bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister reports your location to Home Assistant, also in the background, so automations know whether you are home."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister transmet ta position à Home Assistant, même en arrière-plan, pour que les automatisations sachent si tu es à la maison."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister meldet deinen Standort an Home Assistant, damit Automationen wissen, ob du zu Hause bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister reports your location to Home Assistant so automations know whether you are home."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister transmet ta position à Home Assistant pour que les automatisations sachent si tu es à la maison."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister meldet Aktivität und Schritte als Sensoren an Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister reports activity and steps to Home Assistant as sensors."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister transmet l’activité et les pas à Home Assistant sous forme de capteurs."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

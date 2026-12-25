@@ -27,6 +27,9 @@ class Config:
     min_interval: float = 2.0
     # Live Activities end after at most 12 hours; registrations are dropped after that.
     max_age_hours: float = 12.0
+    # Address under which Home Assistant reaches this server (for `push_url`); defaults to
+    # the address the app used.
+    public_url: str | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> "Config":
@@ -56,4 +59,5 @@ class Config:
             data_path=Path(env.get("DATA_PATH", "data/registrations.json")),
             min_interval=float(env.get("MIN_PUSH_INTERVAL", "2")),
             max_age_hours=float(env.get("MAX_ACTIVITY_AGE_HOURS", "12")),
+            public_url=env.get("PUBLIC_URL", "").strip() or None,
         )

@@ -1395,6 +1395,29 @@
         }
       }
     },
+    "Abgelehnt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgelehnt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusée"
+          }
+        }
+      }
+    },
     "Abmelden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1786,6 +1809,29 @@
         }
       }
     },
+    "Aktivität und Schritte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivität und Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity and steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité et pas"
+          }
+        }
+      }
+    },
     "Aktualisieren" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2173,6 +2219,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sécurisé"
+          }
+        }
+      }
+    },
+    "Als Gerät in Home Assistant registrieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Gerät in Home Assistant registrieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Register as a device in Home Assistant"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer comme appareil dans Home Assistant"
           }
         }
       }
@@ -3465,6 +3534,10 @@
         }
       }
     },
+    "BSSID" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
     "Band" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3507,6 +3580,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batterie"
+          }
+        }
+      }
+    },
+    "Batteriestand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriestand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery Level"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau de batterie"
+          }
+        }
+      }
+    },
+    "Batteriezustand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteriezustand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery State"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État de la batterie"
           }
         }
       }
@@ -3718,6 +3837,29 @@
         }
       }
     },
+    "Bei geschlossener App" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei geschlossener App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the app is closed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App fermée"
+          }
+        }
+      }
+    },
     "Beim Start öffnen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3737,6 +3879,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir au démarrage"
+          }
+        }
+      }
+    },
+    "Beim Verwenden der App" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Verwenden der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While using the app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque l’app est active"
           }
         }
       }
@@ -3783,6 +3948,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lumières"
+          }
+        }
+      }
+    },
+    "Benachrichtigungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "Benachrichtigungen erlauben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen erlauben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les notifications"
+          }
+        }
+      }
+    },
+    "Benachrichtigungen und Live-Aktivitäten bei geschlossener App laufen über einen Push-Server, den du selbst betreibst, und über den Apple Push Notification Service. Der Push-Server erhält den Inhalt der Benachrichtigungen und Live-Aktivitäten sowie Push-Token deines Geräts. Ohne eingetragenen Push-Server wird nichts davon übertragen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen und Live-Aktivitäten bei geschlossener App laufen über einen Push-Server, den du selbst betreibst, und über den Apple Push Notification Service. Der Push-Server erhält den Inhalt der Benachrichtigungen und Live-Aktivitäten sowie Push-Token deines Geräts. Ohne eingetragenen Push-Server wird nichts davon übertragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications and Live Activities while the app is closed go through a push server you run yourself and Apple Push Notification service. The push server receives the content of notifications and Live Activities and your device’s push tokens. Without a push server set up, none of this is sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications et activités en direct lorsque l’app est fermée passent par un serveur push que tu héberges toi-même et par le service de notifications push d’Apple. Le serveur push reçoit le contenu des notifications et des activités en direct ainsi que les jetons push de ton appareil. Sans serveur push configuré, rien de tout cela n’est transmis."
           }
         }
       }
@@ -3921,6 +4155,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nécessite des valeurs, à exécuter dans Home Assistant"
+          }
+        }
+      }
+    },
+    "Berechtigung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechtigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisation"
           }
         }
       }
@@ -4615,6 +4872,29 @@
         }
       }
     },
+    "Das Gerät wurde in Home Assistant entfernt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gerät wurde in Home Assistant entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device was removed in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’appareil a été supprimé dans Home Assistant."
+          }
+        }
+      }
+    },
     "Das Standard-Blau von iOS, unabhängig vom Home-Assistant-Theme." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5259,25 +5539,25 @@
         }
       }
     },
-    "Die App fragt nur nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen." : {
+    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App fragt nur nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen."
+            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app only asks for local network access, to reach your server at home."
+            "value" : "The app asks for local network access to reach your server at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. iOS only reveals the Wi-Fi name with location access."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’app demande uniquement l’accès au réseau local, pour joindre votre serveur à la maison."
+            "value" : "L’app demande l’accès au réseau local pour joindre ton serveur à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
           }
         }
       }
@@ -5508,6 +5788,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seuls les administrateurs peuvent voir la configuration complète. La modification n’est possible que dans Home Assistant."
+          }
+        }
+      }
+    },
+    "Dienst" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dienst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
           }
         }
       }
@@ -6731,6 +7034,29 @@
         }
       }
     },
+    "Erlaubt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisées"
+          }
+        }
+      }
+    },
     "Erledigt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6980,6 +7306,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adresse externe"
+          }
+        }
+      }
+    },
+    "Falls das Gerät in Home Assistant gelöscht wurde oder nicht mehr reagiert." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls das Gerät in Home Assistant gelöscht wurde oder nicht mehr reagiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the device was deleted in Home Assistant or stopped responding."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si l’appareil a été supprimé dans Home Assistant ou ne répond plus."
           }
         }
       }
@@ -7417,6 +7766,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour les tablettes murales : plein écran sans barre latérale ni barre de navigation. Pour quitter, maintenez le coin supérieur droit pendant deux secondes."
+          }
+        }
+      }
+    },
+    "Für den Gerätetracker und Zonen. Bei größeren Ortswechseln und beim Betreten oder Verlassen einer Zone sendet die App den Standort, auch im Hintergrund; dafür braucht sie „Immer“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für den Gerätetracker und Zonen. Bei größeren Ortswechseln und beim Betreten oder Verlassen einer Zone sendet die App den Standort, auch im Hintergrund; dafür braucht sie „Immer“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the device tracker and zones. The app sends the location on significant moves and when entering or leaving a zone, also in the background; this needs “Always”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour le suivi d’appareil et les zones. L’app envoie la position lors de déplacements importants et à l’entrée ou la sortie d’une zone, même en arrière-plan ; il faut pour cela « Toujours »."
           }
         }
       }
@@ -8778,6 +9150,29 @@
         }
       }
     },
+    "Home-Assistant-App" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home-Assistant-App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Home Assistant"
+          }
+        }
+      }
+    },
     "Horizontaler Schwenkmodus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8866,6 +9261,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir dans le navigateur"
+          }
+        }
+      }
+    },
+    "Immer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours"
           }
         }
       }
@@ -8981,6 +9399,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afficher dans Spotlight"
+          }
+        }
+      }
+    },
+    "In den Einstellungen erlauben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Einstellungen erlauben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow in Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser dans Réglages"
           }
         }
       }
@@ -9142,6 +9583,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maintenant"
+          }
+        }
+      }
+    },
+    "Jetzt aktualisieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt aktualisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
           }
         }
       }
@@ -10545,6 +11009,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 derniers jours"
+          }
+        }
+      }
+    },
+    "Letzter Aktualisierungsauslöser" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Aktualisierungsauslöser"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Update Trigger"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déclencheur de la dernière mise à jour"
           }
         }
       }
@@ -12113,6 +12600,29 @@
         }
       }
     },
+    "Neu registrieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu registrieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Register again"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réenregistrer"
+          }
+        }
+      }
+    },
     "Neu starten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12178,6 +12688,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle fenêtre"
+          }
+        }
+      }
+    },
+    "Nicht angemeldet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angemeldet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not signed in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connecté"
           }
         }
       }
@@ -12362,6 +12895,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personne à la maison"
+          }
+        }
+      }
+    },
+    "Noch nicht gefragt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gefragt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not asked yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore demandée"
           }
         }
       }
@@ -12849,6 +13405,29 @@
         }
       }
     },
+    "Ort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geocoded Location"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position géocodée"
+          }
+        }
+      }
+    },
     "Orten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13263,6 +13842,29 @@
         }
       }
     },
+    "Push-Server fehlt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-Server fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No push server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de serveur push"
+          }
+        }
+      }
+    },
     "Quellcode auf GitHub" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13351,6 +13953,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’état actuel est affiché à droite. Seuls les administrateurs peuvent voir les états cibles de la scène."
+          }
+        }
+      }
+    },
+    "Registriert" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registriert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registered"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré"
           }
         }
       }
@@ -13561,6 +14186,10 @@
           }
         }
       }
+    },
+    "SSID" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
     },
     "Saugleistung" : {
       "extractionState" : "manual",
@@ -13907,6 +14536,29 @@
         }
       }
     },
+    "Schritte" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
+          }
+        }
+      }
+    },
     "Schwenkmodus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14064,6 +14716,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Énergie solaire autoconsommée"
+          }
+        }
+      }
+    },
+    "Senden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer"
           }
         }
       }
@@ -14436,6 +15111,29 @@
         }
       }
     },
+    "Speicher" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage"
+          }
+        }
+      }
+    },
     "Sperren" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14551,25 +15249,25 @@
         }
       }
     },
-    "Stand: 24. Dezember 2026" : {
+    "Stand: 25. Dezember 2026" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stand: 24. Dezember 2026"
+            "value" : "Stand: 25. Dezember 2026"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last updated: December 24, 2026"
+            "value" : "Last updated: December 25, 2026"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernière mise à jour : 24 décembre 2026"
+            "value" : "Mise à jour : 25 décembre 2026"
           }
         }
       }
@@ -14639,6 +15337,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rétablir par défaut"
+          }
+        }
+      }
+    },
+    "Standort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        }
+      }
+    },
+    "Standort senden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standort senden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send location"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer la position"
           }
         }
       }
@@ -14850,6 +15594,52 @@
         }
       }
     },
+    "Stockwerke hinab" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockwerke hinab"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floors Descended"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étages descendus"
+          }
+        }
+      }
+    },
+    "Stockwerke hinauf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockwerke hinauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floors Ascended"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étages montés"
+          }
+        }
+      }
+    },
     "Stopp" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14892,6 +15682,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrêter"
+          }
+        }
+      }
+    },
+    "Strecke" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strecke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
           }
         }
       }
@@ -15996,6 +16809,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion perdue – reconnexion …"
+          }
+        }
+      }
+    },
+    "Verbindungsart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungsart"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection Type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de connexion"
           }
         }
       }
@@ -17219,6 +18055,52 @@
         }
       }
     },
+    "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’app officielle, Hausmeister s’enregistre comme appareil dans ton Home Assistant (désactivable). L’app envoie alors des capteurs de l’appareil comme la batterie, le stockage, le type de connexion et le nom du Wi-Fi, et si tu le souhaites la position, l’activité et les pas, uniquement à ton propre serveur, qui les enregistre comme les données de toute intégration Home Assistant."
+          }
+        }
+      }
+    },
+    "Wie die offizielle App: Dieses Gerät erscheint in Home Assistant unter „Mobile App“ mit Sensoren, Standort (Gerätetracker) und dem Benachrichtigungsdienst." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie die offizielle App: Dieses Gerät erscheint in Home Assistant unter „Mobile App“ mit Sensoren, Standort (Gerätetracker) und dem Benachrichtigungsdienst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like the official app: this device appears in Home Assistant under “Mobile App” with sensors, location (device tracker) and the notification service."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’app officielle : cet appareil apparaît dans Home Assistant sous « Mobile App » avec des capteurs, la position (suivi d’appareil) et le service de notification."
+          }
+        }
+      }
+    },
     "Wie im Home-Assistant-Frontend: die Primärfarbe deines Themes. Ansichten mit eigenem Theme nutzen dessen Farbe." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18066,6 +18948,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière exécution %@"
+          }
+        }
+      }
+    },
+    "Zuletzt gesendet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt gesendet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last sent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier envoi"
           }
         }
       }
@@ -19853,6 +20758,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À propos de Hausmeister"
+          }
+        }
+      }
+    },
+    "Über den Push-Server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über den Push-Server"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Via the push server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Via le serveur push"
           }
         }
       }

@@ -65,6 +65,18 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   - **Sperrbildschirm:** „Anzeige“ (Ring zwischen Minimum und Maximum) und „Details“ (bis zu drei Zustände).
 - **Steuerelemente (iOS 18):** Für Kontrollzentrum, Sperrbildschirm und Aktionstaste: Licht, Schalter,
   Ventilator, Abdeckung, Skript oder Szene, Dashboard, Entität, App öffnen.
+- **Home-Assistant-App (Mobile App):** Wie die offizielle App registriert sich Hausmeister als Gerät in Home
+  Assistant (Einstellungen → Dieses Gerät → Home-Assistant-App):
+  - **Sensoren:** Batteriestand und -zustand, Speicher, Verbindungsart, SSID/BSSID, letzter
+    Aktualisierungsauslöser, auf Wunsch Ort (Adresse), Aktivität, Schritte, Strecke und Stockwerke. Gleiche
+    `unique_id`s und Zustände wie die offizielle App, damit vorhandene Automationen passen.
+  - **Standort:** Gerätetracker über deutliche Ortswechsel und die Zonen aus Home Assistant (Betreten und
+    Verlassen), auch im Hintergrund.
+  - **Benachrichtigungen:** `notify.mobile_app_<gerät>` mit Titel, Untertitel, Ton, Badge, Gruppen, `tag`,
+    Unterbrechungsstufe, Bildern/Videos/Kamerabildern, Aktionen (auch Texteingabe, Ereignis
+    `mobile_app_notification_action`) und Links (`url`, `entityId:`). Befehle `clear_notification`,
+    `request_location_update`, `command_update_sensors`, `update_widgets`. Lokal über die WebSocket-Verbindung,
+    bei geschlossener App über den [Push-Server](PushServer/README.md).
 - **Live-Aktivitäten:** Jede Entität lässt sich aus ihren Details als Live-Aktivität auf Sperrbildschirm und
   Dynamic Island legen: Zustand, Fortschritt (Prozent, Position) und Countdown für Timer und
   Zeitstempel-Sensoren, mit Knöpfen zum Schalten/Ausführen und Aktualisieren. Auch per Kurzbefehl startbar.
@@ -166,11 +178,13 @@ ins Repository.
 ```
 Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding, Siri-Phrasen
 HausmeisterWidgets/          Widget-Erweiterung: Widgets, Steuerelemente und Live-Aktivitäten
+HausmeisterNotifications/    Notification-Service-Erweiterung: Aktionen und Anhänge von Benachrichtigungen
+NotificationSupport/         Benachrichtigungsinhalt, gemeinsam für App und Notification-Erweiterung
 Shared/                      App Intents, App-Entitäten und Live-Aktivitäts-Modell, gehören zu App und Erweiterung
-PushServer/                  Optionaler Push-Server (Python) für Live-Aktivitäten bei geschlossener App
+PushServer/                  Optionaler Push-Server (Python): Benachrichtigungen und Live-Aktivitäten bei geschlossener App
 scripts/update-simulators.sh Baut die App und installiert sie auf allen gestarteten Simulatoren
 Packages/HausmeisterKit/
-  HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen
+  HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen, Mobile-App-Protokoll
   HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine
   HARendering/            SwiftUI-Karten, Karten-Registry, Layouts, Custom-Card-Runtime, Designsystem
 docs/ARCHITECTURE.md      Architekturentscheidungen (ADRs)

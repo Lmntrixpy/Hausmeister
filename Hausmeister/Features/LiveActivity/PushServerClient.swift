@@ -68,6 +68,28 @@ nonisolated enum PushServerClient {
         _ = try await send("POST", path: "v1/live-activities", body: try JSONEncoder().encode(body))
     }
 
+    struct NotificationDevice: Decodable {
+        let notifyToken: String
+        let pushURL: String
+
+        enum CodingKeys: String, CodingKey {
+            case notifyToken = "notify_token"
+            case pushURL = "push_url"
+        }
+    }
+
+    /// Registers the APNs device token for `notify.mobile_app_*`; the answer goes into the
+    /// Mobile App registration (`push_url`, `push_token`).
+    static func registerDevice(deviceID: String, token: Data) async throws -> NotificationDevice {
+        let body: [String: String] = [
+            "device_id": deviceID,
+            "push_token": token.map { String(format: "%02x", $0) }.joined(),
+            "environment": environment,
+        ]
+        let data = try await send("POST", path: "v1/devices", body: try JSONEncoder().encode(body))
+        return try JSONDecoder().decode(NotificationDevice.self, from: data)
+    }
+
     static func unregister(activityID: String) async throws {
         _ = try await send("DELETE", path: "v1/live-activities/\(activityID)", body: nil)
     }

@@ -62,6 +62,19 @@ public struct HARESTClient: Sendable {
         try await rawRequest("api/camera_proxy/\(entityID)")
     }
 
+    /// Downloads a file Home Assistant serves (`/api/camera_proxy/…`, `/media/local/…`,
+    /// `/local/…`) with the user's token. Used for notification attachments.
+    public func download(path: String) async throws -> Data {
+        var trimmed = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        // Signed paths (`?authSig=…`) and other query strings: keep them as they are.
+        var query: [URLQueryItem] = []
+        if let mark = trimmed.firstIndex(of: "?") {
+            query = URLComponents(string: "x:/?" + trimmed[trimmed.index(after: mark)...])?.queryItems ?? []
+            trimmed = String(trimmed[..<mark])
+        }
+        return try await rawRequest(trimmed, query: query)
+    }
+
     /// `GET /api/history/period/<start>` – one array of state changes per entity.
     public func history(
         entityIDs: [String],

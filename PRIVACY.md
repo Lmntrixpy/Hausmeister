@@ -1,6 +1,6 @@
 # Datenschutzerklärung · Privacy Policy
 
-**Hausmeister** – Stand: 24. Dezember 2026 · Last updated: December 24, 2026
+**Hausmeister** – Stand: 25. Dezember 2026 · Last updated: December 25, 2026
 
 *English version below.*
 
@@ -21,6 +21,10 @@ Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiter
 Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den
 Einstellungen abschalten.
 Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles.
+
+**Home-Assistant-App.** Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert.
+
+**Push-Server.** Benachrichtigungen und Live-Aktivitäten bei geschlossener App laufen über einen Push-Server, den du selbst betreibst, und über den Apple Push Notification Service. Der Push-Server erhält den Inhalt der Benachrichtigungen und Live-Aktivitäten sowie Push-Token deines Geräts. Ohne eingetragenen Push-Server wird nichts davon übertragen.
 
 **Versionsprüfung.** Um anzuzeigen, ob deine Home-Assistant-Version aktuell ist, ruft die App ohne
 Anmeldung die öffentliche Datei `version.home-assistant.io/stable.json` ab, falls dein Server die
@@ -55,6 +59,10 @@ the names and icons of your entities with its widget extension on the same devic
 the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the
 credentials; deleting the app removes everything.
 
+**Home Assistant App.** Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data.
+
+**Push server.** Notifications and Live Activities while the app is closed go through a push server you run yourself and Apple Push Notification service. The push server receives the content of notifications and Live Activities and your device’s push tokens. Without a push server set up, none of this is sent.
+
 **Version check.** To show whether your Home Assistant version is up to date, the app fetches the public
 file `version.home-assistant.io/stable.json` without signing in, if your server doesn’t provide this
 itself. As with any website visit, its operator sees your IP address. No data about you or your server is
@@ -64,7 +72,7 @@ sent.
 from the addresses set in your dashboard. These providers see your IP address, and their privacy policies
 apply.
 
-**Permissions.** The app only asks for local network access, to reach your server at home.
+**Permissions.** The app asks for local network access to reach your server at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. iOS only reveals the Wi-Fi name with location access.
 
 **Contact.** You can ask privacy questions as an
 [issue in the GitHub repository](https://github.com/Lmntrixpy/Hausmeister/issues). Changes to this policy
