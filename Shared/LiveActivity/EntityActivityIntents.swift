@@ -26,17 +26,36 @@ nonisolated enum EntityActivityUpdater {
         }
     }
 
+    /// (activity id, entity id) of the running activities.
+    static func activeEntities() -> [(activityID: String, entityID: String)] {
+        Activity<EntityActivityAttributes>.activities
+            .filter { $0.activityState == .active }
+            .map { ($0.id, $0.attributes.entityID) }
+    }
+
+    /// Starts an activity (app process only). Asks for an APNs push token when a push
+    /// server is set up (`pushToken`), so the server can update it while the app is closed.
+    /// Returns the activity's id.
+    @discardableResult
+    static func request(_ entityID: String, content: EntityActivityAttributes.ContentState, pushToken: Bool = usesPush) throws -> String {
+        let attributes = EntityActivityAttributes(entityID: entityID, action: EntityActivityAttributes.action(for: entityID))
+        let activity = try Activity.request(
+            attributes: attributes,
+            content: ActivityContent(state: content, staleDate: nil),
+            pushType: pushToken ? .token : nil
+        )
+        return activity.id
+    }
+
+    /// Same key as `PushServerClient.urlKey` (app target): a push server is set up.
+    static var usesPush: Bool {
+        !(UserDefaults.standard.string(forKey: "pushServerURL")?.trimmingCharacters(in: .whitespaces).isEmpty ?? true)
+    }
+
     /// Reads the entity over REST (the app may not be connected) and updates its activities.
     static func refresh(_ entityID: String) async throws {
-        let catalog = IntentBackend.catalog
         let state = try await IntentBackend.state(entityID)
-        let content = EntityActivityAttributes.ContentState(
-            entityID: entityID,
-            state: state,
-            displayState: IntentBackend.displayState(state, catalog: catalog),
-            icon: catalog.entity(entityID)?.icon
-        )
-        await update(entityID, content: content)
+        await update(entityID, content: EntityActivityAttributes.ContentState(state))
     }
 }
 

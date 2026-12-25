@@ -5098,6 +5098,29 @@
         }
       }
     },
+    "Der Push-Server antwortet mit Status %lld." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Push-Server antwortet mit Status %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The push server responded with status %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur push a répondu avec le statut %lld."
+          }
+        }
+      }
+    },
     "Der Server bietet keine Anmeldemethode an." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9307,6 +9330,29 @@
         }
       }
     },
+    "Kein Push-Server eingerichtet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Push-Server eingerichtet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No push server set up."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun serveur push configuré."
+          }
+        }
+      }
+    },
     "Kein Typ" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9970,6 +10016,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune des conditions remplie"
+          }
+        }
+      }
+    },
+    "Keine gültige Adresse." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine gültige Adresse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a valid address."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse non valide."
           }
         }
       }
@@ -10779,6 +10848,29 @@
         }
       }
     },
+    "Live-Aktivitäten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivitäten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activités en direct"
+          }
+        }
+      }
+    },
     "Live-Aktivitäten sind für Hausmeister in den Einstellungen deaktiviert." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11515,6 +11607,29 @@
         }
       }
     },
+    "Mit einem Push-Server aktualisieren sich Live-Aktivitäten auch, wenn Hausmeister geschlossen ist. Leer lassen, um sie nur aus der App zu aktualisieren. Einrichtung: PushServer/README.md im Repository." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem Push-Server aktualisieren sich Live-Aktivitäten auch, wenn Hausmeister geschlossen ist. Leer lassen, um sie nur aus der App zu aktualisieren. Einrichtung: PushServer/README.md im Repository."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a push server, Live Activities stay up to date even when Hausmeister is closed. Leave empty to update them from the app only. Setup: PushServer/README.md in the repository."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec un serveur push, les activités en direct restent à jour même lorsque Hausmeister est fermé. Laisser vide pour les mettre à jour uniquement depuis l’app. Configuration : PushServer/README.md dans le dépôt."
+          }
+        }
+      }
+    },
     "Mit vorherigem Zeitraum vergleichen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12136,6 +12251,29 @@
         }
       }
     },
+    "Nicht verbunden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verbunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non connecté"
+          }
+        }
+      }
+    },
     "Nicht verfügbar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12316,6 +12454,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visible uniquement par les administrateurs."
+          }
+        }
+      }
+    },
+    "Nur in der App" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the app only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans l’app uniquement"
           }
         }
       }
@@ -13052,6 +13213,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nettoyage localisé"
+          }
+        }
+      }
+    },
+    "Push-Server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-Server"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur push"
+          }
+        }
+      }
+    },
+    "Push-Server erreichbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-Server erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push server reachable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur push accessible"
           }
         }
       }
@@ -15747,6 +15954,29 @@
         }
       }
     },
+    "Verbindung prüfen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check connection"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier la connexion"
+          }
+        }
+      }
+    },
     "Verbindung unterbrochen – verbinde erneut …" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17472,6 +17702,29 @@
         }
       }
     },
+    "Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Der Push-Server hält ihn aktuell, auch wenn Hausmeister geschlossen ist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Der Push-Server hält ihn aktuell, auch wenn Hausmeister geschlossen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the state on the Lock Screen and in the Dynamic Island. The push server keeps it up to date even when Hausmeister is closed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’état sur l’écran verrouillé et dans la Dynamic Island. Le serveur push le tient à jour même lorsque Hausmeister est fermé."
+          }
+        }
+      }
+    },
     "Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Er wird aktualisiert, solange Hausmeister verbunden ist." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18600,6 +18853,10 @@
       }
     },
     "http://192.168.1.10:8123" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "http://homeassistant.local:8787" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
     },

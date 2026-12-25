@@ -22,16 +22,10 @@ struct StartEntityActivityIntent: LiveActivityIntent {
             try await EntityActivityUpdater.refresh(entityID)
             return .result()
         }
-        let catalog = IntentBackend.catalog
         let state = try await IntentBackend.state(entityID)
-        let content = EntityActivityAttributes.ContentState(
-            entityID: entityID,
-            state: state,
-            displayState: IntentBackend.displayState(state, catalog: catalog),
-            icon: catalog.entity(entityID)?.icon
-        )
-        let attributes = EntityActivityAttributes(entityID: entityID, action: EntityActivityAttributes.action(for: entityID))
-        _ = try Activity.request(attributes: attributes, content: ActivityContent(state: content, staleDate: nil), pushType: nil)
+        let activityID = try EntityActivityUpdater.request(entityID, content: EntityActivityAttributes.ContentState(state))
+        // The app may be suspended right after the Shortcut: register the token now.
+        if PushServerClient.isConfigured { await PushServerClient.registerFirstToken(activityID: activityID) }
         return .result()
     }
 }

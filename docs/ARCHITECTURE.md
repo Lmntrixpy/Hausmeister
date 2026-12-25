@@ -519,3 +519,14 @@ Entity-Updates treffen weiterhin nur die betroffene Karte (ADR zur Entity-Synchr
   (Schlüssel, Strings, Zahlen, Schlüsselwörter, Jinja-Vorlagen, Block-Strings). Die Farben sind die des
   Xcode-Standard-Themes hell/dunkel. Block-Strings rückt der Emitter jetzt korrekt unter ihrem Schlüssel ein.
 
+**ADR – Live-Aktivitäten mit eigenem Push-Server.** Die App aktualisiert Live-Aktivitäten aus dem
+WebSocket, solange sie läuft. Für die Zeit danach gibt es `PushServer/`, einen kleinen eigenständigen
+Dienst (Python, aiohttp, HTTP/2 zu APNs), statt einer Home-Assistant-Integration: er braucht keinen
+Neustart von Home Assistant und lässt sich unabhängig testen und betreiben. Die App registriert pro
+Aktivität deren APNs-Token; authentifiziert wird mit dem Home-Assistant-Zugriffstoken der App, das der
+Server bei Home Assistant prüft, sodass es kein zweites Geheimnis gibt. Der Inhalt der Aktivität ist der
+Roh-Zustand (Zustand, wenige Attribute, letzte Änderung) und wird erst in der Widget-Erweiterung mit
+Übersetzungen und Symbolen der App formuliert. So senden App und Server dasselbe JSON, und der Server muss
+weder Übersetzungen noch Symbol-Zuordnungen kennen. Ein Test im Server prüft, dass beide Attributlisten
+übereinstimmen.
+

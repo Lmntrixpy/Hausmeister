@@ -5,8 +5,10 @@ import SwiftUI
 
 /// Starts and ends entity Live Activities and keeps them current from the live connection:
 /// every `state_changed` the app receives for a followed entity updates its activity.
-/// While the app is suspended the activity keeps its last value (and timers keep counting
-/// down); its refresh button fetches the current state.
+/// With a push server configured (`PushServerClient`), each activity also gets an APNs
+/// push token that is registered there, so the server keeps it current while the app is
+/// suspended or closed. Without one, the activity keeps its last value (timers keep
+/// counting down) until the app runs again or its refresh button is used.
 @MainActor
 @Observable
 final class LiveActivityController {
@@ -26,7 +28,8 @@ final class LiveActivityController {
     private(set) var runningIDs: Set<String> = []
     @ObservationIgnored private let client: HomeAssistantClient
     @ObservationIgnored private var observed: Set<String> = []
-    @ObservationIgnored private var stateTasks: [String: Task<Void, Never>] = [:]
+    /// Per activity: follows its lifecycle (and push tokens).
+    @ObservationIgnored private var trackingTasks: [String: Task<Void, Never>] = [:]
 
     init(client: HomeAssistantClient) {
         self.client = client
@@ -40,17 +43,13 @@ final class LiveActivityController {
     func start(_ entityID: String) throws {
         guard areEnabled else { throw StartError.disabled }
         guard !isRunning(entityID) else { return }
-        let attributes = EntityActivityAttributes(entityID: entityID, action: EntityActivityAttributes.action(for: entityID))
+        let content = content(for: entityID)
         do {
-            let activity = try Activity.request(
-                attributes: attributes,
-                content: ActivityContent(state: content(for: entityID), staleDate: nil),
-                pushType: nil
-            )
-            track(activity)
+            try EntityActivityUpdater.request(entityID, content: content)
         } catch {
             throw StartError.failed(error.localizedDescription)
         }
+        reload()
     }
 
     func stop(_ entityID: String) {
@@ -60,13 +59,13 @@ final class LiveActivityController {
     }
 
     /// Picks up activities started earlier (previous launch, Shortcuts) and brings them up
-    /// to date; called at start and whenever the app becomes active.
+    /// to date; called at start, after starting one, and whenever the app becomes active.
     func reload() {
-        let active = Activity<EntityActivityAttributes>.activities.filter { $0.activityState == .active }
-        runningIDs = Set(active.map(\.attributes.entityID))
-        for activity in active {
-            track(activity)
-            push(activity.attributes.entityID)
+        let active = EntityActivityUpdater.activeEntities()
+        runningIDs = Set(active.map(\.entityID))
+        for (activityID, entityID) in active {
+            track(activityID: activityID, entityID: entityID)
+            push(entityID)
         }
     }
 
@@ -77,23 +76,18 @@ final class LiveActivityController {
 
     // MARK: - Updates
 
-    private func track(_ activity: Activity<EntityActivityAttributes>) {
-        let entityID = activity.attributes.entityID
+    private func track(activityID: String, entityID: String) {
         runningIDs.insert(entityID)
         observe(entityID)
-        guard stateTasks[activity.id] == nil else { return }
-        let activityID = activity.id
-        // Ended or dismissed on the Lock Screen: stop following the entity.
-        stateTasks[activityID] = Task { [weak self] in
-            for await state in activity.activityStateUpdates where state != .active {
-                self?.activityEnded(activityID, entityID: entityID)
-                return
-            }
+        guard trackingTasks[activityID] == nil else { return }
+        trackingTasks[activityID] = Task { [weak self] in
+            await EntityActivityTracking.follow(activityID: activityID)
+            self?.activityEnded(activityID, entityID: entityID)
         }
     }
 
     private func activityEnded(_ activityID: String, entityID: String) {
-        stateTasks[activityID] = nil
+        trackingTasks[activityID] = nil
         if EntityActivityUpdater.activities(for: entityID).isEmpty { runningIDs.remove(entityID) }
     }
 
@@ -107,7 +101,6 @@ final class LiveActivityController {
     private func register(_ entityID: String) {
         withObservationTracking {
             _ = client.entities.state(entityID)
-            _ = client.translations
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -129,11 +122,23 @@ final class LiveActivityController {
     }
 
     private func content(for entityID: String) -> EntityActivityAttributes.ContentState {
-        let state = client.entities.state(entityID)
-        return EntityActivityAttributes.ContentState(
-            entityID: entityID,
-            state: state,
-            displayState: state.map(client.displayState)
-        )
+        EntityActivityAttributes.ContentState(client.entities.state(entityID))
+    }
+}
+
+/// Lifecycle of one activity, off the main actor (`Activity` is not `Sendable`, so it is
+/// looked up by id here rather than passed around).
+nonisolated enum EntityActivityTracking {
+    /// Registers push tokens (when a push server is set up) until the activity ends, then
+    /// unregisters it. Returns when the activity is no longer active.
+    static func follow(activityID: String) async {
+        guard let activity = Activity<EntityActivityAttributes>.activities.first(where: { $0.id == activityID }) else { return }
+        let push = PushServerClient.isConfigured
+        let tokens: Task<Void, Never>? = push ? Task { await PushServerClient.followPushTokens(activityID: activityID) } : nil
+        if activity.activityState == .active {
+            for await state in activity.activityStateUpdates where state != .active { break }
+        }
+        tokens?.cancel()
+        if push { try? await PushServerClient.unregister(activityID: activityID) }
     }
 }

@@ -266,6 +266,7 @@ private struct DeviceSettingsSection: View {
     @Environment(KioskController.self) private var kiosk
     @Environment(AppLockController.self) private var appLock
     @AppStorage(HASpotlightEntry.storageKey) private var spotlight = true
+    @AppStorage(PushServerClient.urlKey) private var pushServerURL = ""
     let client: HomeAssistantClient
 
     var body: some View {
@@ -288,6 +289,13 @@ private struct DeviceSettingsSection: View {
                 QuickActionsSettingsView(client: client)
             } label: {
                 Label("Schnellaktionen", systemImage: "square.grid.2x2")
+            }
+            NavigationLink {
+                LiveActivitySettingsView()
+            } label: {
+                LabeledContent { Text(pushServerURL.isEmpty ? "Nur in der App" : "Push-Server") } label: {
+                    Label("Live-Aktivitäten", systemImage: "platter.filled.top.iphone")
+                }
             }
             NavigationLink {
                 SpotlightSettingsView()

@@ -6,6 +6,7 @@ struct LiveActivitySection: View {
     let controller: LiveActivityController
     let entityID: String
     @State private var error: String?
+    @AppStorage(PushServerClient.urlKey) private var pushServerURL = ""
 
     var body: some View {
         Section {
@@ -26,8 +27,10 @@ struct LiveActivitySection: View {
         } footer: {
             if let error {
                 Text(error).foregroundStyle(.red)
-            } else {
+            } else if pushServerURL.isEmpty {
                 Text("Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Er wird aktualisiert, solange Hausmeister verbunden ist.")
+            } else {
+                Text("Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Der Push-Server hält ihn aktuell, auch wenn Hausmeister geschlossen ist.")
             }
         }
     }

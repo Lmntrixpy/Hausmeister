@@ -110,9 +110,9 @@ struct MainView: View {
         }
         .navigationSplitViewStyle(.balanced)
         // Outside the .sheet modifiers, so entity details opened from widgets get it too.
-        .environment(\.moreInfoAccessory) { [liveActivities = session.liveActivities] entityID in
+        .environment(\.moreInfoAccessory, MoreInfoAccessory(id: session.id.uuidString) { [liveActivities = session.liveActivities] entityID in
             AnyView(LiveActivitySection(controller: liveActivities, entityID: entityID))
-        }
+        })
         .focusedSceneValue(\.mainCommands, MainCommandActions(
             dashboards: session.dashboards.sidebar.visible.map { .init(id: $0.urlPath, title: $0.title) },
             selection: selection,

@@ -68,6 +68,7 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Live-Aktivitäten:** Jede Entität lässt sich aus ihren Details als Live-Aktivität auf Sperrbildschirm und
   Dynamic Island legen: Zustand, Fortschritt (Prozent, Position) und Countdown für Timer und
   Zeitstempel-Sensoren, mit Knöpfen zum Schalten/Ausführen und Aktualisieren. Auch per Kurzbefehl startbar.
+  Mit dem optionalen [Push-Server](PushServer/README.md) bleiben sie auch bei geschlossener App aktuell.
 - **Kurzbefehle und Siri:**
   - **Aktionen:** Gerät schalten, Helligkeit, Temperatur, Abdeckung, Schloss, Skript/Szene/Automation
     ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
@@ -165,7 +166,9 @@ ins Repository.
 ```
 Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding, Siri-Phrasen
 HausmeisterWidgets/          Widget-Erweiterung: Widgets, Steuerelemente und Live-Aktivitäten
-Shared/                      App Intents und App-Entitäten, gehören zu App und Erweiterung
+Shared/                      App Intents, App-Entitäten und Live-Aktivitäts-Modell, gehören zu App und Erweiterung
+PushServer/                  Optionaler Push-Server (Python) für Live-Aktivitäten bei geschlossener App
+scripts/update-simulators.sh Baut die App und installiert sie auf allen gestarteten Simulatoren
 Packages/HausmeisterKit/
   HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen
   HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine
@@ -186,8 +189,9 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
   Strategien aus Erweiterungen (`custom:…`) zeigen einen Hinweis.
 - Energie: Gruppierung nach Etagen im Sankey und die Kombinieren-Option der Zeitraumauswahl fehlen; das
   Verteilungsdiagramm ist vereinfacht.
-- Live-Aktivitäten werden ohne Push-Server aktualisiert: solange die App verbunden ist sofort, sonst über den
-  Aktualisieren-Knopf (Timer-Countdowns laufen trotzdem weiter).
+- Live-Aktivitäten aktualisiert die App, solange sie verbunden ist. Ist sie geschlossen, braucht es den
+  eigenen Push-Server ([`PushServer/`](PushServer/README.md), mit eigenem APNs-Schlüssel); ohne ihn bleibt
+  der letzte Stand stehen, bis die App läuft oder der Aktualisieren-Knopf gedrückt wird.
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
   angezeigt.
 

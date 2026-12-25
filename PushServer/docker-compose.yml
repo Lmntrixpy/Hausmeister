@@ -1,0 +1,11 @@
+services:
+  hausmeister-push:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./data:/data
+      # Your APNs key (never commit it): APNS_KEY_PATH=/run/secrets/apns.p8
+      - ./AuthKey.p8:/run/secrets/apns.p8:ro

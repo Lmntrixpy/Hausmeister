@@ -76,7 +76,7 @@ struct MoreInfoContent: View {
                     }
                 }
                 if let accessory, state != nil {
-                    accessory(entityID)
+                    accessory.content(entityID)
                 }
                 if Self.hasHistory(domain) {
                     Section("Verlauf") {
@@ -146,5 +146,19 @@ public struct EntityDetailsSheet: View {
 extension EnvironmentValues {
     /// Extra section the app adds to every entity's details (e.g. "Als Live-Aktivität
     /// anzeigen"), so the package stays free of app-only frameworks.
-    @Entry public var moreInfoAccessory: (@MainActor @Sendable (String) -> AnyView)? = nil
+    @Entry public var moreInfoAccessory: MoreInfoAccessory? = nil
+}
+
+/// A section for the entity details; compared by `id` (closures are not comparable, and
+/// SwiftUI would otherwise treat every update as a change).
+public struct MoreInfoAccessory: Equatable, Sendable {
+    let id: String
+    let content: @MainActor @Sendable (String) -> AnyView
+
+    public init(id: String, content: @escaping @MainActor @Sendable (String) -> AnyView) {
+        self.id = id
+        self.content = content
+    }
+
+    public static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
 }

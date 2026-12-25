@@ -4,6 +4,10 @@
 <dict>
 	<!-- Shared by app and widget extension: server configuration, widget catalogue and
 	     (as Keychain access group) the credentials. -->
+	<!-- APNs for Live Activity updates from the optional push server (PushServer/).
+	     Automatic signing switches to "production" for distribution builds. -->
+	<key>aps-environment</key>
+	<string>development</string>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>$(HAUSMEISTER_APP_GROUP)</string>

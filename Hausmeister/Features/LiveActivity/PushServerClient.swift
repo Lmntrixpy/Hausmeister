@@ -1,0 +1,133 @@
+import ActivityKit
+import Foundation
+import HACore
+import os
+
+/// Talks to the optional Hausmeister push server (`PushServer/`), which updates Live
+/// Activities over APNs while the app is closed. The app registers each activity's push
+/// token there; the server authenticates the request with the user's Home Assistant
+/// access token (it asks Home Assistant whether the token is valid), so no extra secret
+/// is needed.
+nonisolated enum PushServerClient {
+    static let urlKey = "pushServerURL"
+
+    /// Configured server, e.g. `http://homeassistant.local:8787`. Empty: no push server.
+    static var baseURL: URL? {
+        guard let text = UserDefaults.standard.string(forKey: urlKey)?.trimmingCharacters(in: .whitespaces),
+              !text.isEmpty, let url = URL(string: text), url.scheme == "http" || url.scheme == "https" else { return nil }
+        return url
+    }
+
+    static var isConfigured: Bool { baseURL != nil }
+
+    /// APNs environment of this build: debug builds use the sandbox.
+    static var environment: String {
+        #if DEBUG
+        "development"
+        #else
+        "production"
+        #endif
+    }
+
+    struct Health: Decodable {
+        let status: String
+        let homeAssistant: String
+        let activities: Int
+
+        enum CodingKeys: String, CodingKey {
+            case status, activities
+            case homeAssistant = "home_assistant"
+        }
+    }
+
+    enum ServerError: LocalizedError {
+        case notConfigured
+        case http(Int)
+
+        var errorDescription: String? {
+            switch self {
+            case .notConfigured: String(localized: "Kein Push-Server eingerichtet.")
+            case .http(let status): String(localized: "Der Push-Server antwortet mit Status \(status).")
+            }
+        }
+    }
+
+    static func health(baseURL: URL) async throws -> Health {
+        let (data, response) = try await URLSession.shared.data(from: baseURL.appending(path: "v1/health"))
+        try check(response)
+        return try JSONDecoder().decode(Health.self, from: data)
+    }
+
+    static func register(activityID: String, entityID: String, token: Data) async throws {
+        let body: [String: String] = [
+            "activity_id": activityID,
+            "entity_id": entityID,
+            "push_token": token.map { String(format: "%02x", $0) }.joined(),
+            "environment": environment,
+        ]
+        _ = try await send("POST", path: "v1/live-activities", body: try JSONEncoder().encode(body))
+    }
+
+    static func unregister(activityID: String) async throws {
+        _ = try await send("DELETE", path: "v1/live-activities/\(activityID)", body: nil)
+    }
+
+    static func activity(_ activityID: String) -> Activity<EntityActivityAttributes>? {
+        Activity<EntityActivityAttributes>.activities.first { $0.id == activityID }
+    }
+
+    /// Registers the activity's push token now and whenever the system rotates it.
+    /// Returns when the activity ends (or the task is cancelled).
+    static func followPushTokens(activityID: String) async {
+        guard let activity = activity(activityID) else { return }
+        let entityID = activity.attributes.entityID
+        for await token in activity.pushTokenUpdates {
+            do {
+                try await register(activityID: activityID, entityID: entityID, token: token)
+            } catch {
+                HALog.entities.error("Push registration failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    /// Waits (briefly) for the first push token and registers it; for activities started
+    /// by a Shortcut, where the app may be suspended right afterwards.
+    static func registerFirstToken(activityID: String, timeout: Duration = .seconds(5)) async {
+        let token: Data? = await withTaskGroup(of: Data?.self) { group in
+            group.addTask {
+                guard let activity = activity(activityID) else { return nil }
+                for await token in activity.pushTokenUpdates { return token }
+                return nil
+            }
+            group.addTask {
+                try? await Task.sleep(for: timeout)
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+        guard let token, let entityID = activity(activityID)?.attributes.entityID else { return }
+        try? await register(activityID: activityID, entityID: entityID, token: token)
+    }
+
+    private static func send(_ method: String, path: String, body: Data?) async throws -> Data {
+        guard let baseURL else { throw ServerError.notConfigured }
+        let session = try await HAExtensionSession.current()
+        let accessToken = try await session.auth.accessToken(forceRefresh: false)
+        var request = URLRequest(url: baseURL.appending(path: path))
+        request.httpMethod = method
+        request.httpBody = body
+        request.timeoutInterval = 15
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        try check(response)
+        return data
+    }
+
+    private static func check(_ response: URLResponse) throws {
+        guard let http = response as? HTTPURLResponse else { return }
+        guard (200..<300).contains(http.statusCode) else { throw ServerError.http(http.statusCode) }
+    }
+}

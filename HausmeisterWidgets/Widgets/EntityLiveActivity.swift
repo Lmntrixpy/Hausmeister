@@ -8,13 +8,13 @@ import WidgetKit
 struct EntityLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: EntityActivityAttributes.self) { context in
-            ActivityLockScreenView(attributes: context.attributes, state: context.state)
+            ActivityLockScreenView(attributes: context.attributes, state: present(context))
                 .padding(16)
                 .activityBackgroundTint(nil)
                 .widgetURL(context.attributes.detailsURL)
         } dynamicIsland: { context in
             let attributes = context.attributes
-            let state = context.state
+            let state = present(context)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     ActivityBadge(attributes: attributes, state: state, size: 44)
@@ -61,9 +61,26 @@ struct EntityLiveActivity: Widget {
     }
 }
 
+/// Words the raw state like the app does; the catalogue (names, translations) is read
+/// from the App Group once per process and refreshed after a minute.
+private func present(_ context: ActivityViewContext<EntityActivityAttributes>) -> EntityActivityPresentation {
+    EntityActivityPresentation(entityID: context.attributes.entityID, content: context.state, catalog: ActivityCatalogCache.catalog)
+}
+
+private enum ActivityCatalogCache {
+    nonisolated(unsafe) private static var cached: (catalog: HAWidgetCatalog, loaded: Date)?
+
+    static var catalog: HAWidgetCatalog {
+        if let cached, cached.loaded.timeIntervalSinceNow > -60 { return cached.catalog }
+        let catalog = HAWidgetCatalogStore().load() ?? .empty
+        cached = (catalog, .now)
+        return catalog
+    }
+}
+
 /// Colour of the activity: warm for lights that are on, the accent colour for other "on"
 /// entities, secondary otherwise (as the widgets do).
-nonisolated func activityColor(_ attributes: EntityActivityAttributes, _ state: EntityActivityAttributes.ContentState) -> Color {
+nonisolated func activityColor(_ attributes: EntityActivityAttributes, _ state: EntityActivityPresentation) -> Color {
     guard state.isAvailable else { return .secondary }
     if state.countdownEnd != nil { return .orange }
     guard state.isOn else { return .secondary }
@@ -77,7 +94,7 @@ nonisolated func activityColor(_ attributes: EntityActivityAttributes, _ state: 
 
 private struct ActivityLockScreenView: View {
     let attributes: EntityActivityAttributes
-    let state: EntityActivityAttributes.ContentState
+    let state: EntityActivityPresentation
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -110,7 +127,7 @@ private struct ActivityLockScreenView: View {
 
 /// The state, or a live countdown for running timers.
 private struct ActivityValueText: View {
-    let state: EntityActivityAttributes.ContentState
+    let state: EntityActivityPresentation
     var compact = false
 
     var body: some View {
@@ -128,7 +145,7 @@ private struct ActivityValueText: View {
 
 private struct ActivityBadge: View {
     let attributes: EntityActivityAttributes
-    let state: EntityActivityAttributes.ContentState
+    let state: EntityActivityPresentation
     let size: CGFloat
 
     var body: some View {
@@ -147,7 +164,7 @@ private struct ActivityBadge: View {
 /// updates the activity with the server's new state.
 private struct ActivityButtons: View {
     let attributes: EntityActivityAttributes
-    let state: EntityActivityAttributes.ContentState
+    let state: EntityActivityPresentation
 
     var body: some View {
         HStack(spacing: 8) {
