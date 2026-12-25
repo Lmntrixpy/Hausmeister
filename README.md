@@ -72,6 +72,7 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   - **Durchsuchen:** Szenen und Skripte, Bereiche und Suche über alle Entitäten.
   - **Komplikationen:** Zustand einer Entität (rund, Ecke, Zeile, rechteckig; die Watch-Favoriten stehen im
     Zifferblatt-Editor zur Auswahl), die ersten drei Favoriten im Smart Stack und ein Symbol zum Öffnen der App.
+    Ab watchOS 11 schalten die runde und die rechteckige Komplikation sowie die Favoriten per Tippen.
 - **Steuerelemente (iOS 18):** Für Kontrollzentrum, Sperrbildschirm und Aktionstaste: Licht, Schalter,
   Ventilator, Abdeckung, Skript oder Szene, Dashboard, Entität, App öffnen.
 - **Home-Assistant-App (Mobile App):** Wie die offizielle App registriert sich Hausmeister als Gerät in Home

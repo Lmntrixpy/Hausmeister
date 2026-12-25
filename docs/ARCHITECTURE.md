@@ -569,4 +569,10 @@ Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteil
   Lesen. Werte holt die Erweiterung selbst per REST, alle 15 Minuten und nach jeder Aktion in der App.
   watchOS bietet konfigurierbare Komplikationen im Zifferblatt-Editor als fertige Auswahl an
   (`recommendations()`): eine je Favorit, neu berechnet, wenn sich Favoriten oder Katalog ändern. Tippen
-  öffnet über `hausmeister://entity/<id>` die Details; geschaltet wird bewusst nicht vom Zifferblatt aus.
+  öffnet über `hausmeister://entity/<id>` die Details.
+- **Schalten aus Komplikationen (watchOS 11+):** Rund und rechteckig sind `Button(intent:)` mit
+  `ComplicationActionIntent` (läuft in der Erweiterung, wartet 600 ms auf den neuen Zustand, danach lädt
+  WidgetKit neu). Es gilt die Tipp-Regel der Watch-App, Schlösser öffnen nur die Details. Das
+  Favoriten-Widget ist eine `AccessoryWidgetGroup` mit drei Knöpfen. Ecke und Zeile bleiben Links. Unter
+  watchOS 10 sind alle Komplikationen Links. Im Smart Stack schalten die Knöpfe zuverlässig; auf
+  Zifferblättern öffnet watchOS je nach Version stattdessen die App (`widgetURL` bleibt deshalb gesetzt).

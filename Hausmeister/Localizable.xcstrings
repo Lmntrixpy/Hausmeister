@@ -5999,25 +5999,25 @@
         }
       }
     },
-    "Die ersten drei Watch-Favoriten." : {
+    "Die ersten drei Watch-Favoriten. Tippen schaltet oder führt aus." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die ersten drei Watch-Favoriten."
+            "value" : "Die ersten drei Watch-Favoriten. Tippen schaltet oder führt aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first three watch favourites."
+            "value" : "The first three watch favourites. Tap to switch or run."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les trois premiers favoris de la montre."
+            "value" : "Les trois premiers favoris de la montre. Touchez pour activer ou exécuter."
           }
         }
       }
@@ -6984,6 +6984,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entité introuvable"
+          }
+        }
+      }
+    },
+    "Entität schalten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entität schalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch entity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer l’entité"
           }
         }
       }
@@ -19757,6 +19780,29 @@
         }
       }
     },
+    "Zustand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "State"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État"
+          }
+        }
+      }
+    },
     "Zustand abfragen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19803,25 +19849,25 @@
         }
       }
     },
-    "Zustand einer Entität. Tippen öffnet die Details." : {
+    "Zustand einer Entität. Tippen schaltet oder führt aus, sonst öffnen sich die Details." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zustand einer Entität. Tippen öffnet die Details."
+            "value" : "Zustand einer Entität. Tippen schaltet oder führt aus, sonst öffnen sich die Details."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The state of an entity. Tap to open the details."
+            "value" : "The state of an entity. Tap to switch or run it, otherwise the details open."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’état d’une entité. Touchez pour ouvrir les détails."
+            "value" : "L’état d’une entité. Touchez pour l’activer ou l’exécuter, sinon les détails s’ouvrent."
           }
         }
       }

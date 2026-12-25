@@ -20,14 +20,25 @@ struct HausmeisterWatchWidgets: WidgetBundle {
 
 /// One entity as a complication shows it.
 nonisolated struct ComplicationItem: Hashable {
+    enum Kind: Hashable { case switchable, runnable, display }
+
     let id: String
     let name: String
     let symbol: String
     let stateText: String
     let isActive: Bool
     let isAvailable: Bool
+    let kind: Kind
+    /// Current state, so the intent picks the right service (`IntentActions.toggle`).
+    let state: String?
 
     var url: URL { HADeepLink.entity(id).url }
+
+    /// What a tap does on watchOS 11+, or nil when it only opens the details.
+    var intent: ComplicationActionIntent? {
+        guard isAvailable, kind != .display else { return nil }
+        return ComplicationActionIntent(entityID: id, currentState: state)
+    }
 }
 
 nonisolated enum ComplicationStatus: Hashable {
@@ -39,6 +50,18 @@ nonisolated enum ComplicationData {
     /// Domains whose "active" state is just "has a value": shown untinted.
     static let neutralDomains: Set<String> = ["sensor", "weather", "sun", "number", "input_number", "input_select", "select",
                                               "input_text", "text", "event", "button", "input_button", "scene"]
+
+    /// The watch app's rule: only domains where a tap clearly means "switch", without locks
+    /// (a stray tap on the wrist must not unlock a door).
+    static let tapToggleDomains: Set<String> = ["light", "switch", "input_boolean", "fan", "cover", "valve", "siren",
+                                                "humidifier", "group", "automation"]
+
+    static func kind(of entityID: String) -> ComplicationItem.Kind {
+        let domain = HAEntityID.domain(of: entityID)
+        if tapToggleDomains.contains(domain) { return .switchable }
+        if IntentActions.runnableDomains.contains(domain) { return .runnable }
+        return .display
+    }
 
     static var catalog: HAWidgetCatalog { HAWidgetCatalogStore().load() ?? .empty }
     static var favorites: [String] { HASharedContainer.defaults.stringArray(forKey: favoritesKey) ?? [] }
@@ -66,13 +89,46 @@ nonisolated enum ComplicationData {
             symbol: EntityIcon.symbol(icon: entry?.icon, state: state, entityID: id),
             stateText: state.map { catalog.stateTranslations.displayState($0, precision: entry?.precision) } ?? "—",
             isActive: HAEntityState.isActive(state) && !neutralDomains.contains(domain),
-            isAvailable: state.map { !$0.isUnavailable } ?? false
+            isAvailable: state.map { !$0.isUnavailable } ?? false,
+            kind: kind(of: id),
+            state: state?.state
         )
     }
 
     static func placeholder(_ index: Int = 0) -> ComplicationItem {
         ComplicationItem(id: "light.placeholder_\(index)", name: String(localized: "Licht"), symbol: "lightbulb.fill",
-                         stateText: String(localized: "Ein"), isActive: true, isAvailable: true)
+                         stateText: String(localized: "Ein"), isActive: true, isAvailable: true,
+                         kind: .display, state: nil)
+    }
+}
+
+// MARK: - Action
+
+/// Switches or runs an entity from a widget (interactive on watchOS 11+). Runs in the widget
+/// extension; WidgetKit reloads the timelines when it returns.
+struct ComplicationActionIntent: nonisolated AppIntent {
+    static let title: LocalizedStringResource = "Entität schalten"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Entität") var entityID: String
+    @Parameter(title: "Zustand") var currentState: String?
+
+    init() {}
+
+    init(entityID: String, currentState: String?) {
+        self.entityID = entityID
+        self.currentState = currentState
+    }
+
+    func perform() async throws -> some IntentResult {
+        let session = try await HAExtensionSession.current()
+        let call = ComplicationData.kind(of: entityID) == .runnable
+            ? IntentActions.run(entityID)
+            : IntentActions.toggle(entityID, currentState: currentState)
+        _ = try await session.rest.callService(call)
+        // Like the iPhone widgets: give Home Assistant a moment, so the reload shows the new state.
+        try? await Task.sleep(for: .milliseconds(600))
+        return .result()
     }
 }
 
@@ -186,7 +242,7 @@ struct EntityComplication: Widget {
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Entität")
-        .description("Zustand einer Entität. Tippen öffnet die Details.")
+        .description("Zustand einer Entität. Tippen schaltet oder führt aus, sonst öffnen sich die Details.")
         .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryInline, .accessoryRectangular])
     }
 }
@@ -197,11 +253,24 @@ struct EntityComplicationView: View {
 
     var body: some View {
         if let item = entry.item {
-            content(item)
+            interactive(item)
                 .widgetURL(item.url)
         } else {
             Image(systemName: "house.fill")
                 .widgetLabel("Hausmeister")
+        }
+    }
+
+    /// Circular and rectangular switch or run on tap (watchOS 11+). Corner and inline stay
+    /// links to the details: too small to tell a tap apart from opening the app.
+    @ViewBuilder
+    private func interactive(_ item: ComplicationItem) -> some View {
+        if #available(watchOS 11.0, *), let intent = item.intent,
+           family == .accessoryCircular || family == .accessoryRectangular {
+            Button(intent: intent) { content(item) }
+                .buttonStyle(.plain)
+        } else {
+            content(item)
         }
     }
 
@@ -308,7 +377,7 @@ struct FavoritesWidget: Widget {
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName("Favoriten")
-        .description("Die ersten drei Watch-Favoriten.")
+        .description("Die ersten drei Watch-Favoriten. Tippen schaltet oder führt aus.")
         .supportedFamilies([.accessoryRectangular])
     }
 }
@@ -324,6 +393,8 @@ struct FavoritesWidgetView: View {
             } else if entry.items.isEmpty {
                 Text("Favoriten").font(.headline)
                 Text("Auf dem iPhone wählen").font(.footnote).foregroundStyle(.secondary)
+            } else if #available(watchOS 11.0, *) {
+                FavoriteButtons(items: entry.items)
             } else {
                 ForEach(entry.items, id: \.id) { item in
                     ItemRow(item: item)
@@ -331,6 +402,37 @@ struct FavoritesWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Up to three favourites as buttons: switches and scripts act on tap, everything else
+/// opens its details.
+@available(watchOS 11.0, *)
+private struct FavoriteButtons: View {
+    let items: [ComplicationItem]
+
+    var body: some View {
+        AccessoryWidgetGroup("Favoriten", systemImage: "star.fill") {
+            ForEach(items, id: \.id) { item in
+                if let intent = item.intent {
+                    Button(intent: intent) { icon(item) }
+                } else {
+                    Link(destination: item.url) { icon(item) }
+                }
+            }
+        }
+        .accessoryWidgetGroupStyle(.circular)
+    }
+
+    private func icon(_ item: ComplicationItem) -> some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            Image(systemName: item.symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .widgetAccentable(item.isActive)
+                .opacity(item.isAvailable ? 1 : 0.4)
+        }
+        .accessibilityLabel(Text("\(item.name): \(item.stateText)"))
     }
 }
 
