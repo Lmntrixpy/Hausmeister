@@ -563,3 +563,10 @@ Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteil
   den Knopf in den Details. Regler folgen der Digital Crown und senden 0,6 s nach der letzten Drehung. Welche
   Regler es gibt, entscheidet `CardFeatureSupport` wie bei den Tile-Features.
 - **Favoriten** werden auf dem iPhone pro Server gewählt und sortiert (Einstellungen → Apple Watch).
+- **Komplikationen (`HausmeisterWatchWidgets`):** WidgetKit-Erweiterung der Watch-App. Server, Zugangsdaten
+  (Keychain-Gruppe), Katalog und Favoriten liegen dafür ab 1.7 in der App Group der Watch; was 1.6 im
+  Standardspeicher abgelegt hatte, verschieben `HAServerStore`, `KeychainStore` und `WatchModel` beim ersten
+  Lesen. Werte holt die Erweiterung selbst per REST, alle 15 Minuten und nach jeder Aktion in der App.
+  watchOS bietet konfigurierbare Komplikationen im Zifferblatt-Editor als fertige Auswahl an
+  (`recommendations()`): eine je Favorit, neu berechnet, wenn sich Favoriten oder Katalog ändern. Tippen
+  öffnet über `hausmeister://entity/<id>` die Details; geschaltet wird bewusst nicht vom Zifferblatt aus.

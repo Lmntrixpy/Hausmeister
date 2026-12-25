@@ -3189,6 +3189,52 @@
         }
       }
     },
+    "Auf dem iPhone anmelden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem iPhone anmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in on the iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter sur l’iPhone"
+          }
+        }
+      }
+    },
+    "Auf dem iPhone wählen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem iPhone wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose on the iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir sur l’iPhone"
+          }
+        }
+      }
+    },
     "Auf dem neuesten Stand" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5949,6 +5995,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. Pour Spotlight, elle enregistre les noms des entités et des tableaux de bord dans l’index de recherche de l’appareil ; cela peut être désactivé dans les réglages. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
+          }
+        }
+      }
+    },
+    "Die ersten drei Watch-Favoriten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ersten drei Watch-Favoriten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first three watch favourites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les trois premiers favoris de la montre."
           }
         }
       }
@@ -19684,6 +19753,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obtenir l’état"
+          }
+        }
+      }
+    },
+    "Zustand einer Entität auf dem Zifferblatt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustand einer Entität auf dem Zifferblatt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The state of an entity on the watch face."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’état d’une entité sur le cadran."
+          }
+        }
+      }
+    },
+    "Zustand einer Entität. Tippen öffnet die Details." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustand einer Entität. Tippen öffnet die Details."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The state of an entity. Tap to open the details."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’état d’une entité. Touchez pour ouvrir les détails."
           }
         }
       }

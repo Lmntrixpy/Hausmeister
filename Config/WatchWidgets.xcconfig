@@ -1,0 +1,5 @@
+// Watch complications (WidgetKit extension of the watch app): bundle ID
+// `<app id>.watchkitapp.Widgets`, same App Group as the watch app.
+#include "Signing.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = $(HAUSMEISTER_BUNDLE_ID).watchkitapp.Widgets

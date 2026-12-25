@@ -4,6 +4,7 @@ import HADashboard
 import Observation
 import WatchConnectivity
 import WatchKit
+import WidgetKit
 
 /// State of the watch app: server and sign-in received from the iPhone, the entity catalogue
 /// (names, icons, state texts) and the live states it fetched itself.
@@ -39,12 +40,23 @@ final class WatchModel: NSObject {
 
     static let favoritesKey = "Hausmeister.watchFavorites"
 
+    /// Favourites live in the App Group so the complications can offer them. Version 1.6
+    /// kept them in the standard defaults: moved once.
+    private static func loadFavorites() -> [String] {
+        let shared = HASharedContainer.defaults
+        if let favorites = shared.stringArray(forKey: favoritesKey) { return favorites }
+        guard let old = UserDefaults.standard.stringArray(forKey: favoritesKey) else { return [] }
+        shared.set(old, forKey: favoritesKey)
+        UserDefaults.standard.removeObject(forKey: favoritesKey)
+        return old
+    }
+
     override init() {
         let server = HAServerStore().load()
         let credentials = CredentialStore()
         self.server = server
         hasCredentials = server.flatMap { try? credentials.load(serverID: $0.id) } != nil
-        favorites = UserDefaults.standard.stringArray(forKey: Self.favoritesKey) ?? []
+        favorites = Self.loadFavorites()
         catalog = HAWidgetCatalogStore().load() ?? .empty
         super.init()
     }
@@ -88,8 +100,11 @@ final class WatchModel: NSObject {
         }
         if favorites != context.favorites {
             favorites = context.favorites
-            UserDefaults.standard.set(context.favorites, forKey: Self.favoritesKey)
+            HASharedContainer.defaults.set(context.favorites, forKey: Self.favoritesKey)
+            // Favourites are what the watch face editor suggests for complications.
+            WidgetCenter.shared.invalidateConfigurationRecommendations()
         }
+        WidgetCenter.shared.reloadAllTimelines()
         requestCatalogIfNeeded()
     }
 
@@ -118,8 +133,10 @@ final class WatchModel: NSObject {
 
     func receiveCatalog(_ catalog: HAWidgetCatalog) {
         guard isSignedIn else { return }
-        catalogStore.save(catalog)
-        self.catalog = catalog
+        if self.catalog != catalog { self.catalog = catalog }
+        guard catalogStore.save(catalog) else { return }
+        WidgetCenter.shared.invalidateConfigurationRecommendations()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// The iPhone sends the catalogue when it changes; a freshly installed watch app asks
@@ -174,6 +191,7 @@ final class WatchModel: NSObject {
             // Like the widgets: give Home Assistant a moment to report the new state.
             try? await Task.sleep(for: .milliseconds(600))
             await refresh([entityID])
+            WidgetCenter.shared.reloadAllTimelines()
         } catch HAError.notAuthenticated, HAError.reauthenticationRequired {
             signInLost()
             WKInterfaceDevice.current().play(.failure)

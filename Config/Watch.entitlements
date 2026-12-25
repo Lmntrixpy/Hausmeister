@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Shared by the watch app and its complications: server, favourites, catalogue and
+	     (as Keychain access group) the credentials. Same identifier as on the iPhone, but a
+	     separate container on the watch. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(HAUSMEISTER_APP_GROUP)</string>
+	</array>
+</dict>
+</plist>

@@ -10,6 +10,9 @@
 		<string>en</string>
 		<string>fr</string>
 	</array>
+	<!-- App Group shared with the complications (see HASharedContainer). -->
+	<key>HausmeisterAppGroup</key>
+	<string>$(HAUSMEISTER_APP_GROUP)</string>
 	<!-- hausmeister://entity/<id> links from complications (HADeepLink). -->
 	<key>CFBundleURLTypes</key>
 	<array>
