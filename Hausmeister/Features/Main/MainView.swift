@@ -26,8 +26,10 @@ struct MainView: View {
     /// Dashboard chosen in the app for launch; empty = Home Assistant's default.
     @AppStorage private var defaultDashboard: String
 
-    init(session: AppModel.Session) {
+    init(session: AppModel.Session, initialDashboard: String? = nil) {
         self.session = session
+        // A window opened for one dashboard ("Dashboard in eigenem Fenster") starts there.
+        _selection = State(initialValue: initialDashboard.map(SidebarItem.dashboard))
         _defaultDashboard = AppStorage(wrappedValue: "", DefaultDashboardPreference.storageKey(serverID: session.client.server.id))
     }
 
@@ -107,6 +109,15 @@ struct MainView: View {
             return new.failed ? .error : .success
         }
         .navigationSplitViewStyle(.balanced)
+        .focusedSceneValue(\.mainCommands, MainCommandActions(
+            dashboards: session.dashboards.sidebar.visible.map { .init(id: $0.urlPath, title: $0.title) },
+            selection: selection,
+            select: { selection = $0 },
+            reload: {
+                guard case .dashboard(let path)? = selection else { return }
+                Task { await session.dashboards.load(path, force: true) }
+            }
+        ))
         .onChange(of: session.dashboards.dashboards, initial: true) { _, dashboards in
             // Leave a dashboard that no longer exists – but not because of a stale cached
             // list, and not while offline.

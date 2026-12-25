@@ -325,14 +325,8 @@ private struct ConfigYAMLView: View {
     @State private var copied = 0
 
     var body: some View {
-        ScrollView([.vertical, .horizontal]) {
-            Text(yaml)
-                .font(.system(.footnote, design: .monospaced))
-                .textSelection(.enabled)
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .navigationTitle("YAML")
+        YAMLCodeView(yaml: yaml)
+            .navigationTitle("YAML")
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {

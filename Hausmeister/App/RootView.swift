@@ -4,6 +4,8 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
+    /// Set in a window opened for one dashboard.
+    var initialDashboard: String?
 
     var body: some View {
         switch model.phase {
@@ -17,7 +19,7 @@ struct RootView: View {
                 .id(existing?.id)
                 .appAccent(client: nil)
         case .signedIn(let session):
-            MainView(session: session)
+            MainView(session: session, initialDashboard: initialDashboard)
                 .id(session.id)
                 .appAccent(client: session.client)
                 .onChange(of: session.client.needsReauthentication) { _, needsLogin in

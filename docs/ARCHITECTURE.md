@@ -507,3 +507,15 @@ Entity-Updates treffen weiterhin nur die betroffene Karte (ADR zur Entity-Synchr
     `homeassistant.default`, anonym abgerufen.
   - **Vergleich:** Nach PEP 440 für HA-Versionen, also dev < beta < Release.
 
+**ADR-38 – iPad-Menüleiste, mehrere Fenster, YAML-Syntaxfarben.**
+- **Menüs:** `HausmeisterCommands` (SwiftUI `Commands`) füllt die Standardmenüs und ergänzt „Ausführen“.
+  Die Befehle wirken auf das aktive Fenster: `MainView` und `DashboardScreen` veröffentlichen ihre Aktionen
+  per `focusedSceneValue`; ohne Anmeldung sind die Befehle deaktiviert.
+- **Kürzel:** ⌘1–⌘9 wählen die ersten neun Dashboards der Seitenleiste (in deren Reihenfolge), ⌥⌘1–⌥⌘9
+  öffnen sie in einem eigenen Fenster. Jedes Kürzel kommt nur in einem Menü vor.
+- **Fenster:** `UIApplicationSupportsMultipleScenes`; eine zweite `WindowGroup(for: DashboardWindow.self)`
+  startet mit dem gewünschten Dashboard. Alle Fenster teilen sich Sitzung, Verbindung und Entitäten.
+- **YAML-Farben:** `HAYAMLHighlighter` (HACore, getestet) zerlegt genau das YAML, das `HAYAML` schreibt
+  (Schlüssel, Strings, Zahlen, Schlüsselwörter, Jinja-Vorlagen, Block-Strings). Die Farben sind die des
+  Xcode-Standard-Themes hell/dunkel. Block-Strings rückt der Emitter jetzt korrekt unter ihrem Schlüssel ein.
+

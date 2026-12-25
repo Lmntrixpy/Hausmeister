@@ -38,7 +38,9 @@ public enum HAYAML {
                 let head = (first && prefix != nil ? prefix! : pad) + scalarKey(key) + ":"
                 first = false
                 if isScalar(child) || isEmptyCollection(child) {
-                    lines.append(head + " " + scalar(child))
+                    // Block scalar lines are indented one level deeper than their key.
+                    let keyIndent = String(repeating: " ", count: head.prefix { $0 == " " || $0 == "-" }.count)
+                    lines.append(head + " " + scalar(child).replacingOccurrences(of: blockIndentMarker, with: keyIndent + "  "))
                 } else {
                     lines.append(head)
                     emit(child, indent: indent + 1, into: &lines, inline: nil)
@@ -48,7 +50,7 @@ public enum HAYAML {
             if items.isEmpty { append("[]", prefix: prefix, pad: pad, into: &lines); return }
             for item in items {
                 if isScalar(item) || isEmptyCollection(item) {
-                    lines.append(pad + "- " + scalar(item))
+                    lines.append(pad + "- " + scalar(item).replacingOccurrences(of: blockIndentMarker, with: pad + "    "))
                 } else if case .object = item {
                     emit(item, indent: indent + 1, into: &lines, inline: pad + "- ")
                 } else {
@@ -62,8 +64,11 @@ public enum HAYAML {
     }
 
     private static func append(_ text: String, prefix: String?, pad: String, into lines: inout [String]) {
-        lines.append((prefix ?? pad) + text)
+        lines.append((prefix ?? pad) + text.replacingOccurrences(of: blockIndentMarker, with: pad + "  "))
     }
+
+    /// Placeholder for a block scalar line's indentation, set once the key's depth is known.
+    static let blockIndentMarker = "\u{1}"
 
     /// Common automation keys first, in the editor's order; the rest alphabetically.
     static let preferredOrder = ["id", "alias", "description", "trigger", "triggers", "platform", "condition", "conditions",
@@ -102,7 +107,7 @@ public enum HAYAML {
         case .object(let o) where o.isEmpty: return "{}"
         case .array(let a) where a.isEmpty: return "[]"
         case .string(let s):
-            if s.contains("\n") { return "|-\n" + s.split(separator: "\n", omittingEmptySubsequences: false).map { "    " + $0 }.joined(separator: "\n") }
+            if s.contains("\n") { return "|-\n" + s.split(separator: "\n", omittingEmptySubsequences: false).map { blockIndentMarker + $0 }.joined(separator: "\n") }
             return needsQuotes(s) ? quoted(s) : s
         default: return value.stringCoerced ?? ""
         }

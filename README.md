@@ -89,6 +89,11 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   Szenen aus; in den Einstellungen wählbar.
 - **Spotlight:** Entitäten und Dashboards in der Systemsuche; ein Treffer öffnet Details oder Dashboard.
 - **Über die App:** Version, Link zum Quellcode und zu den Issues, Datenschutzerklärung (offline lesbar).
+- **iPad-Menüleiste und Tastenkürzel:** Ablage (neues Fenster ⌘N, neu laden ⌘R, Einstellungen ⌘,),
+  Bearbeiten (Entitäten durchsuchen ⌘F), Darstellung (Dashboards ⌘1–⌘9, Ansichten ⌘[ / ⌘], Seitenleiste,
+  Erscheinungsbild, Kiosk-Modus ⇧⌘K), Fenster (Dashboard in eigenem Fenster ⌥⌘1–⌥⌘9), Ausführen
+  (Automationen ⇧⌘A, Szenen ⇧⌘S, Skripte ⇧⌘X, Entitäten ⇧⌘E) und Hilfe. Mehrere Fenster nebeneinander.
+- **YAML mit Syntaxfarben:** wie im Xcode-Editor (Standard-Theme hell und dunkel), mit Zeilennummern.
 
 ## Voraussetzungen
 

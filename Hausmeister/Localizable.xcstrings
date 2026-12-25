@@ -2591,6 +2591,29 @@
         }
       }
     },
+    "Ansicht" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vue"
+          }
+        }
+      }
+    },
     "Ansichten, Bereiche und Karten kommen direkt aus Home Assistant, mit Layout und Reihenfolge." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4569,6 +4592,29 @@
         }
       }
     },
+    "Dashboard in eigenem Fenster" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard in eigenem Fenster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard in Its Own Window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tableau de bord dans une fenêtre"
+          }
+        }
+      }
+    },
     "Dashboard konnte nicht geladen werden" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4588,6 +4634,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de charger le tableau de bord"
+          }
+        }
+      }
+    },
+    "Dashboard neu laden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard neu laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload Dashboard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recharger le tableau de bord"
           }
         }
       }
@@ -5857,6 +5926,29 @@
         }
       }
     },
+    "Einstellungen …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages…"
+          }
+        }
+      }
+    },
     "Eintrag hinzufügen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6313,6 +6405,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entités (%lld)"
+          }
+        }
+      }
+    },
+    "Entitäten durchsuchen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entitäten durchsuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Entities"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des entités"
           }
         }
       }
@@ -8061,6 +8176,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Hausmeister"
+          }
+        }
+      }
+    },
+    "Hausmeister-Hilfe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister-Hilfe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister Help"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide de Hausmeister"
           }
         }
       }
@@ -11699,6 +11837,29 @@
         }
       }
     },
+    "Neues Fenster" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Fenster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Window"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle fenêtre"
+          }
+        }
+      }
+    },
     "Nicht angemeldet." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11971,6 +12132,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seulement la nuit (22 h–6 h)"
+          }
+        }
+      }
+    },
+    "Nächste Ansicht" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next View"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vue suivante"
           }
         }
       }
@@ -12546,6 +12730,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Position"
+          }
+        }
+      }
+    },
+    "Problem melden …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem melden …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report an Issue…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un problème…"
           }
         }
       }
@@ -15927,6 +16134,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avant"
+          }
+        }
+      }
+    },
+    "Vorherige Ansicht" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige Ansicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous View"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vue précédente"
           }
         }
       }

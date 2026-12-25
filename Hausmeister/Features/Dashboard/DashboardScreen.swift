@@ -64,6 +64,11 @@ struct DashboardScreen: View {
                 if selectedViewID == nil || !ids.contains(selectedViewID!) { selectedViewID = ids.first }
             }
             .onChange(of: requestedView) { applyRequestedView(views) }
+            .focusedSceneValue(\.dashboardViews, DashboardViewCommands(
+                titles: views.map(\.title),
+                selectedIndex: views.firstIndex { $0.id == selectedViewID },
+                select: { index in if views.indices.contains(index) { selectedViewID = views[index].id } }
+            ))
             .task(id: StrategyExpansionKey(raw: document.config?.raw, client: session.client)) {
                 await expandStrategies(document.config)
             }
