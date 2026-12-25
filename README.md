@@ -123,8 +123,8 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   (Automationen ⇧⌘A, Szenen ⇧⌘S, Skripte ⇧⌘X, Entitäten ⇧⌘E, Shell ⇧⌘T) und Hilfe. Mehrere Fenster nebeneinander.
 - **SSH-Shell:** Terminal zum Server, etwa zum Add-on „Terminal & SSH“ (Seitenleiste → Shell, ⇧⌘T).
   Anmeldung mit Passwort oder ohne Passwort per Schlüssel: Ed25519-Schlüssel in der App erzeugen und den
-  öffentlichen Schlüssel kopieren, oder Ed25519-/ECDSA-Schlüssel im OpenSSH-Format importieren (auch mit
-  Passphrase). Geheimnisse liegen im Schlüsselbund, Hostschlüssel werden beim ersten Verbinden bestätigt und
+  öffentlichen Schlüssel kopieren, oder Ed25519-, ECDSA- und RSA-Schlüssel im OpenSSH-Format importieren (auch mit
+  Passphrase; RSA meldet sich mit `rsa-sha2-256` an). Geheimnisse liegen im Schlüsselbund, Hostschlüssel werden beim ersten Verbinden bestätigt und
   danach geprüft. Eine Tastenleiste über der Tastatur ergänzt Ctrl und Alt (für die nächste Taste), Esc, Tab,
   Pfeile, Pos1/Ende, Bild auf/ab, Entf, F1–F12, häufige Sonderzeichen und Einfügen. Neun Farbthemes
   (Dunkel, Hell, Solarized, Dracula, Nord, Gruvbox, One Dark, Retro) oder automatisch, Schriftgröße wählbar.
@@ -235,8 +235,8 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 - Live-Aktivitäten aktualisiert die App, solange sie verbunden ist. Ist sie geschlossen, braucht es den
   eigenen Push-Server ([`PushServer/`](PushServer/README.md), mit eigenem APNs-Schlüssel); ohne ihn bleibt
   der letzte Stand stehen, bis die App läuft oder der Aktualisieren-Knopf gedrückt wird.
-- SSH-Shell: RSA-Schlüssel werden nicht unterstützt, weil die verwendete SSH-Bibliothek nur mit SHA-1 signiert
-  und aktuelle OpenSSH-Server das ablehnen. Schlüssel im alten PEM-Format bitte mit `ssh-keygen -p` umwandeln.
+- SSH-Shell: Schlüssel im alten PEM-Format („BEGIN RSA PRIVATE KEY“) bitte mit `ssh-keygen -p -f datei`
+  ins OpenSSH-Format umwandeln.
   Im Hintergrund trennt iOS die Verbindung nach kurzer Zeit.
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
   angezeigt.

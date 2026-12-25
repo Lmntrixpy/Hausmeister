@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import HACore
 @testable import HATerminal
+import NIOSSH
 
 /// Throwaway keys generated for these tests only (`ssh-keygen -t ed25519`); they grant
 /// access to nothing.
@@ -108,18 +109,38 @@ struct SSHKeyTests {
         _ = try SSHKeys.authenticationMethod(username: "root", privateKey: key, passphrase: nil)
     }
 
-    @Test func rsaIsRefusedWithAReason() throws {
+    @Test func loadsEncryptedRSAKey() throws {
         let info = try SSHKeyInfo(privateKey: TestKeys.rsa)
         #expect(info.typeTitle == "RSA")
         #expect(info.isEncrypted)
         #expect(info.fingerprint == TestKeys.rsaFingerprint)
-        #expect(throws: SSHKeys.LoadError.unsupported("RSA")) {
-            try SSHKeys.validate(privateKey: TestKeys.rsa, passphrase: "secret")
+        try SSHKeys.checkSupported(info)
+        try SSHKeys.validate(privateKey: TestKeys.rsa, passphrase: "secret")
+        #expect(throws: SSHKeys.LoadError.wrongPassphrase) {
+            try SSHKeys.validate(privateKey: TestKeys.rsa, passphrase: "wrong")
         }
-        #expect(SSHKeys.LoadError.unsupported("RSA").errorDescription?.contains("SHA-1") == true)
-        // Decrypting RSA keys works all the same (the format is shared).
+    }
+
+    /// The sign-in request names `rsa-sha2-256`, while the key blob keeps the type `ssh-rsa`.
+    @Test func rsaSignsWithSHA256AndKeepsTheBlobType() throws {
         let plain = try SSHKeyDecryption.decrypt(privateKey: TestKeys.rsa, passphrase: "secret")
-        #expect(try SSHKeyInfo(privateKey: plain).fingerprint == TestKeys.rsaFingerprint)
+        let rsa = try RSASHA256PrivateKey(openSSHKey: plain)
+        let key = NIOSSHPrivateKey(custom: rsa)
+
+        // Written the way swift-nio-ssh writes it into the request: prefix, then the blob.
+        let line = String(openSSHPublicKey: key.publicKey)
+        let parts = line.split(separator: " ")
+        #expect(parts.first == "rsa-sha2-256")
+        let blob = try #require(Data(base64Encoded: String(parts[1])))
+        #expect(try blob == SSHKeyInfo(privateKey: plain).publicKeyBlob)
+        #expect(blob == rsa.rsaPublicKey.rawRepresentation)
+
+        let data = Data("session".utf8)
+        let signature = try rsa.signature(for: data)
+        #expect(type(of: signature).signaturePrefix == "rsa-sha2-256")
+        #expect(signature.rawRepresentation.count == 128) // 1024-bit modulus
+        #expect(rsa.publicKey.isValidSignature(signature, for: data))
+        #expect(!rsa.publicKey.isValidSignature(signature, for: Data("other".utf8)))
     }
 
     @Test func loadsEncryptedECDSAKey() throws {

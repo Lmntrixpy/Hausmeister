@@ -163,7 +163,7 @@ struct TerminalSettingsView: View {
             } header: {
                 Text("Schlüssel")
             } footer: {
-                Text("Erzeugt wird ein Ed25519-Schlüssel. Importieren kannst du Ed25519- und ECDSA-Schlüssel im OpenSSH-Format, auch mit Passphrase. RSA wird nicht unterstützt.")
+                Text("Erzeugt wird ein Ed25519-Schlüssel. Importieren kannst du Ed25519-, ECDSA- und RSA-Schlüssel im OpenSSH-Format, auch mit Passphrase.")
             }
         }
     }

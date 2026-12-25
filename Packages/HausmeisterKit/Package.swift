@@ -38,12 +38,16 @@ let package = Package(
             .product(name: "NIOSSH", package: "swift-nio-ssh"),
             .product(name: "NIOCore", package: "swift-nio"),
             .product(name: "Crypto", package: "swift-crypto"),
+            .product(name: "_CryptoExtras", package: "swift-crypto"),
             .product(name: "SwiftTerm", package: "SwiftTerm"),
         ]),
         .testTarget(name: "HACoreTests", dependencies: ["HACore"]),
         .testTarget(name: "HADashboardTests", dependencies: ["HADashboard", "HACore"]),
         .testTarget(name: "HARenderingTests", dependencies: ["HARendering", "HADashboard", "HACore"]),
-        .testTarget(name: "HATerminalTests", dependencies: ["HATerminal"]),
+        .testTarget(name: "HATerminalTests", dependencies: [
+            "HATerminal",
+            .product(name: "NIOSSH", package: "swift-nio-ssh"),
+        ]),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -451,9 +451,14 @@ Frontend selbst.
 - **Bibliotheken:** Citadel 0.11.1 (SSH-Client auf SwiftNIO SSH) und SwiftTerm 1.10.1 (Terminal-Emulator mit
   UIKit-View), beide exakt gepinnt. Citadel ab 0.12 bezieht swift-nio-ssh aus einem fremden Fork, SwiftTerm ab
   1.11 bringt Build-Plugins mit, die in Xcode eine Freigabe verlangen.
-- **Schlüssel:** Ed25519 (in der App erzeugt oder importiert) und ECDSA P-256/384/521 (importiert, privater
-  Skalar selbst aus dem OpenSSH-Format gelesen). RSA ist bewusst ausgeschlossen: Citadel signiert nur `ssh-rsa`
-  (SHA-1), das OpenSSH seit 8.8 ablehnt.
+- **Schlüssel:** Ed25519 (in der App erzeugt oder importiert), ECDSA P-256/384/521 und RSA (importiert, private
+  Werte selbst aus dem OpenSSH-Format gelesen).
+- **RSA mit SHA-2:** Citadel signiert RSA nur als `ssh-rsa` (SHA-1), das OpenSSH seit 8.8 ablehnt.
+  `RSASHA256PrivateKey` ist deshalb ein eigener `NIOSSHPrivateKeyProtocol`-Schlüssel: PKCS #1 v1.5 über SHA-256
+  mit `_CryptoExtras`, Algorithmus `rsa-sha2-256` (RFC 8332). swift-nio-ssh schreibt das Präfix eines eigenen
+  Schlüssels aber auch in den Schlüssel-Blob, der `ssh-rsa` heißen muss; `RSASHA256PublicKey.write(to:)`
+  überschreibt das gerade geschriebene Präfix und meldet die korrigierte Länge zurück. Ein Test prüft den Blob
+  gegen den öffentlichen Schlüssel aus der Schlüsseldatei; beim Update von swift-nio-ssh erneut prüfen.
 - **Passphrasen:** Citadel akzeptiert nur weniger als 18 bcrypt-Runden, aktuelles `ssh-keygen` schreibt mehr.
   Deshalb entschlüsselt `SSHKeyDecryption` selbst (bcrypt_pbkdf aus dem Target `CBcryptPBKDF`, AES-CTR/CBC
   über CommonCrypto) und gibt Citadel einen unverschlüsselten Schlüssel; die Passphrase bleibt im Schlüsselbund.

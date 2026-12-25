@@ -3,11 +3,12 @@ import Testing
 @testable import HATerminal
 
 /// Talks to a real SSH server. Opt-in: set `HATERMINAL_SSH_TEST` to `user@host:port:/path/to/private_key`
-/// (e.g. a throwaway `sshd` on 127.0.0.1).
+/// (e.g. a throwaway `sshd` on 127.0.0.1), and `HATERMINAL_SSH_TEST_PASSPHRASE` for an encrypted key.
 enum SSHTestServer {
     struct Target {
         let profile: SSHProfile
         let key: String
+        let passphrase: String?
     }
 
     static var target: Target? {
@@ -18,7 +19,8 @@ enum SSHTestServer {
         else { return nil }
         let profile = SSHProfile(host: String(parts[0][parts[0].index(after: at)...]), port: port,
                                  username: String(parts[0][..<at]), authentication: .publicKey)
-        return Target(profile: profile, key: key)
+        return Target(profile: profile, key: key,
+                      passphrase: ProcessInfo.processInfo.environment["HATERMINAL_SSH_TEST_PASSPHRASE"])
     }
 }
 
@@ -44,7 +46,7 @@ struct SSHIntegrationTests {
         var output = ""
         session.onOutput = { output += String(decoding: $0, as: UTF8.self) }
         session.resize(cols: 100, rows: 30)
-        session.connect(profile: target.profile, credentials: .init(privateKey: target.key))
+        session.connect(profile: target.profile, credentials: .init(privateKey: target.key, passphrase: target.passphrase))
         await wait(session) { session.state == .connected }
         #expect(session.state == .connected)
         // The host key was trusted on first use.
@@ -80,7 +82,7 @@ struct SSHIntegrationTests {
     @Test func declinedHostKeyAborts() async throws {
         let target = try #require(SSHTestServer.target)
         let session = SSHShellSession(knownHosts: knownHosts())
-        session.connect(profile: target.profile, credentials: .init(privateKey: target.key))
+        session.connect(profile: target.profile, credentials: .init(privateKey: target.key, passphrase: target.passphrase))
         for _ in 0..<100 where session.pendingHostKey == nil { try? await Task.sleep(for: .milliseconds(50)) }
         let check = try #require(session.pendingHostKey)
         #expect(check.fingerprint.hasPrefix("SHA256:"))
@@ -95,7 +97,7 @@ struct SSHIntegrationTests {
         let hosts = knownHosts()
         hosts.trust(TestKeys.ed25519Public, for: target.profile.knownHostKey)
         let session = SSHShellSession(knownHosts: hosts)
-        session.connect(profile: target.profile, credentials: .init(privateKey: target.key))
+        session.connect(profile: target.profile, credentials: .init(privateKey: target.key, passphrase: target.passphrase))
         for _ in 0..<100 where session.pendingHostKey == nil { try? await Task.sleep(for: .milliseconds(50)) }
         let check = try #require(session.pendingHostKey)
         #expect(check.keyChanged)
