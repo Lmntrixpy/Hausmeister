@@ -31,13 +31,17 @@ public struct HAConfigNames: Sendable {
     public var entity: @Sendable (String) -> String
     public var device: @Sendable (String) -> String
     public var area: @Sendable (String) -> String
+    /// A state value as Home Assistant shows it (`on` → „An“), given the entity.
+    public var state: @Sendable (_ entityID: String?, _ value: String) -> String
 
     public init(entity: @escaping @Sendable (String) -> String = { $0 },
                 device: @escaping @Sendable (String) -> String = { $0 },
-                area: @escaping @Sendable (String) -> String = { $0 }) {
+                area: @escaping @Sendable (String) -> String = { $0 },
+                state: @escaping @Sendable (_ entityID: String?, _ value: String) -> String = { $1 }) {
         self.entity = entity
         self.device = device
         self.area = area
+        self.state = state
     }
 }
 
@@ -85,7 +89,8 @@ public struct HAConfigDescriber: Sendable {
             symbol = "arrow.triangle.2.circlepath"
             let attribute = json["attribute"]?.stringValue
             let subject = attribute.map { String(localized: "\($0) von \(entities)") } ?? entities
-            switch (value(json["from"]), value(json["to"])) {
+            let entity = list(json["entity_id"]).first?.stringValue
+            switch (value(json["from"], entity: entity), value(json["to"], entity: entity)) {
             case let (from?, to?): title = String(localized: "\(subject) wechselt von \(from) zu \(to)")
             case let (nil, to?): title = String(localized: "\(subject) wechselt zu \(to)")
             case let (from?, nil): title = String(localized: "\(subject) wechselt von \(from)")
@@ -117,7 +122,7 @@ public struct HAConfigDescriber: Sendable {
         case "template":
             symbol = "curlybraces"
             title = String(localized: "Wenn die Vorlage wahr wird")
-            if let template = json["value_template"]?.stringValue { detail.append(template) }
+            if let template = json["value_template"]?.stringValue { detail.append(compact(template)) }
         case "zone":
             symbol = "location"
             let zone = names.entity(json["zone"]?.stringValue ?? "")
@@ -155,7 +160,7 @@ public struct HAConfigDescriber: Sendable {
     func condition(_ json: JSONValue, id: String) -> HAConfigStep {
         // Shorthand: a template string as condition.
         if let template = json.stringValue {
-            return HAConfigStep(id: id, symbol: "curlybraces", title: String(localized: "Vorlage ist wahr"), detail: template, disabled: false, groups: [])
+            return HAConfigStep(id: id, symbol: "curlybraces", title: String(localized: "Vorlage ist wahr"), detail: compact(template), disabled: false, groups: [])
         }
         let type = json["condition"]?.stringValue ?? ""
         let entities = entityList(json["entity_id"])
@@ -168,7 +173,7 @@ public struct HAConfigDescriber: Sendable {
         switch type {
         case "state":
             symbol = "equal.circle"
-            let states = value(json["state"]) ?? "?"
+            let states = value(json["state"], entity: list(json["entity_id"]).first?.stringValue) ?? "?"
             title = json["attribute"]?.stringValue.map { String(localized: "\($0) von \(entities) ist \(states)") }
                 ?? String(localized: "\(entities) ist \(states)")
         case "numeric_state":
@@ -180,9 +185,9 @@ public struct HAConfigDescriber: Sendable {
             case let (after?, before?): title = String(localized: "Zwischen \(after) und \(before)")
             case let (after?, nil): title = String(localized: "Nach \(after)")
             case let (nil, before?): title = String(localized: "Vor \(before)")
-            default: title = String(localized: "Zeit")
+            default: title = weekdays(json["weekday"]).map { String(localized: "An diesen Tagen: \($0)") } ?? String(localized: "Zeit")
             }
-            if let weekdays = weekdays(json["weekday"]) { detail.append(weekdays) }
+            if json["after"] != nil || json["before"] != nil, let weekdays = weekdays(json["weekday"]) { detail.append(weekdays) }
         case "sun":
             symbol = "sun.max"
             let words = [("after", String(localized: "nach")), ("before", String(localized: "vor"))].compactMap { key, word -> String? in
@@ -193,7 +198,7 @@ public struct HAConfigDescriber: Sendable {
         case "template":
             symbol = "curlybraces"
             title = String(localized: "Vorlage ist wahr")
-            if let template = json["value_template"]?.stringValue { detail.append(template) }
+            if let template = json["value_template"]?.stringValue { detail.append(compact(template)) }
         case "zone":
             symbol = "location"
             title = String(localized: "\(entities) ist in \(names.entity(json["zone"]?.stringValue ?? ""))")
@@ -235,7 +240,7 @@ public struct HAConfigDescriber: Sendable {
             let targets = targetText(json["target"] ?? json["data"] ?? .null, fallback: json["entity_id"])
             if !targets.isEmpty { detail.append(targets) }
             if let data = json["data"]?.objectValue?.filter({ !["entity_id", "device_id", "area_id"].contains($0.key) }), !data.isEmpty {
-                detail.append(data.keys.sorted().map { "\($0): \(data[$0]?.stringCoerced ?? "…")" }.joined(separator: ", "))
+                detail.append(data.keys.sorted().map { "\($0): \(compact(data[$0]?.stringCoerced ?? "…", limit: 60))" }.joined(separator: ", "))
             }
         } else if let delay = json["delay"] {
             symbol = "hourglass"
@@ -243,7 +248,7 @@ public struct HAConfigDescriber: Sendable {
         } else if let template = json["wait_template"]?.stringValue {
             symbol = "hourglass"
             title = String(localized: "Warten, bis die Vorlage wahr ist")
-            detail.append(template)
+            detail.append(compact(template))
             if let timeout = duration(json["timeout"]) { detail.append(String(localized: "höchstens \(timeout)")) }
         } else if let triggers = json["wait_for_trigger"] {
             symbol = "hourglass"
@@ -338,10 +343,16 @@ public struct HAConfigDescriber: Sendable {
         return ids.isEmpty ? "?" : ids.map(names.entity).formatted(.list(type: .or))
     }
 
-    func value(_ json: JSONValue?) -> String? {
+    func value(_ json: JSONValue?, entity: String? = nil) -> String? {
         guard let json, json != .null else { return nil }
         let values = list(json).compactMap(\.stringCoerced)
-        return values.isEmpty ? nil : values.map { "„\($0)“" }.formatted(.list(type: .or))
+        return values.isEmpty ? nil : values.map { "„\(names.state(entity, $0))“" }.formatted(.list(type: .or))
+    }
+
+    /// Templates and long values on one line, shortened for the overview (YAML has them whole).
+    func compact(_ text: String, limit: Int = 160) -> String {
+        let line = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return line.count > limit ? String(line.prefix(limit)) + " …" : line
     }
 
     func threshold(_ json: JSONValue) -> String {
@@ -369,8 +380,9 @@ public struct HAConfigDescriber: Sendable {
 
     func weekdays(_ json: JSONValue?) -> String? {
         let order = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-        let days = list(json).compactMap(\.stringValue).compactMap { order.firstIndex(of: $0) }
+        let days = Set(list(json).compactMap(\.stringValue).compactMap { order.firstIndex(of: $0) }).sorted()
         guard !days.isEmpty else { return nil }
+        if days.count == 7 { return String(localized: "täglich") }
         let symbols = Calendar.current.shortWeekdaySymbols
         // Calendar weekday symbols start with Sunday.
         return days.map { symbols[($0 + 1) % 7] }.joined(separator: ", ")
@@ -399,19 +411,83 @@ public struct HAConfigDescriber: Sendable {
         var parts: [String] = []
         let entities = list(json["entity_id"] ?? fallback).compactMap(\.stringValue).filter { $0 != "all" }
         parts += entities.map(names.entity)
-        parts += list(json["device_id"]).compactMap(\.stringValue).map(names.device)
+        parts += list(json["device_id"]).compactMap(\.stringValue).map { id in
+            let name = names.device(id)
+            return name == id ? String(localized: "Unbekanntes Gerät") : name
+        }
         parts += list(json["area_id"]).compactMap(\.stringValue).map(names.area)
         return parts.formatted(.list(type: .and))
     }
 
+    /// Device triggers, conditions and actions (`device_automation`): device, entity and what
+    /// happens, with the common types in words and an optional threshold.
     func deviceSentence(_ json: JSONValue) -> String {
-        let device = json["device_id"]?.stringValue.map(names.device) ?? "?"
-        let type = (json["type"]?.stringValue ?? json["domain"]?.stringValue ?? "").replacingOccurrences(of: "_", with: " ")
-        if let entity = json["entity_id"]?.stringValue, HAEntityID.isValid(entity) {
-            return "\(device): \(names.entity(entity)) \(type)"
+        let deviceID = json["device_id"]?.stringValue
+        let device = deviceID.map(names.device)
+        let knownDevice = device.flatMap { $0 == deviceID ? nil : $0 }
+        let rawType = json["type"]?.stringValue ?? json["domain"]?.stringValue ?? ""
+        var text = Self.deviceTypes[rawType] ?? rawType.replacingOccurrences(of: "_", with: " ")
+        if json["above"] != nil || json["below"] != nil {
+            let noun = Self.deviceTypes["is_" + rawType] ?? Self.deviceTypes[rawType] ?? text
+            text = noun + " " + threshold(json)
         }
-        return "\(device): \(type)"
+        if let entity = json["entity_id"]?.stringValue {
+            let name = names.entity(entity)
+            // Registry ids that could not be resolved say nothing; the device name stays.
+            if name != entity || HAEntityID.isValid(entity) {
+                // Like the frontend, the entity name already starting with the device name is enough.
+                guard let knownDevice, !name.hasPrefix(knownDevice) else { return "\(name): \(text)" }
+                return "\(knownDevice) · \(name): \(text)"
+            }
+        }
+        return "\(knownDevice ?? String(localized: "Unbekanntes Gerät")): \(text)"
     }
+
+    static let deviceTypes: [String: String] = [
+        "turn_on": String(localized: "einschalten"),
+        "turn_off": String(localized: "ausschalten"),
+        "toggle": String(localized: "umschalten"),
+        "turned_on": String(localized: "wird eingeschaltet"),
+        "turned_off": String(localized: "wird ausgeschaltet"),
+        "changed_states": String(localized: "wird ein- oder ausgeschaltet"),
+        "is_on": String(localized: "ist an"),
+        "is_off": String(localized: "ist aus"),
+        "is_home": String(localized: "ist zu Hause"),
+        "is_not_home": String(localized: "ist nicht zu Hause"),
+        "enters": String(localized: "betritt die Zone"),
+        "leaves": String(localized: "verlässt die Zone"),
+        "brightness_increase": String(localized: "heller"),
+        "brightness_decrease": String(localized: "dunkler"),
+        "flash": String(localized: "blinken"),
+        "select_first": String(localized: "erste Option wählen"),
+        "select_last": String(localized: "letzte Option wählen"),
+        "select_next": String(localized: "nächste Option wählen"),
+        "select_previous": String(localized: "vorherige Option wählen"),
+        "select_option": String(localized: "Option wählen"),
+        "temperature": String(localized: "Temperatur ändert sich"),
+        "humidity": String(localized: "Luftfeuchtigkeit ändert sich"),
+        "illuminance": String(localized: "Helligkeit ändert sich"),
+        "power": String(localized: "Leistung ändert sich"),
+        "energy": String(localized: "Energie ändert sich"),
+        "battery_level": String(localized: "Akkustand ändert sich"),
+        "is_temperature": String(localized: "Temperatur"),
+        "is_humidity": String(localized: "Luftfeuchtigkeit"),
+        "is_illuminance": String(localized: "Helligkeit"),
+        "is_power": String(localized: "Leistung"),
+        "is_battery_level": String(localized: "Akkustand"),
+        "opened": String(localized: "wird geöffnet"),
+        "closed": String(localized: "wird geschlossen"),
+        "is_open": String(localized: "ist offen"),
+        "is_closed": String(localized: "ist geschlossen"),
+        "motion": String(localized: "erkennt Bewegung"),
+        "no_motion": String(localized: "erkennt keine Bewegung"),
+        "locked": String(localized: "wird verriegelt"),
+        "unlocked": String(localized: "wird entriegelt"),
+        "lock": String(localized: "verriegeln"),
+        "unlock": String(localized: "entriegeln"),
+        "open": String(localized: "öffnen"),
+        "close": String(localized: "schließen"),
+    ]
 }
 
 extension String {

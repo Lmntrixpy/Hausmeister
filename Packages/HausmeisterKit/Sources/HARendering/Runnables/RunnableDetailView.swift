@@ -1,5 +1,10 @@
 import HACore
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// Read-only view of an automation, scene or script: what it does, in readable steps, and
 /// the configuration as YAML. Nothing can be edited here. The configuration commands need
@@ -11,6 +16,9 @@ public struct RunnableDetailView: View {
     let entityID: String
 
     @State private var config: JSONValue?
+    /// Entity registry id → entity id: steps made in the editor refer to entities by
+    /// registry id (`config/entity_registry/list`, admin only like the configs).
+    @State private var registryIDs: [String: String] = [:]
     @State private var loadError: String?
     @State private var loading = false
 
@@ -131,7 +139,7 @@ public struct RunnableDetailView: View {
         }
     }
 
-    private var describer: Describer { Describer(client: client) }
+    private var describer: Describer { Describer(client: client, registryIDs: registryIDs) }
 
     // MARK: Scenes
 
@@ -210,6 +218,12 @@ public struct RunnableDetailView: View {
         } catch {
             loadError = error.localizedDescription
         }
+        if kind != .scene, registryIDs.isEmpty, let list = try? await client.send(["type": "config/entity_registry/list"]) {
+            registryIDs = Dictionary((list.arrayValue ?? []).compactMap { item -> (String, String)? in
+                guard let id = item["id"]?.stringValue, let entityID = item["entity_id"]?.stringValue else { return nil }
+                return (id, entityID)
+            }, uniquingKeysWith: { first, _ in first })
+        }
     }
 }
 
@@ -217,16 +231,27 @@ public struct RunnableDetailView: View {
 @MainActor
 private struct Describer {
     let client: HomeAssistantClient
+    let registryIDs: [String: String]
 
     func description(kind: HARunnableKind, config: JSONValue) -> HAConfigDescription {
         let entities = client.entities
         let names = Dictionary(uniqueKeysWithValues: entities.entityIDs.compactMap { id in entities.state(id).map { (id, $0.friendlyName) } })
         let devices = client.registry.devices.mapValues(\.name)
         let areas = client.registry.areas
+        let registryIDs = registryIDs
+        let client = client
         let describer = HAConfigDescriber(names: HAConfigNames(
-            entity: { names[$0] ?? $0 },
+            entity: { id in names[registryIDs[id] ?? id] ?? registryIDs[id] ?? id },
             device: { devices[$0] ?? $0 },
-            area: { areas[$0] ?? $0 }
+            area: { areas[$0] ?? $0 },
+            state: { entityID, value in
+                guard let entityID = entityID.map({ registryIDs[$0] ?? $0 }), HAEntityID.isValid(entityID) else { return value }
+                // The describer runs synchronously inside this main-actor call.
+                return MainActor.assumeIsolated {
+                    client.displayState(HAEntityState(entityID: entityID, state: value,
+                                                      attributes: client.entities.state(entityID)?.attributes ?? [:]))
+                }
+            }
         ))
         return kind == .script ? describer.script(config) : describer.automation(config)
     }
@@ -293,10 +318,11 @@ private struct StepRow: View {
     }
 }
 
-/// The configuration as YAML, selectable for copying, not editable.
+/// The configuration as YAML, selectable and copyable, not editable.
 private struct ConfigYAMLView: View {
     let title: String
     let yaml: String
+    @State private var copied = 0
 
     var body: some View {
         ScrollView([.vertical, .horizontal]) {
@@ -308,9 +334,27 @@ private struct ConfigYAMLView: View {
         }
         .navigationTitle("YAML")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    #if canImport(UIKit)
+                    UIPasteboard.general.string = yaml
+                    #else
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(yaml, forType: .string)
+                    #endif
+                    copied += 1
+                } label: {
+                    Label(copied > 0 ? "Kopiert" : "Kopieren", systemImage: copied > 0 ? "checkmark" : "doc.on.doc")
+                        .contentTransition(.symbolEffect(.replace))
+                }
                 ShareLink(item: yaml, preview: SharePreview(title))
             }
+        }
+        .sensoryFeedback(.success, trigger: copied) { _, new in new > 0 }
+        .task(id: copied) {
+            guard copied > 0 else { return }
+            try? await Task.sleep(for: .seconds(2))
+            copied = 0
         }
     }
 }

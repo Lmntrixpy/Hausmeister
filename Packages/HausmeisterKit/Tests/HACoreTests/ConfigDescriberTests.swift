@@ -77,6 +77,28 @@ struct ConfigDescriberTests {
         #expect(!action.title.isEmpty)
     }
 
+    @Test func deviceStepsInWords() throws {
+        let trigger = describer.trigger(try JSONValue.parse(Data(#"{"trigger": "device", "device_id": "dev1", "entity_id": "light.hall", "type": "turned_on"}"#.utf8)), id: "t")
+        #expect(trigger.title == "Taster · Flurlicht: wird eingeschaltet")
+        let threshold = describer.trigger(try JSONValue.parse(Data(#"{"trigger": "device", "device_id": "dev1", "type": "temperature", "above": 30}"#.utf8)), id: "t")
+        #expect(threshold.title == "Taster: Temperatur über 30")
+        let gone = describer.action(try JSONValue.parse(Data(#"{"device_id": "deleted", "domain": "light", "type": "turn_off"}"#.utf8)), id: "a")
+        #expect(gone.title == "Unbekanntes Gerät: ausschalten")
+        let target = describer.action(try JSONValue.parse(Data(#"{"action": "switch.turn_on", "target": {"device_id": "deleted"}}"#.utf8)), id: "a")
+        #expect(target.detail == "Unbekanntes Gerät")
+    }
+
+    @Test func statesAndWeekdaysAsShown() throws {
+        let words = HAConfigDescriber(names: HAConfigNames(state: { _, value in value == "home" ? "Zuhause" : value }))
+        let condition = words.condition(try JSONValue.parse(Data(#"{"condition": "state", "entity_id": "person.a", "state": "home"}"#.utf8)), id: "c")
+        #expect(condition.title.contains("„Zuhause“"))
+        #expect(words.weekdays(try JSONValue.parse(Data(#"["fri", "mon"]"#.utf8)))?.hasSuffix(Calendar.current.shortWeekdaySymbols[5]) == true)
+        #expect(words.weekdays(try JSONValue.parse(Data(#"["mon","tue","wed","thu","fri","sat","sun"]"#.utf8))) == "täglich")
+        let onlyDays = words.condition(try JSONValue.parse(Data(#"{"condition": "time", "weekday": ["mon"]}"#.utf8)), id: "c")
+        #expect(onlyDays.title.hasPrefix("An diesen Tagen"))
+        #expect(words.compact("{{ a\n   b }}") == "{{ a b }}")
+    }
+
     @Test func durations() throws {
         #expect(describer.duration(.string("00:05:00")) != nil)
         #expect(describer.duration(.number(0)) == nil)

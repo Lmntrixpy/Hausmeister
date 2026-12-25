@@ -437,6 +437,11 @@ Frontend selbst.
   `repeat`, `parallel`, `and`/`or`/`not`) als eingerückte Gruppen. Unbekannte Typen zeigen ihren Namen;
   die YAML-Ansicht (`HAYAML`) zeigt immer die vollständige Konfiguration. Das Frontend formuliert noch
   feiner (`describeTrigger`, `describeAction`); das nachzubauen hieße, seine Übersetzungslogik zu kopieren.
+- **Namen wie im Frontend:** Der Editor speichert Entitäten in Geräte-Schritten und Zielen oft als
+  Registry-ID; die App löst sie für Admins über `config/entity_registry/list` auf. Zustände erscheinen wie
+  in HA übersetzt („Zuhause“ statt `home`), Geräte-Schritte in Worten mit Schwellwert, gelöschte Geräte als
+  „Unbekanntes Gerät“. Geprüft an 26 echten Automationen und Skripten.
+- **YAML:** auswählbar, mit Kopieren-Knopf (Zwischenablage, Haptik) und Teilen.
 
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
