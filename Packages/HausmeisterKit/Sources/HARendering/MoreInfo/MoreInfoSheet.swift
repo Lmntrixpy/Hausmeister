@@ -59,10 +59,14 @@ struct MoreInfoContent: View {
         GeometryReader { proxy in
             if proxy.size.width >= Self.twoColumnWidth, Self.hasHistory(domain) {
                 HStack(spacing: 0) {
+                    // Each column gets its own, even margins; the sheet's would only
+                    // inset the outer edges and leave the cards touching the divider.
                     Form { primarySections(state: state, domain: domain) }
+                        .contentMargins(.horizontal, 20, for: .scrollContent)
                         .frame(width: min(440, proxy.size.width * 0.45))
                     Divider()
                     Form { historySections(wide: true) }
+                        .contentMargins(.horizontal, 20, for: .scrollContent)
                 }
             } else {
                 Form {
@@ -119,6 +123,7 @@ struct MoreInfoContent: View {
     private func historySections(wide: Bool) -> some View {
         Section("Verlauf") {
             HistoryRangeControls(window: $window)
+                .listRowSeparator(.hidden)
             DetailedHistoryChart(entities: [GraphEntity(entityID: entityID, name: nil, color: nil)], window: window,
                                  chartHeight: wide ? 260 : 180)
                 .padding(.vertical, 4)
