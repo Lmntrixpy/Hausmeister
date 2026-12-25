@@ -13,6 +13,7 @@ final class AppModel {
     final class Session: Identifiable {
         let client: HomeAssistantClient
         let dashboards: DashboardRepository
+        let liveActivities: LiveActivityController
 
         nonisolated var id: UUID { serverID }
         let serverID: UUID
@@ -25,6 +26,7 @@ final class AppModel {
                 cache: FileDashboardCache(namespace: server.id.uuidString)
             )
             dashboards.localSidebar = SidebarPreferences.load(serverID: server.id)
+            liveActivities = LiveActivityController(client: client)
         }
 
         func start() {
@@ -95,5 +97,6 @@ final class AppModel {
 
     func sceneBecameActive() {
         session?.client.resume()
+        session?.liveActivities.reload()
     }
 }

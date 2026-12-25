@@ -42,6 +42,7 @@ enum WidgetSync {
     static func signedOut() {
         HAWidgetCatalogStore().delete()
         reloadExtensions()
+        LiveActivityController.endAll()
         SpotlightIndexer.clear()
         QuickActionManager.clear()
     }

@@ -22,6 +22,7 @@ struct MoreInfoSheet: View {
 /// The content of the more-info dialog; also pushed from the graph detail.
 struct MoreInfoContent: View {
     @Environment(DashboardContext.self) private var context
+    @Environment(\.moreInfoAccessory) private var accessory
     let entityID: String
     @State private var window = HistoryWindow(preset: .day)
     @State private var fullScreenCamera = false
@@ -73,6 +74,9 @@ struct MoreInfoContent: View {
                             }
                         }
                     }
+                }
+                if let accessory, state != nil {
+                    accessory(entityID)
                 }
                 if Self.hasHistory(domain) {
                     Section("Verlauf") {
@@ -137,4 +141,10 @@ public struct EntityDetailsSheet: View {
         MoreInfoSheet(entityID: entityID)
             .environment(context)
     }
+}
+
+extension EnvironmentValues {
+    /// Extra section the app adds to every entity's details (e.g. "Als Live-Aktivität
+    /// anzeigen"), so the package stays free of app-only frameworks.
+    @Entry public var moreInfoAccessory: (@MainActor @Sendable (String) -> AnyView)? = nil
 }

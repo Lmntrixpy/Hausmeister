@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// Widgets on iOS 17; widgets plus Control Center controls from iOS 18 (as the official app).
+/// Widgets and Live Activities on iOS 17; widgets plus Control Center controls from iOS 18 (as the official app).
 @main
 enum WidgetLauncher {
     static func main() {
@@ -21,6 +21,7 @@ struct HausmeisterWidgets17: WidgetBundle {
         DashboardsWidget()
         GaugeWidget()
         DetailsWidget()
+        EntityLiveActivity()
     }
 }
 
@@ -41,5 +42,6 @@ struct HausmeisterWidgets18: WidgetBundle {
         DashboardsWidget()
         GaugeWidget()
         DetailsWidget()
+        EntityLiveActivity()
     }
 }

@@ -65,10 +65,13 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   - **Sperrbildschirm:** „Anzeige“ (Ring zwischen Minimum und Maximum) und „Details“ (bis zu drei Zustände).
 - **Steuerelemente (iOS 18):** Für Kontrollzentrum, Sperrbildschirm und Aktionstaste: Licht, Schalter,
   Ventilator, Abdeckung, Skript oder Szene, Dashboard, Entität, App öffnen.
+- **Live-Aktivitäten:** Jede Entität lässt sich aus ihren Details als Live-Aktivität auf Sperrbildschirm und
+  Dynamic Island legen: Zustand, Fortschritt (Prozent, Position) und Countdown für Timer und
+  Zeitstempel-Sensoren, mit Knöpfen zum Schalten/Ausführen und Aktualisieren. Auch per Kurzbefehl startbar.
 - **Kurzbefehle und Siri:**
   - **Aktionen:** Gerät schalten, Helligkeit, Temperatur, Abdeckung, Schloss, Skript/Szene/Automation
     ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
-    Kamerabild abrufen, Dashboard oder Entität öffnen.
+    Kamerabild abrufen, Dashboard oder Entität öffnen, Live-Aktivität starten oder beenden.
   - **Siri:** Phrasen wie „Führe Gute Nacht mit Hausmeister aus“, auf Deutsch, Englisch und Französisch.
 - **Verlauf mit Datumsauswahl:** In den Details, der Graph-Detailansicht, der Logbuch-Karte und der
   Energie-Zeitraumauswahl lässt sich ein Tag (auch nur ein Zeitfenster daran) oder ein Zeitraum mit Start
@@ -161,7 +164,7 @@ ins Repository.
 
 ```
 Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding, Siri-Phrasen
-HausmeisterWidgets/          Widget-Erweiterung: Widgets und Steuerelemente
+HausmeisterWidgets/          Widget-Erweiterung: Widgets, Steuerelemente und Live-Aktivitäten
 Shared/                      App Intents und App-Entitäten, gehören zu App und Erweiterung
 Packages/HausmeisterKit/
   HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen
@@ -183,6 +186,8 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
   Strategien aus Erweiterungen (`custom:…`) zeigen einen Hinweis.
 - Energie: Gruppierung nach Etagen im Sankey und die Kombinieren-Option der Zeitraumauswahl fehlen; das
   Verteilungsdiagramm ist vereinfacht.
+- Live-Aktivitäten werden ohne Push-Server aktualisiert: solange die App verbunden ist sofort, sonst über den
+  Aktualisieren-Knopf (Timer-Countdowns laufen trotzdem weiter).
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
   angezeigt.
 

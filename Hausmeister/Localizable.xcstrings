@@ -1786,6 +1786,29 @@
         }
       }
     },
+    "Aktualisieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiser"
+          }
+        }
+      }
+    },
     "Aktuell %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2150,6 +2173,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sécurisé"
+          }
+        }
+      }
+    },
+    "Als Live-Aktivität anzeigen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Live-Aktivität anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as Live Activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher en activité en direct"
           }
         }
       }
@@ -3576,6 +3622,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitter avec %@"
+          }
+        }
+      }
+    },
+    "Beendet die Live-Aktivität einer Entität. Ohne Entität werden alle beendet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beendet die Live-Aktivität einer Entität. Ohne Entität werden alle beendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends an entity’s Live Activity. Without an entity, all of them are ended."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine l’activité en direct d’une entité. Sans entité, toutes sont terminées."
           }
         }
       }
@@ -10595,6 +10664,144 @@
         }
       }
     },
+    "Live-Aktivität aktualisieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivität aktualisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh Live Activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiser l’activité en direct"
+          }
+        }
+      }
+    },
+    "Live-Aktivität beenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivität beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Live Activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer l’activité en direct"
+          }
+        }
+      }
+    },
+    "Live-Aktivität für ${entity} beenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivität für ${entity} beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Live Activity for ${entity}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer l’activité en direct pour ${entity}"
+          }
+        }
+      }
+    },
+    "Live-Aktivität für ${entity} starten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivität für ${entity} starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Live Activity for ${entity}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer l’activité en direct pour ${entity}"
+          }
+        }
+      }
+    },
+    "Live-Aktivität starten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivität starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Live Activity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer l’activité en direct"
+          }
+        }
+      }
+    },
+    "Live-Aktivitäten sind für Hausmeister in den Einstellungen deaktiviert." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Aktivitäten sind für Hausmeister in den Einstellungen deaktiviert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activities are turned off for Hausmeister in Settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les activités en direct sont désactivées pour Hausmeister dans Réglages."
+          }
+        }
+      }
+    },
     "Live-Bild von %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13535,6 +13742,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le type de section « %@ » n’est pas pris en charge"
+          }
+        }
+      }
+    },
+    "Seit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis %@"
           }
         }
       }
@@ -17238,6 +17468,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche des mesures en grand, p. ex. température ou consommation."
+          }
+        }
+      }
+    },
+    "Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Er wird aktualisiert, solange Hausmeister verbunden ist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt den Zustand auf dem Sperrbildschirm und in der Dynamic Island. Er wird aktualisiert, solange Hausmeister verbunden ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the state on the Lock Screen and in the Dynamic Island. It updates while Hausmeister is connected."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’état sur l’écran verrouillé et dans la Dynamic Island. Il est mis à jour tant que Hausmeister est connecté."
+          }
+        }
+      }
+    },
+    "Zeigt den Zustand einer Entität auf dem Sperrbildschirm und in der Dynamic Island." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt den Zustand einer Entität auf dem Sperrbildschirm und in der Dynamic Island."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows an entity’s state on the Lock Screen and in the Dynamic Island."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’état d’une entité sur l’écran verrouillé et dans la Dynamic Island."
           }
         }
       }
