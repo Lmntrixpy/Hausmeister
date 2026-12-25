@@ -137,6 +137,9 @@ struct HausmeisterCommands: Commands {
             Button("Entitäten") { main?.select(.entities) }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(main == nil)
+            Button("Shell") { main?.select(.terminal) }
+                .keyboardShortcut("t", modifiers: [.command, .shift])
+                .disabled(main == nil)
         }
 
         // Hilfe

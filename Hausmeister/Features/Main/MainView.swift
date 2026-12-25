@@ -37,6 +37,7 @@ struct MainView: View {
         case dashboard(String)
         case entities
         case runnables(HARunnableKind)
+        case terminal
         case settings
     }
 
@@ -57,6 +58,8 @@ struct MainView: View {
                     case .runnables(let kind):
                         RunnableListView(client: session.client, kind: kind)
                             .id(kind)
+                    case .terminal:
+                        TerminalScreen(session: session)
                     case .settings:
                         SettingsView(client: session.client, dashboards: session.dashboards, defaultDashboard: $defaultDashboard)
                     case nil:
@@ -242,6 +245,9 @@ private struct DashboardSidebar: View {
             Section {
                 NavigationLink(value: MainView.SidebarItem.entities) {
                     Label("Entitäten", systemImage: "list.bullet")
+                }
+                NavigationLink(value: MainView.SidebarItem.terminal) {
+                    Label("Shell", systemImage: "apple.terminal")
                 }
                 NavigationLink(value: MainView.SidebarItem.settings) {
                     Label("Einstellungen", systemImage: "gear")

@@ -15,6 +15,9 @@ Packages/HausmeisterKit/         lokales Swift-6-Package, per `swift test` testb
                               Conditions (Sichtbarkeit), Actions (tap/hold/toggle-Auflösung)
   HARendering/                SwiftUI: Context, Registry, Layout (GridTrackLayout), Views, Cards,
                               MoreInfo, DesignSystem
+  HATerminal/                 SSH-Shell: Profil, Schlüssel, Known Hosts, Themes, SSHShellSession,
+                              TerminalController + Tastenleiste (iOS)
+  CBcryptPBKDF/               bcrypt_pbkdf (OpenBSD) für Schlüssel mit Passphrase
 ```
 
 HADashboard enthält die gesamte Layout- und Aktionslogik ohne SwiftUI. Sie ist auf macOS per `swift test`
@@ -442,6 +445,23 @@ Frontend selbst.
   in HA übersetzt („Zuhause“ statt `home`), Geräte-Schritte in Worten mit Schwellwert, gelöschte Geräte als
   „Unbekanntes Gerät“. Geprüft an 26 echten Automationen und Skripten.
 - **YAML:** auswählbar, mit Kopieren-Knopf (Zwischenablage, Haptik) und Teilen.
+
+### SSH-Shell (HATerminal)
+
+- **Bibliotheken:** Citadel 0.11.1 (SSH-Client auf SwiftNIO SSH) und SwiftTerm 1.10.1 (Terminal-Emulator mit
+  UIKit-View), beide exakt gepinnt. Citadel ab 0.12 bezieht swift-nio-ssh aus einem fremden Fork, SwiftTerm ab
+  1.11 bringt Build-Plugins mit, die in Xcode eine Freigabe verlangen.
+- **Schlüssel:** Ed25519 (in der App erzeugt oder importiert) und ECDSA P-256/384/521 (importiert, privater
+  Skalar selbst aus dem OpenSSH-Format gelesen). RSA ist bewusst ausgeschlossen: Citadel signiert nur `ssh-rsa`
+  (SHA-1), das OpenSSH seit 8.8 ablehnt.
+- **Passphrasen:** Citadel akzeptiert nur weniger als 18 bcrypt-Runden, aktuelles `ssh-keygen` schreibt mehr.
+  Deshalb entschlüsselt `SSHKeyDecryption` selbst (bcrypt_pbkdf aus dem Target `CBcryptPBKDF`, AES-CTR/CBC
+  über CommonCrypto) und gibt Citadel einen unverschlüsselten Schlüssel; die Passphrase bleibt im Schlüsselbund.
+- **Hostschlüssel:** Trust on first use. Unbekannte und geänderte Schlüssel fragt `SSHShellSession` per
+  Fingerabdruck (SHA256, wie OpenSSH) beim Benutzer an, bestätigte liegen in `SSHKnownHosts`.
+- **Lebensdauer:** `TerminalController` gehört zur Server-Session in `AppModel`, damit Verbindung und
+  Scrollback das Verlassen des Bildschirms überstehen. Ein- und Ausgabe laufen über einen einzigen
+  AsyncStream, damit Tastendrücke in Reihenfolge ankommen.
 
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 

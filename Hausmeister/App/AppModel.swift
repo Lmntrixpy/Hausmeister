@@ -1,6 +1,7 @@
 import Foundation
 import HACore
 import HADashboard
+import HATerminal
 import Observation
 
 /// Composition root: creates and owns the per-server object graph and decides whether
@@ -14,6 +15,8 @@ final class AppModel {
         let client: HomeAssistantClient
         let dashboards: DashboardRepository
         let liveActivities: LiveActivityController
+        /// SSH shell; kept for the session, so leaving the screen keeps the connection.
+        let terminal = TerminalController()
 
         nonisolated var id: UUID { serverID }
         let serverID: UUID
@@ -41,6 +44,7 @@ final class AppModel {
         func stop() {
             dashboards.stopSynchronization()
             client.stop()
+            terminal.session.disconnect()
         }
     }
 
@@ -94,7 +98,10 @@ final class AppModel {
     func signOut() async {
         guard let session else { return }
         session.dashboards.stopSynchronization()
+        session.terminal.session.disconnect()
         await session.client.signOut()
+        // The shell's password and key belong to this server.
+        SSHSecrets(serverID: session.serverID).clear()
         serverStore.clear()
         WidgetSync.signedOut()
         WatchSync.shared.signedOut()

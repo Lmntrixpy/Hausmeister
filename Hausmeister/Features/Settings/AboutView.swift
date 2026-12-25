@@ -76,7 +76,10 @@ struct AboutView: View {
                 Text("Hausmeister ist ein inoffizielles Community-Projekt und nicht mit Home Assistant, der Open Home Foundation oder Nabu Casa verbunden. „Home Assistant“ ist eine Marke der Open Home Foundation.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text("Die App nutzt keine Bibliotheken von Drittanbietern. Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt.")
+                Text("Benutzerdefinierte Karten werden mit dem Home-Assistant-Frontend deines eigenen Servers dargestellt.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text("Die SSH-Shell nutzt Open-Source-Bibliotheken: SwiftTerm (MIT, Miguel de Icaza), Citadel (MIT, Orlandos), BigInt (MIT, Károly Lőrentey), SwiftNIO, SwiftNIO SSH, Swift Crypto, Swift Log, Swift Collections, Swift Atomics, Swift System und Swift ASN.1 (Apache 2.0, Apple und Mitwirkende) sowie bcrypt_pbkdf und Blowfish aus OpenBSD (BSD/ISC). This product includes software developed by Niels Provos.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {

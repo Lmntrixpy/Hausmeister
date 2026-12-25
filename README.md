@@ -120,7 +120,14 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **iPad-Menüleiste und Tastenkürzel:** Ablage (neues Fenster ⌘N, neu laden ⌘R, Einstellungen ⌘,),
   Bearbeiten (Entitäten durchsuchen ⌘F), Darstellung (Dashboards ⌘1–⌘9, Ansichten ⌘[ / ⌘], Seitenleiste,
   Erscheinungsbild, Kiosk-Modus ⇧⌘K), Fenster (Dashboard in eigenem Fenster ⌥⌘1–⌥⌘9), Ausführen
-  (Automationen ⇧⌘A, Szenen ⇧⌘S, Skripte ⇧⌘X, Entitäten ⇧⌘E) und Hilfe. Mehrere Fenster nebeneinander.
+  (Automationen ⇧⌘A, Szenen ⇧⌘S, Skripte ⇧⌘X, Entitäten ⇧⌘E, Shell ⇧⌘T) und Hilfe. Mehrere Fenster nebeneinander.
+- **SSH-Shell:** Terminal zum Server, etwa zum Add-on „Terminal & SSH“ (Seitenleiste → Shell, ⇧⌘T).
+  Anmeldung mit Passwort oder ohne Passwort per Schlüssel: Ed25519-Schlüssel in der App erzeugen und den
+  öffentlichen Schlüssel kopieren, oder Ed25519-/ECDSA-Schlüssel im OpenSSH-Format importieren (auch mit
+  Passphrase). Geheimnisse liegen im Schlüsselbund, Hostschlüssel werden beim ersten Verbinden bestätigt und
+  danach geprüft. Eine Tastenleiste über der Tastatur ergänzt Ctrl und Alt (für die nächste Taste), Esc, Tab,
+  Pfeile, Pos1/Ende, Bild auf/ab, Entf, F1–F12, häufige Sonderzeichen und Einfügen. Neun Farbthemes
+  (Dunkel, Hell, Solarized, Dracula, Nord, Gruvbox, One Dark, Retro) oder automatisch, Schriftgröße wählbar.
 - **YAML mit Syntaxfarben:** wie im Xcode-Editor (Standard-Theme hell und dunkel), mit Zeilennummern.
 
 ## Voraussetzungen
@@ -131,7 +138,9 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 | Entwicklung | Xcode 27, Swift 6 |
 | Server | Home Assistant mit Lovelace-Dashboards; Anmeldung per OAuth (Benutzername und Passwort) oder Long-Lived Access Token |
 
-Es gibt keine Abhängigkeiten von Drittanbietern.
+Abhängigkeiten von Drittanbietern gibt es nur für die SSH-Shell (Swift Package Manager lädt sie beim ersten
+Build): [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) als Terminal-Emulator und
+[Citadel](https://github.com/orlandos-nl/Citadel) mit SwiftNIO SSH als SSH-Client.
 
 ## Loslegen
 
@@ -182,6 +191,9 @@ cd Packages/HausmeisterKit
 swift test
 ```
 
+Optional testet `HATERMINAL_SSH_TEST=user@host:port:/pfad/zum/schluessel swift test --filter SSHIntegration`
+die SSH-Shell gegen einen echten Server (am besten ein Wegwerf-`sshd` auf 127.0.0.1).
+
 Optional prüft ein Test den Parser gegen den Export einer echten Instanz:
 `HAUSMEISTER_FIXTURE=/pfad/zu/export.json swift test`. Solche Exporte enthalten private Daten und gehören nicht
 ins Repository.
@@ -202,6 +214,8 @@ Packages/HausmeisterKit/
   HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen, Mobile-App-Protokoll
   HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine
   HARendering/            SwiftUI-Karten, Karten-Registry, Layouts, Custom-Card-Runtime, Designsystem
+  HATerminal/             SSH-Shell: Verbindung, Schlüssel, Hostschlüssel, Themes, Terminal-Ansicht, Tastenleiste
+  CBcryptPBKDF/           bcrypt_pbkdf aus OpenBSD, für Schlüssel mit Passphrase
 docs/ARCHITECTURE.md      Architekturentscheidungen (ADRs)
 ```
 
@@ -221,6 +235,9 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
 - Live-Aktivitäten aktualisiert die App, solange sie verbunden ist. Ist sie geschlossen, braucht es den
   eigenen Push-Server ([`PushServer/`](PushServer/README.md), mit eigenem APNs-Schlüssel); ohne ihn bleibt
   der letzte Stand stehen, bis die App läuft oder der Aktualisieren-Knopf gedrückt wird.
+- SSH-Shell: RSA-Schlüssel werden nicht unterstützt, weil die verwendete SSH-Bibliothek nur mit SHA-1 signiert
+  und aktuelle OpenSSH-Server das ablehnen. Schlüssel im alten PEM-Format bitte mit `ssh-keygen -p` umwandeln.
+  Im Hintergrund trennt iOS die Verbindung nach kurzer Zeit.
 - Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
   angezeigt.
 
