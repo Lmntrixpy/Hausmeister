@@ -1,4 +1,6 @@
 import HACore
+import HADashboard
+import HARendering
 import SwiftUI
 import UIKit
 
@@ -14,6 +16,9 @@ final class KioskController {
         }
     }
     private(set) var isDimmed = false
+    /// The kiosk button (dashboards, exit) shows for a few seconds after a touch.
+    private(set) var showsControls = false
+    @ObservationIgnored private var hideControls: Task<Void, Never>?
     /// Incremented when the idle time for "back to start" has passed.
     private(set) var homeToken = 0
     @ObservationIgnored private var lastInteraction = Date()
@@ -32,7 +37,17 @@ final class KioskController {
         lastInteraction = .now
         returnedThisIdle = false
         if isDimmed { isDimmed = false }
+        guard settings.isEnabled else { return }
+        if !showsControls { withAnimation(.easeOut(duration: 0.2)) { showsControls = true } }
+        hideControls?.cancel()
+        hideControls = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.controlsDuration))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeIn(duration: 0.4)) { self?.showsControls = false }
+        }
     }
+
+    static let controlsDuration = 6.0
 
     func exit() async {
         if settings.requireAuthenticationToExit {
@@ -56,6 +71,8 @@ final class KioskController {
             timer?.cancel()
             timer = nil
             isDimmed = false
+            hideControls?.cancel()
+            showsControls = false
         }
     }
 
@@ -123,9 +140,13 @@ struct TouchActivityReporter: UIViewRepresentable {
     }
 }
 
-/// Dimming layer with a clock, and the hidden exit corner (long press top right).
+/// Dimming layer with a clock, and the kiosk button: after a touch a button appears top right
+/// for a few seconds, with the dashboards to switch to and "exit kiosk mode".
 struct KioskOverlay: View {
     @Environment(KioskController.self) private var kiosk
+    let dashboards: [DashboardSummary]
+    let current: String?
+    let select: (String) -> Void
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -145,23 +166,52 @@ struct KioskOverlay: View {
                     .transition(.opacity)
                     .accessibilityLabel("Bildschirm abgedunkelt")
                     .accessibilityHint("Tippen, um ihn aufzuwecken.")
+            } else if kiosk.showsControls {
+                menu
+                    .padding(12)
+                    .transition(.opacity)
             }
-            Color.clear
-                .frame(width: 64, height: 56)
-                .contentShape(Rectangle())
-                .onLongPressGesture(minimumDuration: 2) {
+        }
+        // Fill the screen: the ZStack alone is only as large as its content and was centred,
+        // which put the old exit corner in the middle of the screen.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+    }
+
+    private var menu: some View {
+        Menu {
+            if dashboards.count > 1 {
+                Section("Dashboard") {
+                    ForEach(dashboards) { dashboard in
+                        Button {
+                            select(dashboard.urlPath)
+                        } label: {
+                            if dashboard.urlPath == current {
+                                Label(dashboard.title, systemImage: "checkmark")
+                            } else {
+                                Label(dashboard.title, systemImage: dashboard.symbol)
+                            }
+                        }
+                    }
+                }
+            }
+            Section {
+                Button("Kiosk-Modus beenden", systemImage: "xmark.circle") {
                     Task { await kiosk.exit() }
                 }
-                .ignoresSafeArea()
-                .accessibilityLabel("Kiosk-Modus beenden")
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { Task { await kiosk.exit() } }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.title3.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .glassSurface(in: Circle(), interactive: true)
         }
+        .accessibilityLabel("Kiosk-Menü")
     }
 }
 
 struct KioskSettingsView: View {
     @Environment(KioskController.self) private var kiosk
+    let dashboards: DashboardRepository
 
     var body: some View {
         @Bindable var kiosk = kiosk
@@ -169,13 +219,23 @@ struct KioskSettingsView: View {
             Section {
                 Toggle("Kiosk-Modus", isOn: $kiosk.settings.isEnabled)
             } footer: {
-                Text("Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Zum Beenden oben rechts in die Ecke tippen und zwei Sekunden halten.")
+                Text("Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Nach einer Berührung erscheint oben rechts für einige Sekunden ein Knopf zum Wechseln des Dashboards und zum Beenden.")
             }
-            Section("Bildschirm") {
+            Section {
+                Picker("Dashboard", selection: $kiosk.settings.dashboard) {
+                    Text("Start-Dashboard").tag(String?.none)
+                    ForEach(dashboards.sidebar.visible) { dashboard in
+                        Text(dashboard.title).tag(Optional(dashboard.urlPath))
+                    }
+                }
                 Toggle("Bildschirm bleibt an", isOn: $kiosk.settings.keepScreenOn)
-                Picker("Zurück zum Start-Dashboard", selection: $kiosk.settings.returnHomeAfterMinutes) {
+                Picker("Zurück zum Dashboard", selection: $kiosk.settings.returnHomeAfterMinutes) {
                     minuteOptions
                 }
+            } header: {
+                Text("Bildschirm")
+            } footer: {
+                Text("Mit diesem Dashboard startet der Kiosk-Modus, und dorthin kehrt er nach der gewählten Zeit ohne Berührung zurück.")
             }
             Section {
                 Picker("Abdunkeln", selection: $kiosk.settings.dimAfterMinutes) {

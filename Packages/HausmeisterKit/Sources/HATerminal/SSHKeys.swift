@@ -27,7 +27,7 @@ public enum SSHKeys {
         Curve25519.Signing.PrivateKey().makeSSHRepresentation(comment: comment)
     }
 
-    /// Key types that can sign in. RSA signs with `rsa-sha2-256` (see `RSASHA256PrivateKey`),
+    /// Key types that can sign in. RSA signs with `rsa-sha2-512` or `rsa-sha2-256` (see `RSASHA2PrivateKey`),
     /// not Citadel's SHA-1 `ssh-rsa`, which OpenSSH has refused since 8.8.
     public static let supportedTypes = ["ssh-ed25519", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521", "ssh-rsa"]
 
@@ -40,6 +40,13 @@ public enum SSHKeys {
 
     /// The sign-in method for a stored private key.
     public static func authenticationMethod(username: String, privateKey: String, passphrase: String?) throws -> SSHAuthenticationMethod {
+        try authenticationMethods(username: username, privateKey: privateKey, passphrase: passphrase)[0]
+    }
+
+    /// Sign-in methods to try one connection each, in order. Citadel offers a custom method only
+    /// once per connection, so RSA gets two: `rsa-sha2-512`, then `rsa-sha2-256` for servers
+    /// without SHA-512 (e.g. Dropbear). Other key types have one.
+    public static func authenticationMethods(username: String, privateKey: String, passphrase: String?) throws -> [SSHAuthenticationMethod] {
         let info = try SSHKeyInfo(privateKey: privateKey)
         try checkSupported(info)
         var plainKey = privateKey
@@ -49,16 +56,20 @@ public enum SSHKeys {
         }
         switch info.keyType {
         case "ssh-ed25519":
-            return .ed25519(username: username, privateKey: try Curve25519.Signing.PrivateKey(sshEd25519: plainKey))
+            return [.ed25519(username: username, privateKey: try Curve25519.Signing.PrivateKey(sshEd25519: plainKey))]
         case "ecdsa-sha2-nistp256":
-            return .p256(username: username, privateKey: try P256.Signing.PrivateKey(rawRepresentation: ecdsaScalar(plainKey, length: 32)))
+            return [.p256(username: username, privateKey: try P256.Signing.PrivateKey(rawRepresentation: ecdsaScalar(plainKey, length: 32)))]
         case "ssh-rsa":
-            let key = try RSASHA256PrivateKey(openSSHKey: plainKey)
-            return .custom(SinglePrivateKeyAuthentication(username: username, privateKey: NIOSSHPrivateKey(custom: key)))
+            let sha512 = try RSASHA2PrivateKey<RSASHA512>(openSSHKey: plainKey)
+            let sha256 = try RSASHA2PrivateKey<RSASHA256>(sha512)
+            return [
+                .custom(PrivateKeyAuthentication(username: username, privateKey: NIOSSHPrivateKey(custom: sha512))),
+                .custom(PrivateKeyAuthentication(username: username, privateKey: NIOSSHPrivateKey(custom: sha256))),
+            ]
         case "ecdsa-sha2-nistp384":
-            return .p384(username: username, privateKey: try P384.Signing.PrivateKey(rawRepresentation: ecdsaScalar(plainKey, length: 48)))
+            return [.p384(username: username, privateKey: try P384.Signing.PrivateKey(rawRepresentation: ecdsaScalar(plainKey, length: 48)))]
         default:
-            return .p521(username: username, privateKey: try P521.Signing.PrivateKey(rawRepresentation: ecdsaScalar(plainKey, length: 66)))
+            return [.p521(username: username, privateKey: try P521.Signing.PrivateKey(rawRepresentation: ecdsaScalar(plainKey, length: 66)))]
         }
     }
 

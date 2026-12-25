@@ -15,6 +15,9 @@ public struct KioskSettings: Codable, Equatable, Sendable {
     public var dimOnlyAtNight = false
     /// Leaving kiosk mode asks for Face ID / Touch ID / the device code.
     public var requireAuthenticationToExit = true
+    /// Dashboard kiosk mode starts on and returns to; nil = the start dashboard.
+    /// Optional so settings saved before it existed still decode.
+    public var dashboard: String?
 
     public init() {}
 

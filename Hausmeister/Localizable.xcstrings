@@ -8069,25 +8069,25 @@
         }
       }
     },
-    "Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Zum Beenden oben rechts in die Ecke tippen und zwei Sekunden halten." : {
+    "Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Nach einer Berührung erscheint oben rechts für einige Sekunden ein Knopf zum Wechseln des Dashboards und zum Beenden." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Zum Beenden oben rechts in die Ecke tippen und zwei Sekunden halten."
+            "value" : "Für Tablets an der Wand: Vollbild ohne Seitenleiste und Navigationsleiste. Nach einer Berührung erscheint oben rechts für einige Sekunden ein Knopf zum Wechseln des Dashboards und zum Beenden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For wall-mounted tablets: full screen without sidebar and navigation bar. To exit, touch and hold the top-right corner for two seconds."
+            "value" : "For wall-mounted tablets: full screen without sidebar and navigation bar. After a touch, a button appears at the top right for a few seconds to switch dashboards or exit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour les tablettes murales : plein écran sans barre latérale ni barre de navigation. Pour quitter, maintenez le coin supérieur droit pendant deux secondes."
+            "value" : "Pour les tablettes murales : plein écran sans barre latérale ni barre de navigation. Après un toucher, un bouton apparaît en haut à droite pendant quelques secondes pour changer de tableau de bord ou quitter."
           }
         }
       }
@@ -10921,6 +10921,29 @@
         }
       }
     },
+    "Kiosk-Menü" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk-Menü"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk menu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu kiosque"
+          }
+        }
+      }
+    },
     "Kiosk-Modus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12508,6 +12531,29 @@
         }
       }
     },
+    "Mit diesem Dashboard startet der Kiosk-Modus, und dorthin kehrt er nach der gewählten Zeit ohne Berührung zurück." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesem Dashboard startet der Kiosk-Modus, und dorthin kehrt er nach der gewählten Zeit ohne Berührung zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk mode starts on this dashboard and returns to it after the chosen time without touches."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode kiosque démarre sur ce tableau de bord et y revient après la durée choisie sans toucher."
+          }
+        }
+      }
+    },
     "Mit einem Push-Server aktualisieren sich Live-Aktivitäten auch, wenn Hausmeister geschlossen ist. Leer lassen, um sie nur aus der App zu aktualisieren. Einrichtung: PushServer/README.md im Repository." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13769,6 +13815,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "choisir une option"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
           }
         }
       }
@@ -19688,25 +19757,25 @@
         }
       }
     },
-    "Zurück zum Start-Dashboard" : {
+    "Zurück zum Dashboard" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zurück zum Start-Dashboard"
+            "value" : "Zurück zum Dashboard"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back to start dashboard"
+            "value" : "Back to dashboard"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retour au tableau de bord de départ"
+            "value" : "Retour au tableau de bord"
           }
         }
       }

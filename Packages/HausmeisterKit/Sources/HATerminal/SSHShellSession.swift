@@ -168,22 +168,31 @@ public final class SSHShellSession {
         events: @escaping @Sendable (Event) async -> Void
     ) async {
         let profile = configuration.profile
-        let client: SSHClient
+        var connected: SSHClient?
         do {
-            let authentication = try authenticationMethod(profile: profile, credentials: configuration.credentials)
-            let validator = TrustOnFirstUseValidator(host: profile.knownHostKey, knownHosts: knownHosts, confirm: confirmHostKey)
-            client = try await SSHClient.connect(
-                host: profile.host.trimmingCharacters(in: .whitespaces),
-                port: profile.port,
-                authenticationMethod: authentication,
-                hostKeyValidator: .custom(validator),
-                reconnect: .never,
-                connectTimeout: .seconds(15)
-            )
+            let methods = try authenticationMethods(profile: profile, credentials: configuration.credentials)
+            for (index, authentication) in methods.enumerated() {
+                let validator = TrustOnFirstUseValidator(host: profile.knownHostKey, knownHosts: knownHosts, confirm: confirmHostKey)
+                do {
+                    connected = try await SSHClient.connect(
+                        host: profile.host.trimmingCharacters(in: .whitespaces),
+                        port: profile.port,
+                        authenticationMethod: authentication,
+                        hostKeyValidator: .custom(validator),
+                        reconnect: .never,
+                        connectTimeout: .seconds(15)
+                    )
+                    break
+                } catch where index < methods.count - 1 && isAuthenticationFailure(error) && !Task.isCancelled {
+                    // Next signature algorithm (RSA: rsa-sha2-512, then rsa-sha2-256).
+                    continue
+                }
+            }
         } catch {
             await events(.failed(message(for: error, profile: profile)))
             return
         }
+        guard let client = connected else { return }
 
         var exitReason: String?
         do {
@@ -236,15 +245,21 @@ public final class SSHShellSession {
         }
     }
 
-    private nonisolated static func authenticationMethod(profile: SSHProfile, credentials: Credentials) throws -> SSHAuthenticationMethod {
+    private nonisolated static func authenticationMethods(profile: SSHProfile, credentials: Credentials) throws -> [SSHAuthenticationMethod] {
         let username = profile.username.trimmingCharacters(in: .whitespaces)
         switch profile.authentication {
         case .password:
-            return .passwordBased(username: username, password: credentials.password ?? "")
+            return [.passwordBased(username: username, password: credentials.password ?? "")]
         case .publicKey:
             guard let key = credentials.privateKey else { throw MissingKey() }
-            return try SSHKeys.authenticationMethod(username: username, privateKey: key, passphrase: credentials.passphrase)
+            return try SSHKeys.authenticationMethods(username: username, privateKey: key, passphrase: credentials.passphrase)
         }
+    }
+
+    private nonisolated static func isAuthenticationFailure(_ error: Error) -> Bool {
+        if error is AuthenticationFailed { return true }
+        if let error = error as? SSHClientError, error == .allAuthenticationOptionsFailed { return true }
+        return false
     }
 
     struct MissingKey: Error {}

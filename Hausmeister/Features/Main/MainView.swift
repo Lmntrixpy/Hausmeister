@@ -95,7 +95,15 @@ struct MainView: View {
         }
         .onChange(of: kiosk.homeToken) { goHome() }
         .background { TouchActivityReporter { kiosk.registerInteraction() } }
-        .overlay { if kiosk.isActive { KioskOverlay() } }
+        .overlay {
+            if kiosk.isActive {
+                KioskOverlay(dashboards: session.dashboards.sidebar.visible, current: currentDashboard) { path in
+                    linkedEntity = nil
+                    requestedView = nil
+                    selection = .dashboard(path)
+                }
+            }
+        }
         .overlay(alignment: .bottom) {
             if let runFeedback {
                 Label(runFeedback.text, systemImage: runFeedback.failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
@@ -145,9 +153,15 @@ extension MainView {
     func goHome() {
         linkedEntity = nil
         requestedView = nil
-        if let start = session.dashboards.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) {
+        let preferred = kiosk.settings.dashboard ?? (defaultDashboard.isEmpty ? nil : defaultDashboard)
+        if let start = session.dashboards.startDashboard(preferred: preferred) {
             selection = .dashboard(start)
         }
+    }
+
+    var currentDashboard: String? {
+        if case .dashboard(let path)? = selection { return path }
+        return nil
     }
 
     /// Quick action "run": the same service call as the run buttons in the app.

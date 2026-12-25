@@ -5,17 +5,46 @@ import Foundation
 import NIOCore
 import NIOSSH
 
-/// RSA sign-in with `rsa-sha2-256` (RFC 8332): PKCS #1 v1.5 signatures over SHA-256.
+/// The hash of an RSA SHA-2 signature algorithm (RFC 8332).
+protocol RSASHA2Hash {
+    /// `rsa-sha2-256` or `rsa-sha2-512`.
+    static var algorithm: String { get }
+    static func sign<D: DataProtocol>(_ data: D, with key: _RSA.Signing.PrivateKey) throws -> Data
+    static func verify<D: DataProtocol>(_ signature: Data, for data: D, with key: _RSA.Signing.PublicKey) -> Bool
+}
+
+enum RSASHA256: RSASHA2Hash {
+    static let algorithm = "rsa-sha2-256"
+    static func sign<D: DataProtocol>(_ data: D, with key: _RSA.Signing.PrivateKey) throws -> Data {
+        try key.signature(for: SHA256.hash(data: data), padding: .insecurePKCS1v1_5).rawRepresentation
+    }
+    static func verify<D: DataProtocol>(_ signature: Data, for data: D, with key: _RSA.Signing.PublicKey) -> Bool {
+        key.isValidSignature(.init(rawRepresentation: signature), for: SHA256.hash(data: data), padding: .insecurePKCS1v1_5)
+    }
+}
+
+enum RSASHA512: RSASHA2Hash {
+    static let algorithm = "rsa-sha2-512"
+    static func sign<D: DataProtocol>(_ data: D, with key: _RSA.Signing.PrivateKey) throws -> Data {
+        try key.signature(for: SHA512.hash(data: data), padding: .insecurePKCS1v1_5).rawRepresentation
+    }
+    static func verify<D: DataProtocol>(_ signature: Data, for data: D, with key: _RSA.Signing.PublicKey) -> Bool {
+        key.isValidSignature(.init(rawRepresentation: signature), for: SHA512.hash(data: data), padding: .insecurePKCS1v1_5)
+    }
+}
+
+/// RSA sign-in with `rsa-sha2-256` or `rsa-sha2-512` (RFC 8332): PKCS #1 v1.5 signatures over
+/// SHA-256 or SHA-512.
 ///
 /// Citadel only signs RSA as `ssh-rsa` (SHA-1), which OpenSSH has refused since 8.8. In the
-/// sign-in request the algorithm name is `rsa-sha2-256`, but the key blob inside it keeps its
+/// sign-in request the algorithm name is `rsa-sha2-…`, but the key blob inside it keeps its
 /// type `ssh-rsa`. swift-nio-ssh writes a custom key's prefix in both places, so
-/// `RSASHA256PublicKey.write(to:)` replaces the prefix it just wrote in the blob.
-struct RSASHA256PrivateKey: NIOSSHPrivateKeyProtocol {
-    static let keyPrefix = "rsa-sha2-256"
+/// `RSASHA2PublicKey.write(to:)` replaces the prefix it just wrote in the blob.
+struct RSASHA2PrivateKey<Hash: RSASHA2Hash>: NIOSSHPrivateKeyProtocol {
+    static var keyPrefix: String { Hash.algorithm }
 
     let key: _RSA.Signing.PrivateKey
-    let rsaPublicKey: RSASHA256PublicKey
+    let rsaPublicKey: RSASHA2PublicKey<Hash>
 
     var publicKey: NIOSSHPublicKeyProtocol { rsaPublicKey }
 
@@ -35,18 +64,23 @@ struct RSASHA256PrivateKey: NIOSSHPrivateKeyProtocol {
             throw SSHKeyInfo.ParseError.malformed
         }
         guard key.keySizeInBits >= 1024 else { throw SSHKeys.LoadError.unsupported("RSA < 1024 Bit") }
-        rsaPublicKey = try RSASHA256PublicKey(n: strip(n), e: strip(e))
+        rsaPublicKey = try RSASHA2PublicKey(n: strip(n), e: strip(e))
+    }
+
+    /// The same key for another hash.
+    init<Other>(_ other: RSASHA2PrivateKey<Other>) throws {
+        key = other.key
+        rsaPublicKey = try RSASHA2PublicKey(n: other.rsaPublicKey.n, e: other.rsaPublicKey.e)
     }
 
     func signature<D: DataProtocol>(for data: D) throws -> NIOSSHSignatureProtocol {
-        let signature = try key.signature(for: SHA256.hash(data: data), padding: .insecurePKCS1v1_5)
-        return RSASHA256Signature(rawRepresentation: signature.rawRepresentation)
+        RSASHA2Signature<Hash>(rawRepresentation: try Hash.sign(data, with: key))
     }
 }
 
-struct RSASHA256PublicKey: NIOSSHPublicKeyProtocol {
-    static let publicKeyPrefix = "rsa-sha2-256"
-    static let blobType = "ssh-rsa"
+struct RSASHA2PublicKey<Hash: RSASHA2Hash>: NIOSSHPublicKeyProtocol {
+    static var publicKeyPrefix: String { Hash.algorithm }
+    static var blobType: String { "ssh-rsa" }
 
     let n: Data
     let e: Data
@@ -68,15 +102,11 @@ struct RSASHA256PublicKey: NIOSSHPublicKeyProtocol {
     }
 
     func isValidSignature<D: DataProtocol>(_ signature: NIOSSHSignatureProtocol, for data: D) -> Bool {
-        guard let signature = signature as? RSASHA256Signature else { return false }
-        return key.isValidSignature(
-            _RSA.Signing.RSASignature(rawRepresentation: signature.rawRepresentation),
-            for: SHA256.hash(data: data),
-            padding: .insecurePKCS1v1_5
-        )
+        guard let signature = signature as? RSASHA2Signature<Hash> else { return false }
+        return Hash.verify(signature.rawRepresentation, for: data, with: key)
     }
 
-    /// swift-nio-ssh writes the prefix (`rsa-sha2-256`) right before calling this. The blob
+    /// swift-nio-ssh writes the prefix (`rsa-sha2-…`) right before calling this. The blob
     /// has to start with `ssh-rsa`, so step back over the prefix and write the whole blob. The
     /// returned count makes the caller's total (prefix + this) equal the blob's real length.
     func write(to buffer: inout ByteBuffer) -> Int {
@@ -96,11 +126,11 @@ struct RSASHA256PublicKey: NIOSSHPublicKeyProtocol {
         return buffer.writeBytes(tail)
     }
 
-    static func read(from buffer: inout ByteBuffer) throws -> RSASHA256PublicKey {
+    static func read(from buffer: inout ByteBuffer) throws -> RSASHA2PublicKey {
         guard let e = buffer.readSSHMPInt(), let n = buffer.readSSHMPInt() else {
             throw SSHKeyInfo.ParseError.malformed
         }
-        return try RSASHA256PublicKey(n: n, e: e)
+        return try RSASHA2PublicKey(n: n, e: e)
     }
 
     /// An SSH mpint: no leading zeros, plus one zero byte if the high bit is set.
@@ -111,8 +141,8 @@ struct RSASHA256PublicKey: NIOSSHPublicKeyProtocol {
     }
 }
 
-struct RSASHA256Signature: NIOSSHSignatureProtocol {
-    static let signaturePrefix = "rsa-sha2-256"
+struct RSASHA2Signature<Hash: RSASHA2Hash>: NIOSSHSignatureProtocol {
+    static var signaturePrefix: String { Hash.algorithm }
 
     let rawRepresentation: Data
 
@@ -120,16 +150,16 @@ struct RSASHA256Signature: NIOSSHSignatureProtocol {
         buffer.writeInteger(UInt32(rawRepresentation.count)) + buffer.writeBytes(rawRepresentation)
     }
 
-    static func read(from buffer: inout ByteBuffer) throws -> RSASHA256Signature {
+    static func read(from buffer: inout ByteBuffer) throws -> RSASHA2Signature {
         guard let length = buffer.readInteger(as: UInt32.self),
               let bytes = buffer.readBytes(length: Int(length)).map({ Data($0) })
         else { throw SSHKeyInfo.ParseError.malformed }
-        return RSASHA256Signature(rawRepresentation: bytes)
+        return RSASHA2Signature(rawRepresentation: bytes)
     }
 }
 
 /// Offers one private key once; Citadel's built-in methods cannot take a custom key.
-final class SinglePrivateKeyAuthentication: NIOSSHClientUserAuthenticationDelegate, @unchecked Sendable {
+final class PrivateKeyAuthentication: NIOSSHClientUserAuthenticationDelegate, @unchecked Sendable {
     private let username: String
     private let privateKey: NIOSSHPrivateKey
     private var offered = false

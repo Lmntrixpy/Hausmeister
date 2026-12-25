@@ -454,9 +454,11 @@ Frontend selbst.
 - **Schlüssel:** Ed25519 (in der App erzeugt oder importiert), ECDSA P-256/384/521 und RSA (importiert, private
   Werte selbst aus dem OpenSSH-Format gelesen).
 - **RSA mit SHA-2:** Citadel signiert RSA nur als `ssh-rsa` (SHA-1), das OpenSSH seit 8.8 ablehnt.
-  `RSASHA256PrivateKey` ist deshalb ein eigener `NIOSSHPrivateKeyProtocol`-Schlüssel: PKCS #1 v1.5 über SHA-256
-  mit `_CryptoExtras`, Algorithmus `rsa-sha2-256` (RFC 8332). swift-nio-ssh schreibt das Präfix eines eigenen
-  Schlüssels aber auch in den Schlüssel-Blob, der `ssh-rsa` heißen muss; `RSASHA256PublicKey.write(to:)`
+  `RSASHA2PrivateKey<Hash>` ist deshalb ein eigener `NIOSSHPrivateKeyProtocol`-Schlüssel: PKCS #1 v1.5 über
+  SHA-512 oder SHA-256 mit `_CryptoExtras`, Algorithmus `rsa-sha2-512` bzw. `rsa-sha2-256` (RFC 8332). Citadel
+  bietet eine eigene Anmeldemethode nur einmal pro Verbindung an; lehnt der Server SHA-512 ab (etwa Dropbear),
+  verbindet sich `SSHShellSession` deshalb neu und versucht SHA-256. swift-nio-ssh schreibt das Präfix eines
+  eigenen Schlüssels aber auch in den Schlüssel-Blob, der `ssh-rsa` heißen muss; `RSASHA2PublicKey.write(to:)`
   überschreibt das gerade geschriebene Präfix und meldet die korrigierte Länge zurück. Ein Test prüft den Blob
   gegen den öffentlichen Schlüssel aus der Schlüsseldatei; beim Update von swift-nio-ssh erneut prüfen.
 - **Passphrasen:** Citadel akzeptiert nur weniger als 18 bcrypt-Runden, aktuelles `ssh-keygen` schreibt mehr.

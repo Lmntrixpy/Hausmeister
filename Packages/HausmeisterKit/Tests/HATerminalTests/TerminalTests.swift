@@ -121,26 +121,31 @@ struct SSHKeyTests {
         }
     }
 
-    /// The sign-in request names `rsa-sha2-256`, while the key blob keeps the type `ssh-rsa`.
-    @Test func rsaSignsWithSHA256AndKeepsTheBlobType() throws {
+    /// The sign-in request names `rsa-sha2-512` / `rsa-sha2-256`, while the key blob keeps the
+    /// type `ssh-rsa`.
+    @Test func rsaSignsWithSHA2AndKeepsTheBlobType() throws {
         let plain = try SSHKeyDecryption.decrypt(privateKey: TestKeys.rsa, passphrase: "secret")
-        let rsa = try RSASHA256PrivateKey(openSSHKey: plain)
-        let key = NIOSSHPrivateKey(custom: rsa)
+        let sha512 = try RSASHA2PrivateKey<RSASHA512>(openSSHKey: plain)
+        let sha256 = try RSASHA2PrivateKey<RSASHA256>(sha512)
+        let expectedBlob = try SSHKeyInfo(privateKey: plain).publicKeyBlob
 
-        // Written the way swift-nio-ssh writes it into the request: prefix, then the blob.
-        let line = String(openSSHPublicKey: key.publicKey)
-        let parts = line.split(separator: " ")
-        #expect(parts.first == "rsa-sha2-256")
-        let blob = try #require(Data(base64Encoded: String(parts[1])))
-        #expect(try blob == SSHKeyInfo(privateKey: plain).publicKeyBlob)
-        #expect(blob == rsa.rsaPublicKey.rawRepresentation)
+        for (rsa, algorithm) in [(sha512 as NIOSSHPrivateKeyProtocol, "rsa-sha2-512"), (sha256, "rsa-sha2-256")] {
+            // Written the way swift-nio-ssh writes it into the request: prefix, then the blob.
+            let line = String(openSSHPublicKey: NIOSSHPrivateKey(custom: rsa).publicKey)
+            let parts = line.split(separator: " ")
+            #expect(parts.first.map(String.init) == algorithm)
+            #expect(Data(base64Encoded: String(parts[1])) == expectedBlob)
 
-        let data = Data("session".utf8)
-        let signature = try rsa.signature(for: data)
-        #expect(type(of: signature).signaturePrefix == "rsa-sha2-256")
-        #expect(signature.rawRepresentation.count == 128) // 1024-bit modulus
-        #expect(rsa.publicKey.isValidSignature(signature, for: data))
-        #expect(!rsa.publicKey.isValidSignature(signature, for: Data("other".utf8)))
+            let data = Data("session".utf8)
+            let signature = try rsa.signature(for: data)
+            #expect(type(of: signature).signaturePrefix == algorithm)
+            #expect(signature.rawRepresentation.count == 128) // 1024-bit modulus
+            #expect(rsa.publicKey.isValidSignature(signature, for: data))
+            #expect(!rsa.publicKey.isValidSignature(signature, for: Data("other".utf8)))
+        }
+        // A SHA-512 signature does not pass as SHA-256.
+        let signature = try sha512.signature(for: Data("x".utf8))
+        #expect(!sha256.publicKey.isValidSignature(signature, for: Data("x".utf8)))
     }
 
     @Test func loadsEncryptedECDSAKey() throws {

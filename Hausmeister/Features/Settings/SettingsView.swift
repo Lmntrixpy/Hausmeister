@@ -54,7 +54,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            DeviceSettingsSection(client: client)
+            DeviceSettingsSection(client: client, dashboards: dashboards)
             accentSection
             Section {
                 Picker("Erscheinungsbild", selection: $appearance) {
@@ -268,6 +268,7 @@ private struct DeviceSettingsSection: View {
     @AppStorage(HASpotlightEntry.storageKey) private var spotlight = true
     @AppStorage(PushServerClient.urlKey) private var pushServerURL = ""
     let client: HomeAssistantClient
+    let dashboards: DashboardRepository
 
     var body: some View {
         Section("Dieses Gerät") {
@@ -277,7 +278,7 @@ private struct DeviceSettingsSection: View {
                 Label("Home-Assistant-App", systemImage: "iphone.radiowaves.left.and.right")
             }
             NavigationLink {
-                KioskSettingsView()
+                KioskSettingsView(dashboards: dashboards)
             } label: {
                 LabeledContent { Text(kiosk.settings.isEnabled ? "Ein" : "Aus") } label: {
                     Label("Kiosk-Modus", systemImage: "rectangle.inset.filled")

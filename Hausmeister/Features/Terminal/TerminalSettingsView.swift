@@ -89,17 +89,20 @@ struct TerminalSettingsView: View {
 
     private var authenticationSection: some View {
         Section {
+            // A regular row, so the password field below shares one rounded card with it.
             Picker("Anmeldung", selection: $profile.authentication) {
                 Text("Passwort").tag(SSHAuthenticationKind.password)
                 Text("Schlüssel").tag(SSHAuthenticationKind.publicKey)
             }
             .pickerStyle(.segmented)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .labelsHidden()
             if profile.authentication == .password {
-                SecureField("Passwort", text: $password)
-                    .textContentType(.password)
-                    .onChange(of: password) { try? secrets.save(password, for: .password) }
+                LabeledContent("Passwort") {
+                    SecureField("Optional", text: $password)
+                        .multilineTextAlignment(.trailing)
+                        .textContentType(.password)
+                        .onChange(of: password) { try? secrets.save(password, for: .password) }
+                }
             }
         } header: {
             Text("Anmeldung")

@@ -108,9 +108,10 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   Kamera-Details (mit Vollbild) und in Bildkarten mit `camera_view: live`.
 - **Seitenleiste anpassen:** Dashboards ausblenden und neu anordnen. Standard sind Reihenfolge und
   ausgeblendete Dashboards aus dem Home-Assistant-Profil; Änderungen gelten nur in der App.
-- **Kiosk-Modus für Wand-Tablets:** Bildschirm bleibt an, Vollbild ohne Seitenleiste, nach einer Weile ohne
-  Berührung zurück zum Start-Dashboard, optional abgedunkelt mit Uhr (auch nur nachts). Beenden: oben rechts
-  zwei Sekunden halten, auf Wunsch mit Face ID.
+- **Kiosk-Modus für Wand-Tablets:** Bildschirm bleibt an, Vollbild ohne Seitenleiste, eigenes Kiosk-Dashboard,
+  nach einer Weile ohne Berührung zurück dorthin, optional abgedunkelt mit Uhr (auch nur nachts). Nach einer
+  Berührung erscheint oben rechts kurz ein Knopf: Dashboard wechseln oder Kiosk-Modus beenden (auf Wunsch mit
+  Face ID).
 - **App-Sperre:** Face ID, Touch ID oder Gerätecode beim Öffnen, sofort oder nach einer Wartezeit. Im
   App-Umschalter ist der Inhalt verdeckt.
 - **Schnellaktionen:** Langes Drücken auf das App-Symbol öffnet bis zu vier Dashboards oder führt Skripte und
@@ -124,7 +125,7 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **SSH-Shell:** Terminal zum Server, etwa zum Add-on „Terminal & SSH“ (Seitenleiste → Shell, ⇧⌘T).
   Anmeldung mit Passwort oder ohne Passwort per Schlüssel: Ed25519-Schlüssel in der App erzeugen und den
   öffentlichen Schlüssel kopieren, oder Ed25519-, ECDSA- und RSA-Schlüssel im OpenSSH-Format importieren (auch mit
-  Passphrase; RSA meldet sich mit `rsa-sha2-256` an). Geheimnisse liegen im Schlüsselbund, Hostschlüssel werden beim ersten Verbinden bestätigt und
+  Passphrase; RSA meldet sich mit `rsa-sha2-512` an, bei älteren Servern mit `rsa-sha2-256`). Geheimnisse liegen im Schlüsselbund, Hostschlüssel werden beim ersten Verbinden bestätigt und
   danach geprüft. Eine Tastenleiste über der Tastatur ergänzt Ctrl und Alt (für die nächste Taste), Esc, Tab,
   Pfeile, Pos1/Ende, Bild auf/ab, Entf, F1–F12, häufige Sonderzeichen und Einfügen. Neun Farbthemes
   (Dunkel, Hell, Solarized, Dracula, Nord, Gruvbox, One Dark, Retro) oder automatisch, Schriftgröße wählbar.

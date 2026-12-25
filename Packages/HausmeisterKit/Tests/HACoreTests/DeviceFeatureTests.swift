@@ -57,6 +57,17 @@ struct DeviceFeatureTests {
         #expect(AppLockSettings.load(from: defaults) == lock)
     }
 
+    @Test func kioskSettingsFromBeforeTheDashboardChoiceStillLoad() throws {
+        let saved = #"{"isEnabled":true,"keepScreenOn":true,"returnHomeAfterMinutes":2,"dimAfterMinutes":0,"dimLevel":0.8,"dimOnlyAtNight":false,"requireAuthenticationToExit":true}"#
+        let settings = try JSONDecoder().decode(KioskSettings.self, from: Data(saved.utf8))
+        #expect(settings.isEnabled)
+        #expect(settings.dashboard == nil)
+        var chosen = settings
+        chosen.dashboard = "dashboard-wall"
+        let decoded = try JSONDecoder().decode(KioskSettings.self, from: JSONEncoder().encode(chosen))
+        #expect(decoded.dashboard == "dashboard-wall")
+    }
+
     @Test func appLockGracePeriod() {
         var lock = AppLockSettings()
         #expect(!lock.requiresUnlock(backgroundedAt: nil, now: start))
