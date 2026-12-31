@@ -11,7 +11,10 @@ struct RootView: View {
         switch model.phase {
         case .onboarding(.none) where !welcomeSeen:
             // First launch only: never again after "Weiter", and not on re-authentication.
-            WelcomeView { withAnimation(.smooth) { welcomeSeen = true } }
+            WelcomeView(onDemo: {
+                welcomeSeen = true
+                model.startDemo()
+            }, onContinue: { withAnimation(.smooth) { welcomeSeen = true } })
                 .appAccent(client: nil)
                 .transition(.opacity)
         case .onboarding(let existing):

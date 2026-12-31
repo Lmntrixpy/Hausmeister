@@ -288,7 +288,10 @@ struct MapCardView: View {
     @State private var position: MapCameraPosition = .automatic
 
     var body: some View {
-        let entities = GraphEntity.list(card["entities"]).map(\.entityID)
+        // `show_all` (the built-in map) takes every entity that has a position.
+        let entities = card["show_all"]?.boolValue == true
+            ? context.entities.entityIDs.filter { ["person", "device_tracker", "zone", "geo_location"].contains(HAEntityID.domain(of: $0)) }
+            : GraphEntity.list(card["entities"]).map(\.entityID)
         let points = entities.compactMap { id -> MapPoint? in
             guard let state = context.entities.state(id),
                   let lat = state.attributes["latitude"]?.doubleValue,
@@ -307,7 +310,8 @@ struct MapCardView: View {
                             .stroke(Color.orange, lineWidth: 1)
                     }
                     Annotation(context.name(nil, entityID: point.entityID), coordinate: point.coordinate) {
-                        MapMarker(point: point)
+                        // MapKit hosts annotations on their own, without this view's environment.
+                        MapMarker(point: point).environment(context)
                     }
                 }
             }

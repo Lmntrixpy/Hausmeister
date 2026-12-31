@@ -59,7 +59,12 @@ struct MainView: View {
                         RunnableListView(client: session.client, kind: kind)
                             .id(kind)
                     case .terminal:
-                        TerminalScreen(session: session)
+                        if session.client.server.isDemo {
+                            ContentUnavailableView("Nicht in der Demo", systemImage: "apple.terminal",
+                                                   description: Text("Die Shell verbindet sich per SSH mit deinem eigenen Server."))
+                        } else {
+                            TerminalScreen(session: session)
+                        }
                     case .settings:
                         SettingsView(client: session.client, dashboards: session.dashboards, defaultDashboard: $defaultDashboard)
                     case nil:
@@ -208,6 +213,7 @@ extension MainView {
 }
 
 private struct DashboardSidebar: View {
+    @Environment(AppModel.self) private var app
     let session: AppModel.Session
     @Binding var selection: MainView.SidebarItem?
     @Binding var defaultDashboard: String
@@ -215,6 +221,19 @@ private struct DashboardSidebar: View {
     var body: some View {
         let repository = session.dashboards
         List(selection: $selection) {
+            if session.client.server.isDemo {
+                Section {
+                    HStack {
+                        Label("Demo-Modus", systemImage: "play.house.fill")
+                        Spacer()
+                        Button("Beenden") { app.endDemo() }
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
+                            .controlSize(.small)
+                            .accessibilityLabel("Demo beenden")
+                    }
+                }
+            }
             Section("Dashboards") {
                 ForEach(repository.sidebar.visible) { dashboard in
                     let isStart = repository.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) == dashboard.urlPath

@@ -212,17 +212,19 @@ struct AdminListSheet: View {
                         }
                     }
                 }
-                Section {
-                    Button(kind == .repairs ? "Reparaturen in Home Assistant öffnen" : "Geräte in Home Assistant hinzufügen",
-                           systemImage: "arrow.up.forward.app") {
-                        Task {
-                            if let url = await context.client.absoluteURL(kind == .repairs ? "/config/repairs" : "/config/integrations/dashboard") {
-                                context.openURL(url)
+                if !context.client.server.isDemo {
+                    Section {
+                        Button(kind == .repairs ? "Reparaturen in Home Assistant öffnen" : "Geräte in Home Assistant hinzufügen",
+                               systemImage: "arrow.up.forward.app") {
+                            Task {
+                                if let url = await context.client.absoluteURL(kind == .repairs ? "/config/repairs" : "/config/integrations/dashboard") {
+                                    context.openURL(url)
+                                }
                             }
                         }
+                    } footer: {
+                        Text(kind == .repairs ? "Reparaturen beheben läuft über die Assistenten von Home Assistant." : "Das Einrichten neuer Geräte läuft über die Assistenten von Home Assistant.")
                     }
-                } footer: {
-                    Text(kind == .repairs ? "Reparaturen beheben läuft über die Assistenten von Home Assistant." : "Das Einrichten neuer Geräte läuft über die Assistenten von Home Assistant.")
                 }
             }
             .navigationTitle(kind == .repairs ? "Reparaturen" : "Entdeckte Geräte")

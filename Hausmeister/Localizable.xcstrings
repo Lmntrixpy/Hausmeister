@@ -2346,6 +2346,52 @@
         }
       }
     },
+    "Alles hier wird auf diesem Gerät simuliert. Beim Beenden kannst du deinen eigenen Server verbinden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles hier wird auf diesem Gerät simuliert. Beim Beenden kannst du deinen eigenen Server verbinden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything here is simulated on this device. After ending the demo you can connect your own server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ici est simulé sur cet appareil. En quittant, vous pourrez connecter votre propre serveur."
+          }
+        }
+      }
+    },
+    "Alles hier wird auf diesem Gerät simuliert. Beim Beenden kehrst du zu „%@“ zurück." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles hier wird auf diesem Gerät simuliert. Beim Beenden kehrst du zu „%@“ zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything here is simulated on this device. Ending the demo returns you to “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ici est simulé sur cet appareil. En quittant, vous revenez à « %@ »."
+          }
+        }
+      }
+    },
     "Alles in Ordnung" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5915,6 +5961,98 @@
         }
       }
     },
+    "Demo beenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End demo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter la démo"
+          }
+        }
+      }
+    },
+    "Demo ohne Server ausprobieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo ohne Server ausprobieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try the demo without a server"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer la démo sans serveur"
+          }
+        }
+      }
+    },
+    "Demo-Modus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo-Modus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo mode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode démo"
+          }
+        }
+      }
+    },
+    "Demo-Modus starten" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo-Modus starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start demo mode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer le mode démo"
+          }
+        }
+      }
+    },
     "Der Bestätigungscode ist ungültig." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6440,6 +6578,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le shell SSH utilise des bibliothèques open source : SwiftTerm (MIT, Miguel de Icaza), Citadel (MIT, Orlandos), BigInt (MIT, Károly Lőrentey), SwiftNIO, SwiftNIO SSH, Swift Crypto, Swift Log, Swift Collections, Swift Atomics, Swift System et Swift ASN.1 (Apache 2.0, Apple et contributeurs) ainsi que bcrypt_pbkdf et Blowfish d’OpenBSD (BSD/ISC). This product includes software developed by Niels Provos."
+          }
+        }
+      }
+    },
+    "Die Shell verbindet sich per SSH mit deinem eigenen Server." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Shell verbindet sich per SSH mit deinem eigenen Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shell connects to your own server over SSH."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le shell se connecte à votre propre serveur par SSH."
           }
         }
       }
@@ -6992,6 +7153,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une valeur numérique sous forme d’anneau entre minimum et maximum."
+          }
+        }
+      }
+    },
+    "Ein simuliertes Zuhause auf diesem Gerät, mit Dashboards, Geräten und Entitäten zum Ausprobieren." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein simuliertes Zuhause auf diesem Gerät, mit Dashboards, Geräten und Entitäten zum Ausprobieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A simulated home on this device, with dashboards, devices and entities to try out."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une maison simulée sur cet appareil, avec des tableaux de bord, des appareils et des entités à essayer."
           }
         }
       }
@@ -14375,6 +14559,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non suivi"
+          }
+        }
+      }
+    },
+    "Nicht in der Demo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in der Demo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available in the demo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponible dans la démo"
           }
         }
       }
@@ -23810,6 +24017,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un tableau de bord d’un toucher."
+          }
+        }
+      }
+    },
+    "Öffnet ein simuliertes Zuhause als zweiten Server. Du bleibst bei deinem Home Assistant angemeldet und kannst jederzeit zurückkehren." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet ein simuliertes Zuhause als zweiten Server. Du bleibst bei deinem Home Assistant angemeldet und kannst jederzeit zurückkehren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a simulated home as a second server. You stay signed in to your Home Assistant and can return at any time."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre une maison simulée comme second serveur. Vous restez connecté à votre Home Assistant et pouvez y revenir à tout moment."
           }
         }
       }

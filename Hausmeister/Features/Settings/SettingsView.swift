@@ -17,6 +17,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            demoSection
             Section("Server") {
                 LabeledContent("Name", value: client.config?.locationName ?? client.server.name)
                 if let url = client.server.externalURL { LabeledContent("Extern", value: url.absoluteString) }
@@ -69,12 +70,15 @@ struct SettingsView: View {
             } footer: {
                 Text("„System“ folgt der Einstellung von iOS.")
             }
-            Section {
-                Toggle("Original-Darstellung", isOn: $originalCustomCards)
-            } header: {
-                Text("Benutzerdefinierte Karten")
-            } footer: {
-                Text("Aus: Mushroom, Bubble, Firemote und Bambu Lab werden nativ dargestellt. An: Sie werden wie im Browser vom Home-Assistant-Frontend gerendert. Andere benutzerdefinierte Karten nutzen immer das Frontend.")
+            // The demo has no web frontend to render the original cards.
+            if !client.server.isDemo {
+                Section {
+                    Toggle("Original-Darstellung", isOn: $originalCustomCards)
+                } header: {
+                    Text("Benutzerdefinierte Karten")
+                } footer: {
+                    Text("Aus: Mushroom, Bubble, Firemote und Bambu Lab werden nativ dargestellt. An: Sie werden wie im Browser vom Home-Assistant-Frontend gerendert. Andere benutzerdefinierte Karten nutzen immer das Frontend.")
+                }
             }
             Section {
                 LabeledContent("Entitäten", value: "\(client.entities.count)")
@@ -83,8 +87,10 @@ struct SettingsView: View {
                 }
             }
             AboutSection()
-            Section {
-                Button("Abmelden", role: .destructive) { confirmSignOut = true }
+            if !client.server.isDemo {
+                Section {
+                    Button("Abmelden", role: .destructive) { confirmSignOut = true }
+                }
             }
         }
         .navigationTitle("Einstellungen")
@@ -92,6 +98,30 @@ struct SettingsView: View {
             Button("Abmelden", role: .destructive) { Task { await app.signOut() } }
         } message: {
             Text("Der Zugriffstoken wird auf dem Server widerrufen.")
+        }
+    }
+
+    private var demoSection: some View {
+        Section {
+            if client.server.isDemo {
+                Button { app.endDemo() } label: {
+                    Label("Demo beenden", systemImage: "rectangle.portrait.and.arrow.right")
+                }
+            } else {
+                Button { app.startDemo() } label: {
+                    Label("Demo-Modus starten", systemImage: "play.house")
+                }
+            }
+        } header: {
+            Text("Demo-Modus")
+        } footer: {
+            if !client.server.isDemo {
+                Text("Öffnet ein simuliertes Zuhause als zweiten Server. Du bleibst bei deinem Home Assistant angemeldet und kannst jederzeit zurückkehren.")
+            } else if let home = app.homeServer {
+                Text("Alles hier wird auf diesem Gerät simuliert. Beim Beenden kehrst du zu „\(home.name)“ zurück.")
+            } else {
+                Text("Alles hier wird auf diesem Gerät simuliert. Beim Beenden kannst du deinen eigenen Server verbinden.")
+            }
         }
     }
 

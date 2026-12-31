@@ -78,6 +78,46 @@ final class AppModel {
         return nil
     }
 
+    // MARK: - Demo
+
+    /// The app shows the simulated home instead of the user's own server.
+    var isDemo: Bool { session?.client.server.isDemo ?? false }
+
+    /// The user's own server while the demo runs, i.e. what leaving the demo returns to.
+    var homeServer: HAServerConfiguration? { serverStore.loadHome() }
+
+    /// Opens the demo home as a second server. The user's own server stays signed in.
+    func startDemo() {
+        guard !isDemo else { return }
+        switchServer(demo: true)
+    }
+
+    /// Back to the user's own server, or to the login when there is none.
+    func endDemo() {
+        guard isDemo else { return }
+        switchServer(demo: false)
+    }
+
+    private func switchServer(demo: Bool) {
+        session?.stop()
+        // Widgets, Spotlight and Live Activities of the other server's entities.
+        WidgetSync.signedOut()
+        serverStore.setDemoActive(demo)
+        Task {
+            // Every demo starts from the original home.
+            await DemoServer.shared.reset()
+            MobileAppService.shared.signedIn()
+            if let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil {
+                let session = Session(server: server, dependencies: dependencies)
+                phase = .signedIn(session)
+                session.start()
+            } else {
+                WatchSync.shared.signedOut()
+                phase = .onboarding(existing: serverStore.load())
+            }
+        }
+    }
+
     func completeLogin(server: HAServerConfiguration, credentials: HACredentials) throws {
         try dependencies.credentialStore.save(credentials, serverID: server.id)
         serverStore.save(server)

@@ -67,7 +67,8 @@ public final class MJPEGStream: NSObject, URLSessionDataDelegate, @unchecked Sen
 
     /// The frames of the stream at `url` (the token in the URL authorizes the request).
     public static func frames(url: URL) -> AsyncThrowingStream<Data, Error> {
-        AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+        if url.isDemoServer { return DemoServer.cameraFrames(url: url) }
+        return AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let stream = MJPEGStream()
             stream.continuation = continuation
             let configuration = URLSessionConfiguration.ephemeral

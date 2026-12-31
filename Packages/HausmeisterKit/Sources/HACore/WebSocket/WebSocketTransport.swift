@@ -50,6 +50,7 @@ public struct URLSessionWebSocketTransportFactory: WebSocketTransportFactory {
     }
 
     public func makeTransport(url: URL) -> any WebSocketTransport {
+        if url.isDemoServer { return DemoWebSocketTransport() }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("Hausmeister-iOS", forHTTPHeaderField: "User-Agent")
         return URLSessionWebSocketTransport(task: session.webSocketTask(with: request))

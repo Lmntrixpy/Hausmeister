@@ -44,14 +44,15 @@ struct DashboardScreen: View {
                 }
             }
             .onChange(of: originalCustomCards) { _, newValue in
-                context?.prefersOriginalCustomCards = newValue
+                context?.prefersOriginalCustomCards = newValue && !session.client.server.isDemo
             }
             .task(id: urlPath) {
                 if context == nil {
                     let context = DashboardContext(client: session.client, dashboardPath: urlPath)
                     context.navigate = navigate
-                    context.openURL = { openURL($0) }
-                    context.prefersOriginalCustomCards = originalCustomCards
+                    // Pages of the demo server exist only as API answers, not in a browser.
+                    context.openURL = { if !$0.isDemoServer { openURL($0) } }
+                    context.prefersOriginalCustomCards = originalCustomCards && !session.client.server.isDemo
                     self.context = context
                 }
                 if document.config == nil || document.isStale {

@@ -57,6 +57,9 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache. Texte aus Home Assistant
   (Zustände, Reparaturen) kommen in derselben Sprache vom Server.
 - **Willkommensbildschirm:** Beim ersten Start vor der Einrichtung.
+- **Demo-Modus:** Ein simuliertes Zuhause mit Dashboards, Geräten und Entitäten, komplett auf dem Gerät und ohne
+  Server. Start über den Willkommensbildschirm, die Einrichtung oder Einstellungen → „Demo-Modus starten“. Der
+  eigene Server bleibt dabei angemeldet; „Demo beenden“ führt zu ihm zurück.
 - **Widgets (Home- und Sperrbildschirm):**
   - **Entitäten:** Zustände; Tippen schaltet Geräte und führt Skripte und Szenen aus.
   - **Skripte und Szenen:** Knöpfe zum Ausführen.

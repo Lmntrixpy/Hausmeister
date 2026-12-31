@@ -46,7 +46,9 @@ struct RemoteImage: View {
         var request = URLRequest(url: url)
         request.cachePolicy = refreshInterval == nil ? .returnCacheDataElseLoad : .reloadIgnoringLocalCacheData
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response): (Data, URLResponse) = url.isDemoServer
+                ? try await URLSessionHTTPTransport().send(request)
+                : try await URLSession.shared.data(for: request)
             guard (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
                   let decoded = Self.decode(data) else { failed = image == nil; return }
             image = decoded

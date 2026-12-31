@@ -4,6 +4,7 @@ import SwiftUI
 /// system welcome screens (icon, title, three features, one button).
 struct WelcomeView: View {
     static let seenKey = "Hausmeister.welcomeSeen"
+    let onDemo: () -> Void
     let onContinue: () -> Void
     @State private var appeared = false
 
@@ -51,14 +52,22 @@ struct WelcomeView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom) {
-                Button(action: onContinue) {
-                    Text("Weiter")
-                        .font(.headline)
-                        .frame(maxWidth: 420)
-                        .padding(.vertical, 6)
+                VStack(spacing: 6) {
+                    Button(action: onContinue) {
+                        Text("Weiter")
+                            .font(.headline)
+                            .frame(maxWidth: 420)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    Button(action: onDemo) {
+                        Text("Demo ohne Server ausprobieren")
+                            .font(.subheadline)
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
                 .padding(.horizontal, 32)
                 .padding(.bottom, 16)
             }

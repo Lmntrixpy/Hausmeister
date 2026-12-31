@@ -13,6 +13,8 @@ public struct URLSessionHTTPTransport: HTTPTransport {
     }
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        // The demo home answers in-process (see `DemoServer`).
+        if request.url?.isDemoServer == true { return await DemoServer.shared.respond(to: request) }
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw HAError.invalidResponse("Keine HTTP-Antwort")

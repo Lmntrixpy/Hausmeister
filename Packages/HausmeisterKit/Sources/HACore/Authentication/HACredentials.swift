@@ -38,6 +38,8 @@ public struct CredentialStore: Sendable {
     private func account(_ serverID: UUID) -> String { "server.\(serverID.uuidString)" }
 
     public func load(serverID: UUID) throws -> HACredentials? {
+        // The demo home accepts everyone; nothing is stored for it.
+        if serverID == HAServerConfiguration.demo.id { return .longLivedToken("demo") }
         guard let data = try store.load(account: account(serverID)) else { return nil }
         return try JSONDecoder().decode(HACredentials.self, from: data)
     }

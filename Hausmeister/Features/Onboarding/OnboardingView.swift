@@ -95,6 +95,7 @@ private struct OnboardingStepView: View {
 }
 
 private struct ServerAddressSection: View {
+    @Environment(AppModel.self) private var app
     @Bindable var model: OnboardingModel
 
     var body: some View {
@@ -128,6 +129,14 @@ private struct ServerAddressSection: View {
                           action: { Task { await model.connect() } },
                           secondaryTitle: "Mit Long-Lived Access Token anmelden",
                           secondaryAction: { model.showLongLivedTokenEntry() })
+
+        Section {
+            Button { app.startDemo() } label: {
+                Label("Demo ohne Server ausprobieren", systemImage: "play.house")
+            }
+        } footer: {
+            Text("Ein simuliertes Zuhause auf diesem Gerät, mit Dashboards, Geräten und Entitäten zum Ausprobieren.")
+        }
     }
 }
 

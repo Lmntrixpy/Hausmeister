@@ -1,0 +1,845 @@
+import Foundation
+
+/// A Home Assistant that runs inside the app: it answers the same WebSocket commands and REST
+/// requests as a real server, for the invented home in `DemoHome`. Used by the demo mode, so the
+/// app (e.g. App Review) can be tried without a server or a network.
+///
+/// `URLSessionHTTPTransport` and `URLSessionWebSocketTransportFactory` hand every request for
+/// `HAServerConfiguration.demo` to it, so everything above the transports is the normal app.
+/// What the user changes is written to the App Group, where widgets and Shortcuts (their own
+/// processes with their own `DemoServer`) pick it up.
+public actor DemoServer {
+    public static let shared = DemoServer(storage: HASharedContainer.directory.appending(path: "demo-state.json"))
+    public static let version = "2026.12.4"
+
+    private struct Connection {
+        let transport: DemoWebSocketTransport
+        var subscriptions: [Int: Subscription] = [:]
+    }
+
+    private enum Subscription {
+        case events(String?)
+        case template(String)
+        case notifications
+    }
+
+    private struct TodoItem { var uid: String, summary: String, completed: Bool }
+
+    private let storage: URL?
+    private let fixedLanguage: DemoLanguage?
+    private var home: DemoHome
+    private var states: [String: HAEntityState]
+    private var curves = DemoCurves()
+    /// Real state changes since the start, for the history.
+    private var log: [String: [HAHistoryPoint]] = [:]
+    private var remembered: [String: [String: JSONValue]] = [:]
+    private var todo: [TodoItem] = []
+    /// Entities changed by the user, i.e. what is persisted.
+    private var changed: Set<String> = []
+    private var lastSync: Date?
+    private var connections: [UUID: Connection] = [:]
+    private var ticker: Task<Void, Never>?
+    private var movements: [String: Task<Void, Never>] = [:]
+    private var runs: [String: Task<Void, Never>] = [:]
+
+    init(storage: URL?, language: DemoLanguage? = nil) {
+        self.storage = storage
+        fixedLanguage = language
+        home = DemoHome(language: language ?? .current)
+        states = [:]
+        (states, todo) = Self.initial(home)
+    }
+
+    /// Back to the original home; called whenever the demo is started or left.
+    public func reset() {
+        for task in movements.values { task.cancel() }
+        for task in runs.values { task.cancel() }
+        movements = [:]
+        runs = [:]
+        if let storage { try? FileManager.default.removeItem(at: storage) }
+        home = DemoHome(language: fixedLanguage ?? .current)
+        (states, todo) = Self.initial(home)
+        log = [:]
+        remembered = [:]
+        changed = []
+        lastSync = nil
+    }
+
+    private static func initial(_ home: DemoHome, now: Date = Date()) -> ([String: HAEntityState], [TodoItem]) {
+        var states = home.states
+        for (id, entity) in states {
+            var attributes = entity.attributes
+            if entity.domain == "light", entity.state == "on" {
+                attributes = DemoServices.light([:], entity: entity, remembered: [:]).attributes
+            } else if id == "media_player.living_room" {
+                DemoServices.setTrack(0, on: &attributes, entityID: id, position: 42, now: now)
+            } else if id == "media_player.kitchen" {
+                DemoServices.setTrack(3, on: &attributes, entityID: id, position: 75, now: now)
+            } else {
+                continue
+            }
+            states[id] = HAEntityState(entityID: id, state: entity.state, attributes: attributes, lastChanged: entity.lastChanged, lastUpdated: entity.lastUpdated)
+        }
+        let items = home.language.resolve("‹Milk|Milch|Lait›,‹Bread|Brot|Pain›,‹Apples|Äpfel|Pommes›,‹Coffee|Kaffee|Café›,‹Light bulbs|Glühbirnen|Ampoules›")
+            .split(separator: ",").enumerated().map { TodoItem(uid: "item\($0.offset)", summary: String($0.element), completed: $0.offset == 4) }
+        return (states, items)
+    }
+
+    // MARK: - WebSocket
+
+    func disconnect(_ id: UUID) {
+        connections[id] = nil
+        if connections.isEmpty {
+            ticker?.cancel()
+            ticker = nil
+        }
+    }
+
+    func receive(_ text: String, from transport: DemoWebSocketTransport) {
+        guard let message = try? JSONValue.parse(text), let type = message["type"]?.stringValue else { return }
+        if type == "auth" {
+            connections[transport.id] = Connection(transport: transport)
+            transport.deliver(#"{"type":"auth_ok","ha_version":"\#(Self.version)"}"#)
+            startTicking()
+            return
+        }
+        guard let id = message["id"]?.intValue else { return }
+        func send(_ json: JSONValue) {
+            if let text = try? json.serializedString() { transport.deliver(text) }
+        }
+        func event(_ json: JSONValue) { send(["id": .number(Double(id)), "type": "event", "event": json]) }
+
+        if type == "ping" {
+            loadChanges()
+            send(["id": .number(Double(id)), "type": "pong"])
+            return
+        }
+        do {
+            let result = try command(type, message)
+            send(["id": .number(Double(id)), "type": "result", "success": true, "result": result])
+        } catch {
+            let failure = error as? DemoError ?? DemoError(code: "unknown_error", message: error.localizedDescription)
+            send(["id": .number(Double(id)), "type": "result", "success": false,
+                  "error": ["code": .string(failure.code), "message": .string(failure.message)]])
+            return
+        }
+        // Subscriptions: remember them and send the first event after the result.
+        switch type {
+        case "subscribe_events":
+            connections[transport.id]?.subscriptions[id] = .events(message["event_type"]?.stringValue)
+        case "unsubscribe_events":
+            if let subscription = message["subscription"]?.intValue { connections[transport.id]?.subscriptions[subscription] = nil }
+        case "render_template":
+            let template = message["template"]?.stringValue ?? ""
+            connections[transport.id]?.subscriptions[id] = .template(template)
+            event(["result": .string(render(template)), "listeners": [:]])
+        case "mobile_app/push_notification_channel":
+            connections[transport.id]?.subscriptions[id] = .notifications
+        case "weather/subscribe_forecast":
+            let kind = message["forecast_type"]?.stringValue ?? "daily"
+            event(["type": .string(kind), "forecast": .array(forecast(hourly: kind == "hourly"))])
+        case "frontend/subscribe_user_data", "frontend/subscribe_system_data":
+            event(["value": nil])
+        case "config_entries/flow/subscribe":
+            event([])
+        default:
+            break
+        }
+    }
+
+    struct DemoError: Error {
+        let code: String
+        let message: String
+        static func notFound(_ message: String) -> DemoError { DemoError(code: "not_found", message: message) }
+    }
+
+    /// The `result` of a command.
+    func command(_ type: String, _ message: JSONValue) throws -> JSONValue {
+        let entityID = message["entity_id"]?.stringValue ?? ""
+        switch type {
+        case "supported_features", "subscribe_events", "unsubscribe_events", "render_template", "weather/subscribe_forecast",
+             "frontend/subscribe_user_data", "frontend/subscribe_system_data", "config_entries/flow/subscribe",
+             "mobile_app/push_notification_channel", "mobile_app/push_notification_confirm":
+            return nil
+        case "get_config": return config
+        case "auth/current_user":
+            return ["id": "demo", "name": "Demo", "is_owner": true, "is_admin": true, "credentials": [], "mfa_modules": []]
+        case "get_states":
+            loadChanges()
+            return .array(currentStates().map(\.demoJSON))
+        case "get_services": return services
+        case "call_service":
+            var data = message["service_data"]?.objectValue ?? [:]
+            data.merge(message["target"]?.objectValue ?? [:]) { current, _ in current }
+            _ = try callService(message["domain"]?.stringValue ?? "", message["service"]?.stringValue ?? "", data: data, live: true)
+            return ["context": ["id": "demo"], "response": nil]
+        case "get_panels": return DemoDashboards.panels(home.language)
+        case "lovelace/dashboards/list": return DemoDashboards.list(home.language)
+        case "lovelace/resources": return []
+        case "lovelace/config":
+            guard let config = DemoDashboards.config(message["url_path"]?.stringValue, home.language) else {
+                throw DemoError(code: "config_not_found", message: "No config found.")
+            }
+            return config
+        case "frontend/get_translations":
+            let language = message["language"]?.stringValue.map(DemoLanguage.init(code:)) ?? home.language
+            return ["resources": .object(DemoTranslations.resources(language).mapValues(JSONValue.string))]
+        case "frontend/get_themes": return ["themes": [:], "default_theme": "default", "default_dark_theme": nil]
+        case "frontend/get_user_data": return ["value": nil]
+        case "frontend/get_system_data":
+            return message["key"]?.stringValue == "core" ? ["value": ["default_panel": .string(DemoDashboards.defaultPanel)]] : ["value": nil]
+        case "config/entity_registry/list_for_display":
+            return ["entity_categories": ["0": "config", "1": "diagnostic"], "entities": .array(home.registryEntities)]
+        case "config/entity_registry/list":
+            return .array(home.registryEntities.map { ["id": $0["ei"] ?? nil, "entity_id": $0["ei"] ?? nil, "platform": "demo", "device_id": $0["di"] ?? nil] })
+        case "config/entity_registry/get":
+            guard states[entityID] != nil else { throw DemoError.notFound("Entity not found") }
+            return ["entity_id": .string(entityID), "id": .string(entityID), "platform": "demo", "options": [:]]
+        case "config/device_registry/list": return .array(home.devices)
+        case "config/area_registry/list": return home.areas
+        case "config/floor_registry/list": return home.floors
+        case "history/history_during_period":
+            let (start, end) = range(message)
+            return .object(Dictionary(uniqueKeysWithValues: Set(strings(message["entity_ids"])).map { id in
+                (id, .array(history(id, start: start, end: end).map { ["s": .string($0.state), "lu": .number($0.lastChanged.timeIntervalSince1970)] }))
+            }))
+        case "recorder/statistics_during_period":
+            let (start, end) = range(message)
+            let period = message["period"]?.stringValue ?? "hour"
+            return .object(Dictionary(uniqueKeysWithValues: Set(strings(message["statistic_ids"])).map { id in
+                (id, .array(statistics(id, start: start, end: end, period: period, units: message["units"])))
+            }))
+        case "recorder/statistic_during_period": return statistic(message)
+        case "recorder/get_statistics_metadata":
+            return .array(strings(message["statistic_ids"]).map { id in
+                let unit = Self.costs[id] == nil ? states[id]?.attributes["unit_of_measurement"] ?? nil : "EUR"
+                return ["statistic_id": .string(id), "statistics_unit_of_measurement": unit, "display_unit_of_measurement": unit,
+                        "has_sum": .bool(DemoCurves.isMeter(id)), "has_mean": .bool(!DemoCurves.isMeter(id)), "source": "recorder", "name": nil]
+            })
+        case "logbook/get_events":
+            let (start, end) = range(message)
+            return .array(strings(message["entity_ids"]).filter { !DemoCurves.isSimulated($0) }.flatMap { id in
+                history(id, start: start, end: end).dropFirst().map { point in
+                    ["when": .number(point.lastChanged.timeIntervalSince1970), "entity_id": .string(id), "state": .string(point.state),
+                     "name": .string(states[id]?.friendlyName ?? id)]
+                }
+            })
+        case "energy/get_prefs": return energyPreferences
+        case "energy/info":
+            return ["cost_sensors": ["sensor.grid_import": "sensor.grid_import_cost", "sensor.grid_export": "sensor.grid_export_compensation"], "solar_forecast_domains": []]
+        case "energy/solar_forecast", "energy/fossil_energy_consumption": return [:]
+        case "todo/item/list":
+            return ["items": .array(todo.map { ["uid": .string($0.uid), "summary": .string($0.summary), "status": .string($0.completed ? "completed" : "needs_action")] })]
+        case "camera/capabilities": return ["frontend_stream_types": []]
+        case "repairs/list_issues": return ["issues": []]
+        case "automation/config":
+            guard let config = home.automations[entityID] else { throw DemoError.notFound("Entity not found") }
+            return ["config": config]
+        case "script/config":
+            guard let config = home.scripts[entityID] else { throw DemoError.notFound("Entity not found") }
+            return ["config": config]
+        case "usage_prediction/common_control":
+            return ["entities": ["light.living_room_ceiling", "switch.coffee_machine", "climate.living_room", "cover.living_room_blinds",
+                                 "lock.front_door", "media_player.living_room", "light.desk", "light.floor_lamp"]]
+        default:
+            throw DemoError(code: "unknown_command", message: "Unknown command.")
+        }
+    }
+
+    // MARK: - REST
+
+    /// Answers an HTTP request like Home Assistant's REST API.
+    func respond(to request: URLRequest) -> (Data, HTTPURLResponse) {
+        let url = request.url ?? HAServerConfiguration.demo.externalURL!
+        let (status, body, type) = route(request, url: url)
+        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": type])!
+        return (body, response)
+    }
+
+    private func route(_ request: URLRequest, url: URL) -> (Int, Data, String) {
+        func json(_ value: JSONValue, _ status: Int = 200) -> (Int, Data, String) {
+            (status, (try? value.serialized()) ?? Data(), "application/json")
+        }
+        func image(_ data: Data?) -> (Int, Data, String) { data.map { (200, $0, "image/jpeg") } ?? json(["message": "Not found"], 404) }
+        let parts = url.path(percentEncoded: false).split(separator: "/").map(String.init)
+        let query = Dictionary((URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") }) { a, _ in a }
+        let body = request.httpBody.flatMap { try? JSONValue.parse($0) } ?? [:]
+        guard parts.first == "api" else { return json(parts.first == "auth" ? [:] : ["message": "Not found"], parts.first == "auth" ? 200 : 404) }
+        loadChanges()
+
+        switch (parts.count > 1 ? parts[1] : "", parts.count) {
+        case ("", _): return json(["message": "API running."])
+        case ("config", 2): return json(config)
+        case ("states", 2): return json(.array(currentStates().map(\.demoJSON)))
+        case ("states", 3):
+            refreshSensors(broadcast: false)
+            return states[parts[2]].map { json($0.demoJSON) } ?? json(["message": "Entity not found."], 404)
+        case ("services", 4):
+            do {
+                let changed = try callService(parts[2], parts[3], data: body.objectValue ?? [:], live: false)
+                return json(.array(changed.compactMap { states[$0]?.demoJSON }))
+            } catch {
+                return json(["message": .string((error as? DemoError)?.message ?? "")], 400)
+            }
+        case ("template", 2): return (200, Data(render(body["template"]?.stringValue ?? "").utf8), "text/plain")
+        case ("events", 3): return json(["message": "Event fired."])
+        case ("calendars", 3):
+            guard let start = query["start"].flatMap(HADate.parse), let end = query["end"].flatMap(HADate.parse) else { return json([]) }
+            return json(.array(calendarEvents(start: start, end: end)))
+        case ("history", 4):
+            let start = HADate.parse(parts[3]) ?? Date().addingTimeInterval(-86400)
+            let end = min(Date(), query["end_time"].flatMap(HADate.parse) ?? Date())
+            return json(.array((query["filter_entity_id"] ?? "").split(separator: ",").map { id in
+                .array(history(String(id), start: start, end: end).map {
+                    ["entity_id": .string(String(id)), "state": .string($0.state), "last_changed": .string(HADate.format($0.lastChanged)), "attributes": [:]]
+                })
+            }))
+        case ("camera_proxy", 3), ("camera_proxy_stream", 3): return image(DemoImages.camera(parts[2], at: Date()))
+        case ("media_player_proxy", 3): return image(DemoImages.cover(query["title"] ?? ""))
+        case ("mobile_app", 3): return json(["webhook_id": "demo", "cloudhook_url": nil, "remote_ui_url": nil, "secret": nil], 201)
+        case ("webhook", 3):
+            // The device's sensors and location are accepted and dropped: nothing is kept.
+            return body["type"]?.stringValue == "get_zones" ? json(.array(currentStates().filter { $0.domain == "zone" }.map(\.demoJSON))) : json([:])
+        case ("config", 5) where parts[2] == "scene":
+            return home.scenes["scene." + parts[4]].map { json($0) } ?? json(["message": "Resource not found"], 404)
+        default: return json(["message": "Not found"], 404)
+        }
+    }
+
+    /// Frames of a camera's live view.
+    nonisolated static func cameraFrames(url: URL) -> AsyncThrowingStream<Data, Error> {
+        AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            let task = Task.detached {
+                while !Task.isCancelled {
+                    if let frame = DemoImages.camera(url.lastPathComponent, at: Date()) { continuation.yield(frame) }
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    // MARK: - Services
+
+    /// Runs a service and returns the entities it changed. `live`: over the WebSocket of the
+    /// running app, where blinds take their time; elsewhere the end state applies at once.
+    @discardableResult
+    func callService(_ domain: String, _ service: String, data: [String: JSONValue], live: Bool) throws -> [String] {
+        if domain == "notify" { notify(data); return [] }
+        guard let known = DemoServices.catalog[domain] else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
+        if domain == "script", home.scripts["script.\(service)"] != nil { return try run("script.\(service)", live: live) }
+        guard known.contains(service) else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
+
+        var result: [String] = []
+        for id in targets(data, domain: domain) {
+            guard let entity = states[id] else { continue }
+            switch (entity.domain, service) {
+            case ("scene", _): result += activate(scene: id, live: live)
+            case ("script", "turn_off"), ("script", "toggle") where runs[id] != nil:
+                runs.removeValue(forKey: id)?.cancel()
+                update(id, state: "off")
+                result.append(id)
+            case ("script", _), ("automation", "trigger"): result += try run(id, live: live)
+            case ("timer", _): timer(id, service, data: data); result.append(id)
+            case ("todo", _): editTodo(id, service, data: data); result.append(id)
+            case ("cover", "stop_cover"):
+                movements.removeValue(forKey: id)?.cancel()
+                update(id, state: (entity.attributes["current_position"]?.doubleValue ?? 0) > 0 ? "open" : "closed")
+                result.append(id)
+            default:
+                guard let new = DemoServices.apply(service, data: data, to: entity, remembered: remembered[id] ?? [:], now: Date()) else { continue }
+                if entity.domain == "light", entity.state == "on" {
+                    remembered[id] = entity.attributes.filter { ["brightness", "hs_color", "color_temp_kelvin"].contains($0.key) }
+                }
+                if entity.domain == "cover", live, let goal = new.attributes["current_position"]?.doubleValue,
+                   goal != entity.attributes["current_position"]?.doubleValue {
+                    move(id, to: goal)
+                } else {
+                    update(id, state: new.state, attributes: new.attributes)
+                    if new.state == "returning" { later(id, seconds: live ? 6 : 0) { await $0.finishReturn(id) } }
+                }
+                result.append(id)
+            }
+        }
+        saveChanges()
+        return result
+    }
+
+    private func targets(_ data: [String: JSONValue], domain: String) -> [String] {
+        let matches: (String) -> Bool = { domain == "homeassistant" || HAEntityID.domain(of: $0) == domain }
+        var ids = strings(data["entity_id"])
+        if ids.contains("all") { return states.keys.filter(matches).sorted() }
+        let areas = Set(strings(data["area_id"])), devices = Set(strings(data["device_id"]))
+        if !areas.isEmpty || !devices.isEmpty {
+            let deviceAreas = Dictionary(home.devices.compactMap { device in
+                device["id"]?.stringValue.map { ($0, device["area_id"]?.stringValue ?? "") }
+            }) { a, _ in a }
+            for entry in home.registryEntities {
+                let device = entry["di"]?.stringValue ?? ""
+                if devices.contains(device) || areas.contains(entry["ai"]?.stringValue ?? deviceAreas[device] ?? "") {
+                    ids.append(entry["ei"]?.stringValue ?? "")
+                }
+            }
+        }
+        return ids.filter(matches)
+    }
+
+    private func activate(scene id: String, live: Bool) -> [String] {
+        update(id, state: HADate.format(Date()))
+        var result = [id]
+        for (member, wanted) in home.scenes[id]?["entities"]?.objectValue ?? [:] {
+            guard let state = wanted["state"]?.stringValue else { continue }
+            var data = wanted.objectValue ?? [:]
+            data["state"] = nil
+            data["entity_id"] = .string(member)
+            let domain = HAEntityID.domain(of: member)
+            let service: String
+            if domain == "cover" {
+                service = "set_cover_position"
+                data["position"] = data.removeValue(forKey: "current_position")
+            } else {
+                service = state == "off" ? "turn_off" : "turn_on"
+            }
+            result += (try? callService(domain, service, data: data, live: live)) ?? []
+        }
+        return result
+    }
+
+    /// Runs the actions of a script or automation, with their delays when `live`.
+    private func run(_ id: String, live: Bool) throws -> [String] {
+        let config = home.scripts[id]?["sequence"] ?? home.automations[id]?["actions"]
+        let steps = config?.arrayValue ?? []
+        let isScript = HAEntityID.domain(of: id) == "script"
+        var attributes = states[id]?.attributes ?? [:]
+        attributes["last_triggered"] = .string(HADate.format(Date()))
+        runs.removeValue(forKey: id)?.cancel()
+        if live {
+            attributes["current"] = 1
+            update(id, state: isScript ? "on" : nil, attributes: attributes)
+            runs[id] = Task { [weak self] in
+                for step in steps {
+                    if let delay = step["delay"]?["seconds"]?.doubleValue { try? await Task.sleep(for: .seconds(delay)) }
+                    if Task.isCancelled { return }
+                    await self?.perform(step, live: true)
+                }
+                // Long enough to be seen as running.
+                try? await Task.sleep(for: .milliseconds(600))
+                if !Task.isCancelled { await self?.finishRun(id) }
+            }
+            return [id]
+        }
+        update(id, attributes: attributes)
+        return [id] + steps.flatMap { perform($0, live: false) }
+    }
+
+    @discardableResult
+    private func perform(_ step: JSONValue, live: Bool) -> [String] {
+        guard let parts = step["action"]?.stringValue?.split(separator: ".").map(String.init), parts.count == 2 else { return [] }
+        let data = (step["data"]?.objectValue ?? [:]).merging(step["target"]?.objectValue ?? [:]) { a, _ in a }
+        return (try? callService(parts[0], parts[1], data: data, live: live)) ?? []
+    }
+
+    private func finishRun(_ id: String) {
+        runs[id] = nil
+        var attributes = states[id]?.attributes ?? [:]
+        attributes["current"] = 0
+        update(id, state: HAEntityID.domain(of: id) == "script" ? "off" : nil, attributes: attributes)
+        saveChanges()
+    }
+
+    /// Moves a blind or door step by step, like a motor.
+    private func move(_ id: String, to goal: Double) {
+        movements.removeValue(forKey: id)?.cancel()
+        movements[id] = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, await self.step(id, towards: goal) else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+        }
+    }
+
+    /// One step; false when the position is reached.
+    private func step(_ id: String, towards goal: Double) -> Bool {
+        guard !Task.isCancelled, let entity = states[id] else { return false }
+        let position = entity.attributes["current_position"]?.doubleValue ?? 0
+        let next = goal > position ? min(goal, position + 8) : max(goal, position - 8)
+        var attributes = entity.attributes
+        attributes["current_position"] = .number(next)
+        let done = next == goal
+        update(id, state: done ? (goal > 0 ? "open" : "closed") : goal > position ? "opening" : "closing", attributes: attributes)
+        if done {
+            movements[id] = nil
+            saveChanges()
+        }
+        return !done
+    }
+
+    private func later(_ id: String, seconds: Double, _ work: @escaping @Sendable (DemoServer) async -> Void) {
+        runs.removeValue(forKey: id)?.cancel()
+        runs[id] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self else { return }
+            await work(self)
+        }
+    }
+
+    private func finishReturn(_ id: String) {
+        runs[id] = nil
+        guard states[id]?.state == "returning" else { return }
+        update(id, state: "docked")
+        saveChanges()
+    }
+
+    private func timer(_ id: String, _ service: String, data: [String: JSONValue]) {
+        guard let entity = states[id] else { return }
+        var a = entity.attributes
+        let now = Date()
+        func seconds(_ value: JSONValue?) -> Double? {
+            if let number = value?.doubleValue { return number }
+            guard let text = value?.stringValue else { return nil }
+            return text.split(separator: ":").reduce(0.0) { $0 * 60 + (Double($1) ?? 0) }
+        }
+        func text(_ value: Double) -> JSONValue {
+            let total = Int(value.rounded())
+            return .string(String(format: "%d:%02d:%02d", total / 3600, total % 3600 / 60, total % 60))
+        }
+        let finishes = a["finishes_at"]?.stringValue.flatMap(HADate.parse)
+        switch service {
+        case "start":
+            if let duration = seconds(data["duration"]) { a["duration"] = text(duration); a["remaining"] = nil }
+            let remaining = (entity.state == "paused" ? seconds(a["remaining"]) : nil) ?? seconds(a["duration"]) ?? 600
+            a["remaining"] = text(remaining)
+            a["finishes_at"] = .string(HADate.format(now.addingTimeInterval(remaining)))
+            update(id, state: "active", attributes: a)
+        case "pause":
+            guard entity.state == "active", let finishes else { return }
+            a["remaining"] = text(max(0, finishes.timeIntervalSince(now)))
+            a["finishes_at"] = nil
+            update(id, state: "paused", attributes: a)
+        case "change":
+            guard entity.state == "active", let finishes, let change = seconds(data["duration"]) else { return }
+            a["finishes_at"] = .string(HADate.format(finishes.addingTimeInterval(change)))
+            a["remaining"] = text(max(0, finishes.timeIntervalSince(now) + change))
+            update(id, state: "active", attributes: a)
+        default:
+            a["remaining"] = nil
+            a["finishes_at"] = nil
+            update(id, state: "idle", attributes: a)
+        }
+    }
+
+    private func editTodo(_ id: String, _ service: String, data: [String: JSONValue]) {
+        let wanted = Set(strings(data["item"]))
+        let matches: (TodoItem) -> Bool = { wanted.contains($0.uid) || wanted.contains($0.summary) }
+        switch service {
+        case "add_item":
+            if let text = data["item"]?.stringCoerced, !text.isEmpty { todo.append(TodoItem(uid: UUID().uuidString, summary: text, completed: false)) }
+        case "update_item":
+            for index in todo.indices where matches(todo[index]) {
+                if let status = data["status"]?.stringValue { todo[index].completed = status == "completed" }
+                if let name = data["rename"]?.stringValue { todo[index].summary = name }
+            }
+        case "remove_item": todo.removeAll(where: matches)
+        default: todo.removeAll(where: \.completed)
+        }
+        update(id, state: String(todo.filter { !$0.completed }.count), force: true)
+    }
+
+    private func notify(_ data: [String: JSONValue]) {
+        for connection in connections.values {
+            for (id, subscription) in connection.subscriptions {
+                guard case .notifications = subscription else { continue }
+                deliver(["message": data["message"] ?? "", "title": data["title"] ?? nil, "data": data["data"] ?? [:]], id: id, to: connection)
+            }
+        }
+    }
+
+    // MARK: - State
+
+    /// Sets a new state and tells every subscriber.
+    private func update(_ id: String, state: String? = nil, attributes: [String: JSONValue]? = nil, force: Bool = false,
+                        byUser: Bool = true, now: Date = Date()) {
+        guard let old = states[id] else { return }
+        let new = HAEntityState(entityID: id, state: state ?? old.state, attributes: attributes ?? old.attributes,
+                                lastChanged: state == nil || state == old.state ? old.lastChanged : now, lastUpdated: now)
+        guard force || new.state != old.state || new.attributes != old.attributes else { return }
+        if new.state != old.state, byUser {
+            if log[id] == nil { log[id] = [HAHistoryPoint(state: old.state, lastChanged: old.lastChanged ?? now)] }
+            log[id]?.append(HAHistoryPoint(state: new.state, lastChanged: now))
+        }
+        states[id] = new
+        if byUser { changed.insert(id) }
+
+        let event: JSONValue = ["event_type": "state_changed", "time_fired": .string(HADate.format(now)), "origin": "LOCAL",
+                                "data": ["entity_id": .string(id), "old_state": old.demoJSON, "new_state": new.demoJSON]]
+        for connection in connections.values {
+            for (subscriptionID, subscription) in connection.subscriptions {
+                switch subscription {
+                case .events(let type) where type == nil || type == "state_changed": deliver(event, id: subscriptionID, to: connection)
+                case .template(let template) where template.contains(id):
+                    deliver(["result": .string(render(template)), "listeners": [:]], id: subscriptionID, to: connection)
+                default: break
+                }
+            }
+        }
+    }
+
+    private func deliver(_ event: JSONValue, id: Int, to connection: Connection) {
+        if let text = try? JSONValue.object(["id": .number(Double(id)), "type": "event", "event": event]).serializedString() {
+            connection.transport.deliver(text)
+        }
+    }
+
+    private func currentStates() -> [HAEntityState] {
+        refreshSensors(broadcast: false)
+        return states.values.sorted { $0.entityID < $1.entityID }
+    }
+
+    /// Brings everything that depends on the time up to date.
+    private func refreshSensors(broadcast: Bool, now: Date = Date()) {
+        func set(_ id: String, _ state: String?, _ attributes: [String: JSONValue]? = nil) {
+            if broadcast { update(id, state: state, attributes: attributes, byUser: false, now: now); return }
+            guard let old = states[id] else { return }
+            states[id] = HAEntityState(entityID: id, state: state ?? old.state, attributes: attributes ?? old.attributes,
+                                       lastChanged: state == nil || state == old.state ? old.lastChanged : now, lastUpdated: now)
+        }
+        for id in DemoCurves.entityIDs {
+            if let value = curves.value(id, at: now) { set(id, DemoCurves.format(value, id: id)) }
+        }
+        if var weather = states["weather.home"]?.attributes, let value = curves.value("sensor.garden_temperature", at: now) {
+            weather["temperature"] = .number((value * 10).rounded() / 10)
+            weather["apparent_temperature"] = .number((value * 10 - 6).rounded() / 10)
+            set("weather.home", nil, weather)
+        }
+        let day = curves.calendar.startOfDay(for: now)
+        let (rise, sunset) = (day.addingTimeInterval(6 * 3600), day.addingTimeInterval(20 * 3600))
+        var sun = states["sun.sun"]?.attributes ?? [:]
+        sun["next_rising"] = .string(HADate.format(now < rise ? rise : rise.addingTimeInterval(86400)))
+        sun["next_setting"] = .string(HADate.format(now < sunset ? sunset : sunset.addingTimeInterval(86400)))
+        set("sun.sun", now > rise && now < sunset ? "above_horizon" : "below_horizon", sun)
+    }
+
+    /// Live values while the app is connected.
+    private func startTicking() {
+        guard ticker == nil else { return }
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled, let self else { return }
+                await self.tick()
+            }
+        }
+    }
+
+    private func tick(now: Date = Date()) {
+        refreshSensors(broadcast: true, now: now)
+        for entity in states.values {
+            if entity.domain == "timer", entity.state == "active",
+               let end = entity.attributes["finishes_at"]?.stringValue.flatMap(HADate.parse), end <= now {
+                timer(entity.entityID, "finish", data: [:])
+            } else if entity.domain == "media_player", entity.state == "playing", let duration = entity.attributes["media_duration"]?.doubleValue,
+                      DemoServices.position(entity, now: now) >= duration {
+                _ = try? callService("media_player", "media_next_track", data: ["entity_id": .string(entity.entityID)], live: true)
+            }
+        }
+    }
+
+    // MARK: - Sharing with widgets and Shortcuts
+
+    private func saveChanges() {
+        guard let storage else { return }
+        var saved: [String: JSONValue] = [:]
+        for id in changed where !DemoCurves.isSimulated(id) { saved[id] = states[id]?.demoJSON }
+        let json: JSONValue = [
+            "language": .string(home.language.code), "states": .object(saved),
+            "todo": .array(todo.map { ["uid": .string($0.uid), "summary": .string($0.summary), "completed": .bool($0.completed)] }),
+        ]
+        guard let data = try? json.serialized() else { return }
+        try? data.write(to: storage, options: .atomic)
+        lastSync = modificationDate()
+    }
+
+    private func modificationDate() -> Date? {
+        storage.flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path(percentEncoded: false))[.modificationDate] as? Date }
+    }
+
+    /// Takes over what another process changed since the last look. A blind moving here right
+    /// now wins over the file.
+    private func loadChanges() {
+        guard let storage, let modified = modificationDate(), modified != lastSync,
+              let json = try? JSONValue.parse(Data(contentsOf: storage)), json["language"]?.stringValue == home.language.code else { return }
+        lastSync = modified
+        todo = (json["todo"]?.arrayValue ?? []).compactMap { item in
+            guard let uid = item["uid"]?.stringValue, let summary = item["summary"]?.stringValue else { return nil }
+            return TodoItem(uid: uid, summary: summary, completed: item["completed"]?.boolValue ?? false)
+        }
+        for item in (json["states"]?.objectValue ?? [:]).values {
+            guard let state = HAEntityState(json: item), movements[state.entityID] == nil, runs[state.entityID] == nil else { continue }
+            // An app that was quit while a blind moved or a script ran: show it at rest.
+            let settled: String = switch (state.domain, state.state) {
+            case ("cover", _): (state.attributes["current_position"]?.doubleValue ?? 0) > 0 ? "open" : "closed"
+            case ("script", _): "off"
+            case ("vacuum", "returning"): "docked"
+            default: state.state
+            }
+            update(state.entityID, state: settled, attributes: state.attributes, now: state.lastChanged ?? Date())
+        }
+    }
+
+    // MARK: - Answers
+
+    private var config: JSONValue {
+        let domains = Set(states.values.map(\.domain)).union(["energy", "history", "logbook", "recorder", "mobile_app", "usage_prediction", "lovelace", "frontend", "demo"])
+        return [
+            "version": .string(Self.version), "location_name": .string(home.language.resolve("‹Demo Home|Demo-Zuhause|Maison démo›")),
+            "time_zone": .string(TimeZone.current.identifier), "language": .string(home.language.code), "currency": "EUR", "country": "DE", "state": "RUNNING",
+            "latitude": .number(DemoHome.latitude), "longitude": .number(DemoHome.longitude), "elevation": 34,
+            "unit_system": ["temperature": "°C", "length": "km", "mass": "g", "volume": "L", "pressure": "hPa", "wind_speed": "km/h", "accumulated_precipitation": "mm"],
+            "components": .array(domains.sorted().map(JSONValue.string)), "external_url": nil, "internal_url": nil,
+        ]
+    }
+
+    private var services: JSONValue {
+        var result = DemoServices.catalog.mapValues { names in
+            JSONValue.object(Dictionary(uniqueKeysWithValues: names.map { ($0, ["name": .string($0), "fields": [:]]) }))
+        }
+        var scripts = result["script"]?.objectValue ?? [:]
+        for id in home.scripts.keys { scripts[HAEntityID.objectID(of: id)] = ["name": .string(states[id]?.friendlyName ?? id), "fields": [:]] }
+        result["script"] = .object(scripts)
+        return .object(result)
+    }
+
+    private var energyPreferences: JSONValue {
+        [
+            "energy_sources": [
+                ["type": "grid", "stat_energy_from": "sensor.grid_import", "stat_energy_to": "sensor.grid_export", "stat_rate": "sensor.grid_power",
+                 "number_energy_price": 0.32, "number_energy_price_export": 0.08],
+                ["type": "solar", "stat_energy_from": "sensor.solar_energy", "stat_rate": "sensor.solar_power"],
+                ["type": "battery", "stat_energy_from": "sensor.battery_discharged", "stat_energy_to": "sensor.battery_charged",
+                 "stat_rate": "sensor.battery_power", "stat_soc": "sensor.battery_level"],
+                ["type": "gas", "stat_energy_from": "sensor.gas_consumption"],
+                ["type": "water", "stat_energy_from": "sensor.water_consumption"],
+            ],
+            "device_consumption": .array(["heat_pump", "fridge", "washer", "dishwasher"].map { id in
+                ["stat_consumption": .string("sensor.\(id)_energy"), "stat_rate": .string("sensor.\(id)_power"),
+                 "name": home.devices.first { $0["id"]?.stringValue == id }?["name"] ?? nil]
+            }),
+            "device_consumption_water": [],
+        ]
+    }
+
+    /// Cost statistics: meter and price per kWh.
+    private static let costs: [String: (meter: String, price: Double)] = [
+        "sensor.grid_import_cost": ("sensor.grid_import", 0.32), "sensor.grid_export_compensation": ("sensor.grid_export", 0.08),
+    ]
+
+    private func statistics(_ id: String, start: Date, end: Date, period: String, units: JSONValue?) -> [JSONValue] {
+        if let cost = Self.costs[id] { return curves.statistics(cost.meter, start: start, end: end, period: period, scale: cost.price) }
+        let isPower = states[id]?.deviceClass == "power"
+        return curves.statistics(id, start: start, end: end, period: period, scale: isPower && units?["power"]?.stringValue == "kW" ? 0.001 : 1)
+    }
+
+    private func statistic(_ message: JSONValue) -> JSONValue {
+        let id = message["statistic_id"]?.stringValue ?? ""
+        let now = Date()
+        var (start, end) = (curves.calendar.startOfDay(for: now), now)
+        if let window = message["rolling_window"]?["duration"] {
+            let hours = (window["days"]?.doubleValue ?? 0) * 24 + (window["hours"]?.doubleValue ?? 0) + (window["minutes"]?.doubleValue ?? 0) / 60
+            start = now.addingTimeInterval(-max(1, hours) * 3600)
+        } else if let period = message["calendar"]?["period"]?.stringValue {
+            let component: Calendar.Component = ["hour": .hour, "week": .weekOfYear, "month": .month, "year": .year][period] ?? .day
+            let offset = message["calendar"]?["offset"]?.intValue ?? 0
+            let reference = curves.calendar.date(byAdding: component, value: offset, to: now) ?? now
+            if let interval = curves.calendar.dateInterval(of: component, for: reference) { (start, end) = (interval.start, min(now, interval.end)) }
+        }
+        guard DemoCurves.isSimulated(id) else { return [:] }
+        if let change = curves.change(id, from: start, to: end) { return ["change": .number(change), "mean": nil, "min": nil, "max": nil] }
+        let summary = curves.summary(id, start: start, end: end)
+        return ["mean": .number(summary.mean), "min": .number(summary.min), "max": .number(summary.max), "change": nil]
+    }
+
+    private func history(_ id: String, start: Date, end: Date) -> [HAHistoryPoint] {
+        states[id].map { curves.history($0, log: log[id] ?? [], start: start, end: end) } ?? []
+    }
+
+    private func range(_ message: JSONValue) -> (Date, Date) {
+        let now = Date()
+        let start = message["start_time"]?.stringValue.flatMap(HADate.parse) ?? now.addingTimeInterval(-86400)
+        return (start, min(now, message["end_time"]?.stringValue.flatMap(HADate.parse) ?? now))
+    }
+
+    private func strings(_ value: JSONValue?) -> [String] {
+        if let list = value?.arrayValue { return list.compactMap(\.stringCoerced) }
+        return (value?.stringValue ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// The two template functions the demo dashboards use: `states('…')` and `state_attr('…', '…')`.
+    private func render(_ template: String) -> String {
+        var result = template
+        while let open = result.range(of: "{{"), let close = result.range(of: "}}", range: open.upperBound..<result.endIndex) {
+            let expression = result[open.upperBound..<close.lowerBound].trimmingCharacters(in: .whitespaces)
+            let arguments = expression.split(whereSeparator: { $0 == "'" || $0 == "\"" }).map(String.init)
+            var value = ""
+            if expression.hasPrefix("states("), arguments.count > 1 { value = states[arguments[1]]?.state ?? "unknown" }
+            if expression.hasPrefix("state_attr("), arguments.count > 3 { value = states[arguments[1]]?.attributes[arguments[3]]?.stringCoerced ?? "None" }
+            result.replaceSubrange(open.lowerBound..<close.upperBound, with: value)
+        }
+        return result
+    }
+
+    private func forecast(hourly: Bool, now: Date = Date()) -> [JSONValue] {
+        let calendar = curves.calendar
+        let base = hourly ? calendar.dateInterval(of: .hour, for: now)?.start ?? now : calendar.startOfDay(for: now)
+        let conditions = ["sunny", "partlycloudy", "cloudy", "rainy", "partlycloudy", "sunny"]
+        return (0..<(hourly ? 24 : 7)).compactMap { index in
+            guard let date = calendar.date(byAdding: hourly ? .hour : .day, value: index, to: base) else { return nil }
+            let day = Int(date.timeIntervalSince1970 / 86400)
+            let slot = hourly ? "\(day).\(calendar.component(.hour, from: date) / 4)" : "\(day)"
+            var condition = index == 0 ? "partlycloudy" : conditions[DemoNoise.hash("weather" + slot) % conditions.count]
+            let hour = calendar.component(.hour, from: date)
+            if hourly, condition == "sunny", hour < 6 || hour >= 20 { condition = "clear-night" }
+            let rain = condition == "rainy"
+            let shift = 2.5 * (DemoNoise.unit("warmth", day) - 0.5)
+            let temperature = hourly ? curves.value("sensor.garden_temperature", at: date) ?? 15 : 19.5 + shift
+            var item: [String: JSONValue] = [
+                "datetime": .string(HADate.format(date)), "condition": .string(condition), "temperature": .number((temperature * 10).rounded() / 10),
+                "precipitation": rain ? 3.2 : 0, "precipitation_probability": rain ? 80 : 10, "wind_speed": 12, "wind_bearing": 230, "humidity": rain ? 82 : 58,
+            ]
+            if !hourly { item["templow"] = .number(((9.5 + shift) * 10).rounded() / 10) }
+            return .object(item)
+        }
+    }
+
+    private func calendarEvents(start: Date, end: Date) -> [JSONValue] {
+        // Weekday (1 = Sunday), start hour (nil = all day), hours, title.
+        let plan: [(Int, Double?, Double, String)] = [
+            (2, 18, 1.5, "‹Sports|Sport|Sport›"), (3, 9, 1, "‹Team meeting|Teammeeting|Réunion d'équipe›"), (4, 16.5, 1, "‹Piano lesson|Klavierstunde|Cours de piano›"),
+            (5, 8, 0.5, "‹Waste collection|Müllabfuhr|Collecte des déchets›"), (6, 19.5, 3, "‹Dinner with friends|Essen mit Freunden|Dîner entre amis›"),
+            (7, nil, 24, "‹Garden day|Gartentag|Journée jardin›"), (1, 11, 2, "‹Brunch|Brunch|Brunch›"),
+        ]
+        var result: [JSONValue] = []
+        var day = curves.calendar.startOfDay(for: start)
+        while day < end, result.count < 400 {
+            let next = curves.calendar.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86400)
+            for (weekday, hour, length, title) in plan where weekday == curves.calendar.component(.weekday, from: day) {
+                var event: [String: JSONValue] = ["summary": .string(home.language.resolve(title)), "uid": .string("\(weekday)-\(Int(day.timeIntervalSince1970))")]
+                if let hour {
+                    let begin = day.addingTimeInterval(hour * 3600)
+                    event["start"] = ["dateTime": .string(HADate.format(begin))]
+                    event["end"] = ["dateTime": .string(HADate.format(begin.addingTimeInterval(length * 3600)))]
+                } else {
+                    event["start"] = ["date": .string(dateText(day))]
+                    event["end"] = ["date": .string(dateText(next))]
+                }
+                result.append(.object(event))
+            }
+            day = next
+        }
+        return result
+    }
+
+    private func dateText(_ date: Date) -> String {
+        let parts = curves.calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+}

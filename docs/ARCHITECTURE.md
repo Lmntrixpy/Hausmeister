@@ -456,6 +456,16 @@ Frontend selbst.
 - **Status:** „Aktiv“ folgt `stateActive` des Frontends, ohne Domains, die nie „aus“ sind (Sensoren, Auswahl, …).
 - **Details:** `EntityDetailsPage` zeigt `MoreInfoContent` als Seite statt als Sheet.
 
+### Demo-Modus (`HACore/Demo`)
+
+- `DemoServer` ist ein Home Assistant im Prozess. `URLSessionHTTPTransport` und die WebSocket-Factory leiten den
+  Host `demo.hausmeister.invalid` dorthin; Client, Dashboards und Karten laufen unverändert darüber.
+- Zustände liegen in `demo-state.json` in der App Group, damit Widgets und Kurzbefehle dasselbe Zuhause sehen.
+  Jeder Start und jedes Ende setzt sie zurück.
+- `HAServerStore.setDemoActive` schaltet `load()` auf die Demo um. Eigener Server und Schlüsselbund bleiben
+  unberührt (`loadHome()`), `AppModel.startDemo()`/`endDemo()` wechseln die Sitzung.
+- Namen stehen als `‹en|de|fr›` im JSON (`DemoLanguage`).
+
 ### SSH-Shell (HATerminal)
 
 - **Bibliotheken:** Citadel 0.11.1 (SSH-Client auf SwiftNIO SSH) und SwiftTerm 1.10.1 (Terminal-Emulator mit
