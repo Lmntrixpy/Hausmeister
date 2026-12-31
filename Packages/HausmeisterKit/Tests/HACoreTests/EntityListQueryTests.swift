@@ -65,6 +65,8 @@ struct EntityListQueryTests {
         #expect(filtered { $0.domains = ["light"] } == ["light.desk", "light.lamp"])
         #expect(filtered { $0.areas = ["kitchen"] } == ["light.lamp"])
         #expect(filtered { $0.areas = [EntityListFilter.noArea, "kitchen"] } == ["light.lamp", "switch.plug"])
+        #expect(filtered { $0.devices = ["dev"] } == ["light.lamp"])
+        #expect(filtered { $0.devices = [EntityListFilter.noDevice] } == ["light.desk", "sensor.signal", "switch.plug"])
         #expect(filtered { $0.platforms = ["mqtt"] } == ["sensor.signal"])
         #expect(filtered { $0.hidesAuxiliary = true } == ["light.desk", "light.lamp", "switch.plug"])
         #expect(filtered { $0.domains = ["light"]; $0.areas = ["office"] } == ["light.desk"])

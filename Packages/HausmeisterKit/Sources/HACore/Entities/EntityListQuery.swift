@@ -16,10 +16,14 @@ public struct EntityListFilter: Sendable, Equatable {
 
     /// Stands for "no area" in `areas`.
     public static let noArea = ""
+    /// Stands for "no device" in `devices`.
+    public static let noDevice = ""
 
     public var status: Status?
     public var domains: Set<String> = []
     public var areas: Set<String> = []
+    /// Device ids.
+    public var devices: Set<String> = []
     /// Integrations (`platform` in the entity registry).
     public var platforms: Set<String> = []
     /// Leaves out config, diagnostic and hidden entities.
@@ -34,6 +38,7 @@ public struct EntityListFilter: Sendable, Equatable {
         if hidesAuxiliary, entity?.isAuxiliary == true { return false }
         if !domains.isEmpty, !domains.contains(state.domain) { return false }
         if !areas.isEmpty, !areas.contains(registry.areaID(of: state.entityID) ?? Self.noArea) { return false }
+        if !devices.isEmpty, !devices.contains(entity?.deviceID ?? Self.noDevice) { return false }
         if !platforms.isEmpty, !platforms.contains(entity?.platform ?? "") { return false }
         switch status {
         case nil: return true

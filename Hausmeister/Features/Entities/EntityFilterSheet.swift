@@ -26,6 +26,9 @@ struct EntityFilterSheet: View {
                     FilterChoiceLink(title: "Bereich", selection: $filter.areas,
                                      options: options(ids, key: { registry.areaID(of: $0) ?? EntityListFilter.noArea },
                                                       title: { registry.areas[$0] ?? String(localized: "Ohne Bereich") }))
+                    FilterChoiceLink(title: "Gerät", selection: $filter.devices,
+                                     options: options(ids, key: { registry.entities[$0]?.deviceID ?? EntityListFilter.noDevice },
+                                                      title: { $0.isEmpty ? String(localized: "Ohne Gerät") : registry.devices[$0]?.name ?? $0 }))
                     FilterChoiceLink(title: "Integration", selection: $filter.platforms,
                                      options: options(ids, key: { registry.entities[$0]?.platform },
                                                       title: client.translations.entityTypeName))
@@ -56,9 +59,11 @@ struct EntityFilterSheet: View {
         }
         .map { FilterOption(id: $0.key, title: title($0.key), count: $0.value) }
         .sorted {
-            // "Ohne Bereich" last.
+            // "Ohne Bereich" and "Ohne Gerät" last.
             if $0.id.isEmpty != $1.id.isEmpty { return $1.id.isEmpty }
-            return $0.title.localizedStandardCompare($1.title) == .orderedAscending
+            let order = $0.title.localizedStandardCompare($1.title)
+            // Devices can share a name; keep their order stable.
+            return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
     }
 }
@@ -77,25 +82,7 @@ private struct FilterChoiceLink: View {
 
     var body: some View {
         NavigationLink {
-            List(options) { option in
-                let selected = selection.contains(option.id)
-                Button {
-                    if selected { selection.remove(option.id) } else { selection.insert(option.id) }
-                } label: {
-                    HStack {
-                        Text(option.title).foregroundStyle(Color.primary)
-                        Spacer()
-                        Text(option.count.formatted()).foregroundStyle(Color.secondary).monospacedDigit()
-                        Image(systemName: "checkmark")
-                            .fontWeight(.semibold)
-                            .opacity(selected ? 1 : 0)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            FilterChoiceList(title: title, selection: $selection, options: options)
         } label: {
             LabeledContent(title) {
                 if selection.isEmpty {
@@ -105,6 +92,39 @@ private struct FilterChoiceLink: View {
                 }
             }
         }
+    }
+}
+
+private struct FilterChoiceList: View {
+    let title: LocalizedStringKey
+    @Binding var selection: Set<String>
+    let options: [FilterOption]
+    @State private var searchText = ""
+
+    var body: some View {
+        let needle = searchText.trimmingCharacters(in: .whitespaces)
+        let shown = needle.isEmpty ? options : options.filter { $0.title.localizedStandardContains(needle) }
+        List(shown) { option in
+            let selected = selection.contains(option.id)
+            Button {
+                if selected { selection.remove(option.id) } else { selection.insert(option.id) }
+            } label: {
+                HStack {
+                    Text(option.title).foregroundStyle(Color.primary)
+                    Spacer()
+                    Text(option.count.formatted()).foregroundStyle(Color.secondary).monospacedDigit()
+                    Image(systemName: "checkmark")
+                        .fontWeight(.semibold)
+                        .opacity(selected ? 1 : 0)
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityAddTraits(selected ? .isSelected : [])
+        }
+        .overlay { if shown.isEmpty { ContentUnavailableView.search(text: searchText) } }
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always))
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

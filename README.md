@@ -105,7 +105,7 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   und als YAML, Szenen mit ihren Entitäten und Zielzuständen. Nur ansehen, nicht bearbeiten; die
   vollständige Konfiguration liefert Home Assistant nur an Administratoren.
 - **Entitäten durchsuchen, sortieren und filtern:** nach Name, Entitäts-ID, Bereich, Typ oder letzter Änderung;
-  Filter für Status, Typ, Bereich, Integration und Hauptentitäten. Ein Tippen öffnet dieselben Details wie im
+  Filter für Status, Typ, Bereich, Gerät, Integration und Hauptentitäten. Ein Tippen öffnet dieselben Details wie im
   Dashboard: Steuerung, Verlauf, Logbuch und Attribute.
 - **Kamera-Livestreams:** HLS im nativen Player, sonst der MJPEG-Stream von Home Assistant. Live in den
   Kamera-Details (mit Vollbild) und in Bildkarten mit `camera_view: live`.
