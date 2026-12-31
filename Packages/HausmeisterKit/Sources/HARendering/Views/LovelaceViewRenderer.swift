@@ -90,7 +90,7 @@ public struct LovelaceViewRenderer: View {
     }
 }
 
-private struct ActionErrorBanner: View {
+struct ActionErrorBanner: View {
     let message: String
     let dismiss: () -> Void
 

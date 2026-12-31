@@ -31,6 +31,12 @@ public struct HATranslations: Sendable, Equatable {
 
     public func domainName(_ domain: String) -> String { resources["component.\(domain).title"] ?? domain }
 
+    /// Name of an entity type, e.g. `light` → "Licht"; readable even without a translation.
+    public func entityTypeName(_ domain: String) -> String {
+        resources["component.\(domain).entity_component._.name"] ?? resources["component.\(domain).title"]
+            ?? domain.replacingOccurrences(of: "_", with: " ").capitalized
+    }
+
     /// Human-readable state, including unit and locale-aware number formatting.
     /// - Parameter precision: the entity's display precision from the entity registry (`dp`),
     ///   applied to numeric states like the frontend does.

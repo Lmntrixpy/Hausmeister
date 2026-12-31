@@ -168,9 +168,14 @@ extension HAEntityState {
         case "media_player": return !["off", "idle", "standby"].contains(state.state)
         case "climate": return state.state != "off"
         case "alarm_control_panel": return state.state != "disarmed"
-        case "sensor", "weather", "sun", "number", "input_number", "input_select", "select", "input_text", "text", "event", "button", "input_button", "scene":
-            return true
+        case _ where !state.hasInactiveState: return true
         default: return state.state != "off"
         }
+    }
+
+    /// False for domains that only hold a value or a time and therefore always count as active.
+    public var hasInactiveState: Bool {
+        !["sensor", "weather", "sun", "number", "input_number", "input_select", "select", "input_text", "text", "event",
+          "button", "input_button", "scene"].contains(domain)
     }
 }

@@ -446,6 +446,16 @@ Frontend selbst.
   „Unbekanntes Gerät“. Geprüft an 26 echten Automationen und Skripten.
 - **YAML:** auswählbar, mit Kopieren-Knopf (Zwischenablage, Haptik) und Teilen.
 
+### Entitätenliste
+
+- **`EntityListQuery` (HACore, testbar):** Suche, Filter und Sortierung. Nach Bereich oder Typ sortiert entstehen
+  Abschnitte, „Ohne Bereich“ steht immer am Ende.
+- **Nicht im `body` berechnet:** Sonst würde jeder `state_changed` die ganze Liste neu aufbauen. Ein `task` rechnet
+  bei geänderter Abfrage, Registry oder ID-Menge neu; nur wenn das Ergebnis von Zuständen abhängt (Status-Filter,
+  „Zuletzt geändert“), zusätzlich alle 3 s. Die Werte in den Zeilen bleiben live.
+- **Status:** „Aktiv“ folgt `stateActive` des Frontends, ohne Domains, die nie „aus“ sind (Sensoren, Auswahl, …).
+- **Details:** `EntityDetailsPage` zeigt `MoreInfoContent` als Seite statt als Sheet.
+
 ### SSH-Shell (HATerminal)
 
 - **Bibliotheken:** Citadel 0.11.1 (SSH-Client auf SwiftNIO SSH) und SwiftTerm 1.10.1 (Terminal-Emulator mit

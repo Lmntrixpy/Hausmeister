@@ -314,6 +314,28 @@ public struct EntityDetailsSheet: View {
     }
 }
 
+/// The more-info content as a pushed page (entity list), with its own context.
+public struct EntityDetailsPage: View {
+    @State private var context: DashboardContext
+    let entityID: String
+
+    public init(client: HomeAssistantClient, entityID: String) {
+        _context = State(initialValue: DashboardContext(client: client, dashboardPath: ""))
+        self.entityID = entityID
+    }
+
+    public var body: some View {
+        MoreInfoContent(entityID: entityID)
+            .overlay(alignment: .bottom) {
+                if let error = context.actionError {
+                    ActionErrorBanner(message: error) { context.actionError = nil }
+                }
+            }
+            .sensoryFeedback(.success, trigger: context.actionCount)
+            .environment(context)
+    }
+}
+
 extension EnvironmentValues {
     /// Extra section the app adds to every entity's details (e.g. "Als Live-Aktivität
     /// anzeigen"), so the package stays free of app-only frameworks.
