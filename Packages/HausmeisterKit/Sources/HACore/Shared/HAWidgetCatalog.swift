@@ -118,4 +118,18 @@ public struct HAWidgetCatalogStore: Sendable {
     public func delete() {
         try? FileManager.default.removeItem(at: url)
     }
+
+    private var homeURL: URL { url.deletingLastPathComponent().appending(path: "widget-catalog-home.json") }
+
+    /// Keeps the catalogue of the user's own server while the demo writes its own.
+    public func setAside() {
+        try? FileManager.default.removeItem(at: homeURL)
+        try? FileManager.default.moveItem(at: url, to: homeURL)
+    }
+
+    /// Back to the catalogue that was set aside, so names are there even before the server answers.
+    public func restore() {
+        delete()
+        try? FileManager.default.moveItem(at: homeURL, to: url)
+    }
 }

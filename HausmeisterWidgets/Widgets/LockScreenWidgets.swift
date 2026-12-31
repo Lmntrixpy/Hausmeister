@@ -37,7 +37,7 @@ nonisolated struct GaugeProvider: AppIntentTimelineProvider {
     private func entry(_ configuration: GaugeWidgetIntent) async -> GaugeEntry {
         let low = min(configuration.minimum, configuration.maximum)
         let high = max(configuration.minimum, configuration.maximum, low + 1)
-        return GaugeEntry(date: .now, snapshot: await WidgetLoader.load(configuration.entity.map { [$0.id] } ?? []), range: low...high)
+        return GaugeEntry(date: .now, snapshot: await WidgetLoader.load(configuration.entity.map { [$0.id] } ?? [], demo: DemoExamples.gauge[...]), range: low...high)
     }
 }
 
@@ -98,7 +98,8 @@ nonisolated struct DetailsProvider: AppIntentTimelineProvider {
     }
 
     private func load(_ configuration: DetailsWidgetIntent, _ family: WidgetFamily) async -> WidgetSnapshot {
-        await WidgetLoader.load(Array((configuration.entities ?? []).map(\.id).prefix(family == .accessoryInline ? 1 : 3)))
+        await WidgetLoader.load(Array((configuration.entities ?? []).map(\.id).prefix(family == .accessoryInline ? 1 : 3)),
+                                demo: DemoExamples.sensors.prefix(family == .accessoryInline ? 1 : 3))
     }
 }
 

@@ -49,8 +49,11 @@ nonisolated struct WidgetSnapshot: Hashable {
 }
 
 nonisolated enum WidgetLoader {
-    /// Loads the states of `ids` (in that order).
-    static func load(_ ids: [String]) async -> WidgetSnapshot {
+    /// Loads the states of `ids` (in that order). The demo shows examples instead of an
+    /// empty widget or of entities of the user's own home.
+    static func load(_ configured: [String], demo examples: ArraySlice<String>) async -> WidgetSnapshot {
+        let isDemo = HAServerStore().isDemoActive
+        let ids = isDemo ? DemoExamples.resolve(configured, examples: Array(examples)) : configured
         guard !ids.isEmpty else { return .notConfigured }
         let catalog = IntentBackend.catalog
         let session: HAExtensionSession

@@ -247,7 +247,11 @@ nonisolated struct EntityComplicationProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for configuration: EntityComplicationIntent) async -> EntityEntry {
-        guard let id = configuration.entity?.id else { return EntityEntry(date: .now, item: nil, status: .ok) }
+        var configured = configuration.entity?.id
+        if HAServerStore().load()?.isDemo == true {
+            configured = DemoExamples.resolve(configured.map { [$0] } ?? [], examples: DemoExamples.entities).first
+        }
+        guard let id = configured else { return EntityEntry(date: .now, item: nil, status: .ok) }
         let result = await ComplicationData.load([id])
         return EntityEntry(date: .now, item: result.items.first, status: result.status)
     }

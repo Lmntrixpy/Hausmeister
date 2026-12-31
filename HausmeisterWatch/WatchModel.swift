@@ -37,6 +37,7 @@ final class WatchModel: NSObject {
     @ObservationIgnored private let credentialStore = CredentialStore()
     @ObservationIgnored private let catalogStore = HAWidgetCatalogStore()
     @ObservationIgnored private var requestedCatalog = false
+    @ObservationIgnored private var catalogRetry: Task<Void, Never>?
 
     static let favoritesKey = "Hausmeister.watchFavorites"
 
@@ -72,23 +73,34 @@ final class WatchModel: NSObject {
     }
 
     func apply(_ context: HAWatchContext) {
+        var changed = false
         if let server = context.server, let credentials = context.credentials {
-            if let old = self.server, old.id != server.id {
+            let switched = self.server.map { $0.id != server.id } ?? false
+            if switched, let old = self.server {
                 try? credentialStore.delete(serverID: old.id)
+                // Names, icons and states of the other home.
                 states = [:]
+                catalogStore.delete()
+                catalog = .empty
+                status = .loading
+                if server.isDemo { Task { await DemoServer.shared.reset() } }
+                requestCatalogUntilReceived()
             }
             let stored = try? credentialStore.load(serverID: server.id)
             if let new = HAWatchContext.credentialsToStore(incoming: credentials, stored: stored) {
                 try? credentialStore.save(new, serverID: server.id)
                 session = nil
+                changed = true
             }
             if self.server != server {
                 serverStore.save(server)
                 self.server = server
                 session = nil
+                changed = true
             }
             hasCredentials = true
         } else {
+            changed = server != nil
             if let old = server { try? credentialStore.delete(serverID: old.id) }
             serverStore.clear()
             catalogStore.delete()
@@ -100,19 +112,34 @@ final class WatchModel: NSObject {
         }
         if favorites != context.favorites {
             favorites = context.favorites
+            changed = true
             HASharedContainer.defaults.set(context.favorites, forKey: Self.favoritesKey)
             // Favourites are what the watch face editor suggests for complications.
             WidgetCenter.shared.invalidateConfigurationRecommendations()
         }
-        WidgetCenter.shared.reloadAllTimelines()
+        if changed { WidgetCenter.shared.reloadAllTimelines() }
         requestCatalogIfNeeded()
     }
 
-    /// Asks the running iPhone app for the context directly. Needed while the iPhone does
-    /// not know yet that this app is installed (it then sends no context on its own).
+    /// After a switch to another home (demo mode): the iPhone writes the new catalogue a
+    /// moment after it sends the server.
+    private func requestCatalogUntilReceived() {
+        catalogRetry?.cancel()
+        catalogRetry = Task { [weak self] in
+            for _ in 0..<5 {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, let self, self.catalog.entities.isEmpty else { return }
+                self.requestContextIfNeeded()
+            }
+        }
+    }
+
+    /// Asks the running iPhone app for the context directly, whenever this app comes up:
+    /// the iPhone may have switched servers (demo mode) or may not know yet that this app is
+    /// installed (it then sends no context on its own).
     func requestContextIfNeeded() {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated,
-              WCSession.default.isReachable, !isSignedIn || catalog.entities.isEmpty
+              WCSession.default.isReachable
         else { return }
         var message: [String: Any] = [HAWatchMessage.requestContext: true]
         if catalog.entities.isEmpty { message[HAWatchMessage.catalogData] = true }

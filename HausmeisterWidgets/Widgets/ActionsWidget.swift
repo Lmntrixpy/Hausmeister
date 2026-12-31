@@ -26,7 +26,8 @@ nonisolated struct ActionsProvider: AppIntentTimelineProvider {
     }
 
     private func load(_ configuration: ActionsWidgetIntent, _ family: WidgetFamily) async -> WidgetSnapshot {
-        await WidgetLoader.load(Array((configuration.targets ?? []).map(\.id).prefix(capacity(family))))
+        await WidgetLoader.load(Array((configuration.targets ?? []).map(\.id).prefix(capacity(family))),
+                                demo: DemoExamples.actions.prefix(capacity(family)))
     }
 
     func capacity(_ family: WidgetFamily) -> Int {

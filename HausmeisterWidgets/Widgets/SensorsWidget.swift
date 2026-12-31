@@ -26,7 +26,8 @@ nonisolated struct SensorsProvider: AppIntentTimelineProvider {
     }
 
     private func load(_ configuration: SensorsWidgetIntent, _ family: WidgetFamily) async -> WidgetSnapshot {
-        await WidgetLoader.load(Array((configuration.sensors ?? []).map(\.id).prefix(capacity(family))))
+        await WidgetLoader.load(Array((configuration.sensors ?? []).map(\.id).prefix(capacity(family))),
+                                demo: DemoExamples.sensors.prefix(capacity(family)))
     }
 
     func capacity(_ family: WidgetFamily) -> Int {

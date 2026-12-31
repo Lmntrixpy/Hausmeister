@@ -464,6 +464,9 @@ Frontend selbst.
   Jeder Start und jedes Ende setzt sie zurück.
 - `HAServerStore.setDemoActive` schaltet `load()` auf die Demo um. Eigener Server und Schlüsselbund bleiben
   unberührt (`loadHome()`), `AppModel.startDemo()`/`endDemo()` wechseln die Sitzung.
+- Widgets ohne Auswahl oder mit Entitäten des eigenen Zuhauses zeigen in der Demo Beispiele (`DemoExamples`). Der
+  Katalog des eigenen Servers liegt solange in `widget-catalog-home.json`.
+- Die Watch rechnet ihre eigene Kopie der Demo: Schalten auf der Uhr ändert die Demo auf dem iPhone nicht.
 - Namen stehen als `‹en|de|fr›` im JSON (`DemoLanguage`).
 
 ### SSH-Shell (HATerminal)
@@ -605,7 +608,8 @@ Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteil
 - **Rückfrage der Watch:** Direkt nach der Installation meldet `isWatchAppInstalled` auf dem iPhone oft noch
   `false` (im Simulator dauerhaft, wenn die Apps mit `simctl` installiert werden); dann verweigert iOS Kontext
   und Dateien. Die Watch fragt deshalb per `sendMessage` nach und bekommt den Kontext in der Antwort, ohne
-  Katalog zusätzlich LZFSE-komprimiert, sofern er in eine Nachricht passt (60 KB).
+  Katalog zusätzlich LZFSE-komprimiert, sofern er in eine Nachricht passt (60 KB). Sie fragt bei jedem Öffnen,
+  damit sie auch einen Serverwechsel (Demo-Modus) bemerkt; Daten des alten Servers löscht sie dann.
 - **Bedienung:** Tippen schaltet (Regel der Widgets) oder führt aus; Schlösser öffnen auf der Uhr nur über
   den Knopf in den Details. Regler folgen der Digital Crown und senden 0,6 s nach der letzten Drehung. Welche
   Regler es gibt, entscheidet `CardFeatureSupport` wie bei den Tile-Features.

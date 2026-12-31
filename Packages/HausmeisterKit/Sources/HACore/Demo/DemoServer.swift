@@ -11,6 +11,8 @@ import Foundation
 public actor DemoServer {
     public static let shared = DemoServer(storage: HASharedContainer.directory.appending(path: "demo-state.json"))
     public static let version = "2026.12.4"
+    /// Every entity of the demo home.
+    static let entityIDs = Set(initial(DemoHome(language: .en)).0.keys)
 
     private struct Connection {
         let transport: DemoWebSocketTransport
@@ -666,6 +668,11 @@ public actor DemoServer {
     /// Takes over what another process changed since the last look. A blind moving here right
     /// now wins over the file.
     private func loadChanges() {
+        if storage != nil, lastSync != nil, modificationDate() == nil {
+            // Another process started the demo over.
+            reset()
+            return
+        }
         guard let storage, let modified = modificationDate(), modified != lastSync,
               let json = try? JSONValue.parse(Data(contentsOf: storage)), json["language"]?.stringValue == home.language.code else { return }
         lastSync = modified

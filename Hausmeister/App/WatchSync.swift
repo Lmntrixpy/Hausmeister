@@ -43,7 +43,8 @@ final class WatchSync: NSObject {
         activate()
         if serverID != server.id {
             serverID = server.id
-            favorites = UserDefaults.standard.stringArray(forKey: Self.favoritesKey(server.id)) ?? []
+            favorites = UserDefaults.standard.stringArray(forKey: Self.favoritesKey(server.id))
+                ?? (server.isDemo ? DemoExamples.entities : [])
         }
         let credentials = try? credentialStore.load(serverID: server.id)
         context = HAWatchContext(server: server, credentials: credentials, favorites: favorites)
@@ -141,9 +142,10 @@ extension WatchSync: WCSessionDelegate {
             reply[HAWatchMessage.catalogData] = compressed
         }
         replyHandler(reply)
+        let needsCatalog = message[HAWatchMessage.catalogData] != nil
         Task { @MainActor in
             self.watchAppAsked = true
-            self.sendCatalogIfNeeded(force: true)
+            self.sendCatalogIfNeeded(force: needsCatalog)
         }
     }
 

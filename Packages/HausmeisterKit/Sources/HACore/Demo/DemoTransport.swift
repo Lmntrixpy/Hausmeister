@@ -11,6 +11,22 @@ public extension HAServerConfiguration {
     var isDemo: Bool { id == Self.demo.id }
 }
 
+/// What widgets and the Apple Watch show in the demo until something else is chosen.
+public enum DemoExamples {
+    public static let entities = ["light.living_room_ceiling", "cover.living_room_blinds", "switch.coffee_machine",
+                                  "climate.living_room", "lock.front_door", "sensor.living_room_temperature"]
+    public static let sensors = ["sensor.living_room_temperature", "sensor.solar_power", "sensor.living_room_humidity", "sensor.battery_level"]
+    public static let actions = ["scene.relax", "script.make_coffee", "scene.bright", "scene.good_night"]
+    public static let gauge = ["sensor.battery_level"]
+
+    /// The chosen entities, or the examples when nothing is chosen or everything chosen
+    /// belongs to the user's own home (the demo does not know it).
+    public static func resolve(_ ids: [String], examples: [String]) -> [String] {
+        let known = ids.filter(DemoServer.entityIDs.contains)
+        return known.isEmpty ? examples : known
+    }
+}
+
 public extension URL {
     /// Requests to this address are answered by `DemoServer` instead of the network.
     var isDemoServer: Bool { host == "demo.hausmeister.invalid" }

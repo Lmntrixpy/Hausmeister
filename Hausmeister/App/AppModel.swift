@@ -101,8 +101,13 @@ final class AppModel {
     private func switchServer(demo: Bool) {
         session?.stop()
         // Widgets, Spotlight and Live Activities of the other server's entities.
+        if demo { HAWidgetCatalogStore().setAside() }
         WidgetSync.signedOut()
         serverStore.setDemoActive(demo)
+        if !demo {
+            HAWidgetCatalogStore().restore()
+            WidgetSync.reloadExtensions()
+        }
         Task {
             // Every demo starts from the original home.
             await DemoServer.shared.reset()
