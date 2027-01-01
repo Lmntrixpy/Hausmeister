@@ -5,7 +5,7 @@ import SwiftUI
 struct HausmeisterApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()
-    @State private var kiosk = KioskController()
+    @State private var kiosk = KioskController.shared
     @State private var appLock = AppLockController()
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearancePreference.storageKey) private var appearance: AppearancePreference = .system

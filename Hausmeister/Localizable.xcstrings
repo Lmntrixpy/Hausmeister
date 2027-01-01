@@ -1840,25 +1840,25 @@
         }
       }
     },
-    "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation." : {
+    "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation. Livebilder von Kameras und, wenn du das Mikrofon einschaltest, deine Stimme laufen ebenfalls über deinen Server oder direkt zur Kamera. Um den Weg dorthin zu finden, kann die App die in Home Assistant eingetragenen STUN- und TURN-Server nutzen, die dabei deine IP-Adresse sehen; ein TURN-Server leitet die verschlüsselte Verbindung weiter." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation."
+            "value" : "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation. Livebilder von Kameras und, wenn du das Mikrofon einschaltest, deine Stimme laufen ebenfalls über deinen Server oder direkt zur Kamera. Um den Weg dorthin zu finden, kann die App die in Home Assistant eingetragenen STUN- und TURN-Server nutzen, die dabei deine IP-Adresse sehen; ein TURN-Server leitet die verschlüsselte Verbindung weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The address, credentials and all content such as dashboards, devices, states and history travel directly between your device and your server. The developer receives none of it. What your server stores is up to your Home Assistant installation."
+            "value" : "The address, credentials and all content such as dashboards, devices, states and history travel directly between your device and your server. The developer receives none of it. What your server stores is up to your Home Assistant installation. Live pictures from cameras and, when you turn on the microphone, your voice also go through your server or directly to the camera. To find the way there, the app may use the STUN and TURN servers set in Home Assistant, which see your IP address; a TURN server relays the encrypted connection."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’adresse, les identifiants et tous les contenus comme les tableaux de bord, appareils, états et historiques transitent directement entre votre appareil et votre serveur. Le développeur n’en reçoit rien. Ce que votre serveur enregistre dépend de votre installation Home Assistant."
+            "value" : "L’adresse, les identifiants et tous les contenus comme les tableaux de bord, appareils, états et historiques transitent directement entre votre appareil et votre serveur. Le développeur n’en reçoit rien. Ce que votre serveur enregistre dépend de votre installation Home Assistant. Les images en direct des caméras et, si vous activez le micro, votre voix passent aussi par votre serveur ou vont directement à la caméra. Pour trouver le chemin, l’app peut utiliser les serveurs STUN et TURN configurés dans Home Assistant, qui voient alors votre adresse IP ; un serveur TURN relaie la connexion chiffrée."
           }
         }
       }
@@ -2986,6 +2986,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres lecteurs multimédias"
+          }
+        }
+      }
+    },
+    "Anderes Zuhause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Zuhause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre maison"
           }
         }
       }
@@ -4765,6 +4788,29 @@
         }
       }
     },
+    "Befehle von Home Assistant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle von Home Assistant"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commands from Home Assistant"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes de Home Assistant"
+          }
+        }
+      }
+    },
     "Befeuchten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5451,6 +5497,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mouvement"
+          }
+        }
+      }
+    },
+    "Bewegung vor der Kamera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegung vor der Kamera"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion in front of the camera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouvement devant la caméra"
           }
         }
       }
@@ -7088,25 +7157,25 @@
         }
       }
     },
-    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
+    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
+            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. iOS only reveals the Wi-Fi name with location access."
+            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. It asks for the microphone when you want to talk through a camera, and for the camera when motion should wake the kiosk screen. iOS only reveals the Wi-Fi name with location access."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
+            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. Elle demande le micro lorsque tu veux parler via une caméra, et l’appareil photo lorsque le mouvement doit réveiller l’écran du kiosque. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
           }
         }
       }
@@ -7387,29 +7456,6 @@
         }
       }
     },
-    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the credentials; deleting the app removes everything."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. Pour Spotlight, elle enregistre les noms des entités et des tableaux de bord dans l’index de recherche de l’appareil ; cela peut être désactivé dans les réglages. La déconnexion supprime les identifiants ; supprimer l’app efface tout."
-          }
-        }
-      }
-    },
     "Die ersten drei Watch-Favoriten. Tippen schaltet oder führt aus." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7433,6 +7479,29 @@
         }
       }
     },
+    "Die Sprechverbindung zur Kamera ist fehlgeschlagen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sprechverbindung zur Kamera ist fehlgeschlagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The voice connection to the camera failed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liaison vocale avec la caméra a échoué."
+          }
+        }
+      }
+    },
     "Die vollständige Konfiguration können nur Administratoren ansehen. Bearbeiten ist nur in Home Assistant möglich." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7452,6 +7521,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seuls les administrateurs peuvent voir la configuration complète. La modification n’est possible que dans Home Assistant."
+          }
+        }
+      }
+    },
+    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles. Soll Bewegung den Kiosk-Bildschirm wecken, vergleicht die App Bilder der Frontkamera auf dem Gerät; sie werden weder gespeichert noch gesendet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles. Soll Bewegung den Kiosk-Bildschirm wecken, vergleicht die App Bilder der Frontkamera auf dem Gerät; sie werden weder gespeichert noch gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the credentials; deleting the app removes everything. If motion should wake the kiosk screen, the app compares pictures from the front camera on the device; they are neither stored nor sent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. Pour Spotlight, elle enregistre les noms des entités et des tableaux de bord dans l’index de recherche de l’appareil ; cela peut être désactivé dans les réglages. La déconnexion supprime les identifiants ; supprimer l’app efface tout. Si le mouvement doit réveiller l’écran du kiosque, l’app compare les images de la caméra avant sur l’appareil ; elles ne sont ni enregistrées ni envoyées."
           }
         }
       }
@@ -7521,6 +7613,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette connexion est enregistrée dans iCloud et peut être utilisée par tes autres appareils. « Sur tous les appareils » révoque le jeton d’accès sur le serveur."
+          }
+        }
+      }
+    },
+    "Diese Kamera unterstützt kein Gegensprechen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kamera unterstützt kein Gegensprechen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This camera doesn’t support two-way audio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette caméra ne prend pas en charge l’audio bidirectionnel."
           }
         }
       }
@@ -8165,6 +8280,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unique"
+          }
+        }
+      }
+    },
+    "Empfindlichkeit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfindlichkeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensitivity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensibilité"
           }
         }
       }
@@ -10699,6 +10837,29 @@
         }
       }
     },
+    "Hausmeister darf das Mikrofon nicht verwenden. Du kannst es in den iOS-Einstellungen erlauben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister darf das Mikrofon nicht verwenden. Du kannst es in den iOS-Einstellungen erlauben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister isn’t allowed to use the microphone. You can allow it in the iOS settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister n’a pas le droit d’utiliser le micro. Tu peux l’autoriser dans les réglages iOS."
+          }
+        }
+      }
+    },
     "Hausmeister entsperren" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11270,6 +11431,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Home Assistant n’est joignable à aucune des adresses indiquées."
+          }
+        }
+      }
+    },
+    "Home Assistant kann über notify.mobile_app_… die Helligkeit ändern, Dashboards öffnen und neu laden und den Bildschirm abdunkeln oder wecken, solange der Kiosk-Modus zu sehen ist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant kann über notify.mobile_app_… die Helligkeit ändern, Dashboards öffnen und neu laden und den Bildschirm abdunkeln oder wecken, solange der Kiosk-Modus zu sehen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Through notify.mobile_app_…, Home Assistant can change the brightness, open and reload dashboards, and dim or wake the screen while kiosk mode is showing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Via notify.mobile_app_…, Home Assistant peut modifier la luminosité, ouvrir et recharger des tableaux de bord, et assombrir ou réveiller l’écran tant que le mode kiosque est affiché."
           }
         }
       }
@@ -12102,6 +12286,29 @@
         }
       }
     },
+    "Kamera in den iOS-Einstellungen erlauben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera in den iOS-Einstellungen erlauben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow the camera in the iOS settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser la caméra dans les réglages iOS"
+          }
+        }
+      }
+    },
     "Kamera nicht verfügbar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12144,6 +12351,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obtenir l’image d’une caméra"
+          }
+        }
+      }
+    },
+    "Kameras in Echtzeit zeigt WebRTC (BSD, The WebRTC project authors). Der Lizenztext steht im GitHub-Repository unter „Third-party notices“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameras in Echtzeit zeigt WebRTC (BSD, The WebRTC project authors). Der Lizenztext steht im GitHub-Repository unter „Third-party notices“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real-time cameras use WebRTC (BSD, The WebRTC project authors). The license text is in the GitHub repository under “Third-party notices”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les caméras en temps réel utilisent WebRTC (BSD, The WebRTC project authors). Le texte de la licence se trouve dans le dépôt GitHub sous « Third-party notices »."
           }
         }
       }
@@ -15069,25 +15299,25 @@
         }
       }
     },
-    "Nach der gewählten Zeit ohne Berührung wird der Bildschirm abgedunkelt und zeigt die Uhrzeit. Eine Berührung weckt ihn, ohne etwas auszulösen." : {
+    "Nach der gewählten Zeit ohne Berührung wird der Bildschirm abgedunkelt. Eine Berührung weckt ihn, ohne etwas auszulösen." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach der gewählten Zeit ohne Berührung wird der Bildschirm abgedunkelt und zeigt die Uhrzeit. Eine Berührung weckt ihn, ohne etwas auszulösen."
+            "value" : "Nach der gewählten Zeit ohne Berührung wird der Bildschirm abgedunkelt. Eine Berührung weckt ihn, ohne etwas auszulösen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After the chosen time without touches, the screen dims and shows the time. A touch wakes it without triggering anything."
+            "value" : "After the chosen time without touches, the screen dims. A touch wakes it without triggering anything."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après la durée choisie sans contact, l’écran s’assombrit et affiche l’heure. Un toucher le réveille sans rien déclencher."
+            "value" : "Après la durée choisie sans contact, l’écran s’assombrit. Un toucher le réveille sans rien déclencher."
           }
         }
       }
@@ -15847,6 +16077,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zéro"
+          }
+        }
+      }
+    },
+    "Nur abgedunkelt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur abgedunkelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimmed only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assombri seulement"
           }
         }
       }
@@ -18063,6 +18316,29 @@
         }
       }
     },
+    "Schwarz" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwarz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noir"
+          }
+        }
+      }
+    },
     "Schwenkmodus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18707,6 +18983,52 @@
         }
       }
     },
+    "Solange jemand da ist, bleibt der Bildschirm hell." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange jemand da ist, bleibt der Bildschirm hell."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While someone is there, the screen stays bright."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que quelqu’un est présent, l’écran reste allumé."
+          }
+        }
+      }
+    },
+    "Solange jemand da ist, bleibt der Bildschirm hell. Kamerabilder werden nur auf diesem Gerät verglichen und weder gespeichert noch gesendet. iOS zeigt an, dass die Kamera läuft." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange jemand da ist, bleibt der Bildschirm hell. Kamerabilder werden nur auf diesem Gerät verglichen und weder gespeichert noch gesendet. iOS zeigt an, dass die Kamera läuft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While someone is there, the screen stays bright. Camera pictures are only compared on this device and are neither stored nor sent. iOS shows that the camera is running."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que quelqu’un est présent, l’écran reste allumé. Les images de la caméra sont comparées uniquement sur cet appareil, sans être enregistrées ni envoyées. iOS indique que la caméra est active."
+          }
+        }
+      }
+    },
     "Solar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19002,6 +19324,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Commande vocale : %@"
+          }
+        }
+      }
+    },
+    "Sprechen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parler"
           }
         }
       }
@@ -20271,6 +20616,29 @@
         }
       }
     },
+    "Ton" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son"
+          }
+        }
+      }
+    },
     "Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Den privaten Schlüssel teilen sich deine Geräte über den iCloud-Schlüsselbund." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20451,6 +20819,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sarcelle"
+          }
+        }
+      }
+    },
+    "Uhr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horloge"
           }
         }
       }
@@ -22337,6 +22728,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Webhook reçu"
+          }
+        }
+      }
+    },
+    "Wecken bei Bewegung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wecken bei Bewegung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wake on motion"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réveil par mouvement"
           }
         }
       }

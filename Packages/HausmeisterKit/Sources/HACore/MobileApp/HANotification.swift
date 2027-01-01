@@ -46,6 +46,8 @@ public struct HANotification: Sendable, Equatable {
     public var subtitle: String?
     public var message: String
     public var command: Command?
+    /// A command for kiosk mode, when the message is one and its data is complete.
+    public var kioskCommand: HAKioskCommand?
     /// Opened on tap: `https://…`, a path in Home Assistant (`/lovelace/1`) or `entityId:<id>`.
     public var url: String?
     public var sound: String?
@@ -77,6 +79,7 @@ public struct HANotification: Sendable, Equatable {
         let rawTitle = json["title"]?.stringCoerced
         title = rawTitle?.isEmpty == false ? rawTitle : nil
         command = Command(rawValue: message)
+        kioskCommand = HAKioskCommand(message: message, data: data)
         subtitle = data["subtitle"]?.stringCoerced
         url = (data["url"] ?? data["clickAction"])?.stringCoerced
         confirmID = json["hass_confirm_id"]?.stringCoerced
@@ -103,7 +106,7 @@ public struct HANotification: Sendable, Equatable {
     }
 
     /// Whether this only runs a command (no visible notification).
-    public var isCommand: Bool { command != nil }
+    public var isCommand: Bool { command != nil || HAKioskCommand.isCommand(message) }
 
     static func action(_ json: JSONValue) -> Action? {
         guard let identifier = json["action"]?.stringCoerced, !identifier.isEmpty else { return nil }

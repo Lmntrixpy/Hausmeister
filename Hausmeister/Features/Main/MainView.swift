@@ -113,7 +113,12 @@ struct MainView: View {
             if active { goHome() }
         }
         .onChange(of: kiosk.homeToken) { goHome() }
+        .onChange(of: kiosk.reloadToken) {
+            guard let currentDashboard else { return }
+            Task { await session.dashboards.load(currentDashboard, force: true) }
+        }
         .background { TouchActivityReporter { kiosk.registerInteraction() } }
+        .background { KioskPresenceObserver(client: session.client) }
         .overlay {
             if kiosk.isActive {
                 KioskOverlay(dashboards: session.dashboards.sidebar.visible, current: currentDashboard) { path in
@@ -209,6 +214,11 @@ extension MainView {
     func handle(_ link: HADeepLink) {
         switch link {
         case .dashboard(let path, let view):
+            if kiosk.isActive {
+                // Nobody may be there to close what covers the dashboard.
+                linkedEntity = nil
+                showsAssist = false
+            }
             selection = .dashboard(path)
             requestedView = view
         case .entity(let id):

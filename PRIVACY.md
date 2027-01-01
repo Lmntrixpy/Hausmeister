@@ -15,6 +15,10 @@ The address, credentials and all content such as dashboards, devices, states and
 device and your server. The developer receives none of it. What your server stores is up to your Home Assistant
 installation.
 
+Live pictures from cameras and, when you turn on the microphone, your voice also go through your server or directly to
+the camera. To find the way there, the app may use the STUN and TURN servers set in Home Assistant, which see your IP
+address; a TURN server relays the encrypted connection.
+
 ## On your device
 
 Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard
@@ -23,6 +27,9 @@ configuration for starting without a connection are kept in the app’s storage.
 For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with
 its widget extension on the same device. For Spotlight, it stores the names of entities and dashboards in the device’s
 search index; this can be turned off in the settings.
+
+If motion should wake the kiosk screen, the app compares pictures from the front camera on the device; they are neither
+stored nor sent.
 
 Signing out deletes the credentials; deleting the app removes everything. Data you chose to sync is covered under
 [iCloud](#icloud).
@@ -80,7 +87,8 @@ providers see your IP address, and their privacy policies apply.
 
 The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app
 lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion &
-fitness. iOS only reveals the Wi-Fi name with location access.
+fitness. It asks for the microphone when you want to talk through a camera, and for the camera when motion should wake
+the kiosk screen. iOS only reveals the Wi-Fi name with location access.
 
 ## Contact
 

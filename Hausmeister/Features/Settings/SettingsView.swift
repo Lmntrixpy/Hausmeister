@@ -333,7 +333,7 @@ private struct DeviceSettingsSection: View {
                 Label("Home-Assistant-App", systemImage: "iphone.radiowaves.left.and.right")
             }
             NavigationLink {
-                KioskSettingsView(dashboards: dashboards)
+                KioskSettingsView(client: client, dashboards: dashboards)
             } label: {
                 LabeledContent { Text(kiosk.settings.isEnabled ? "Ein" : "Aus") } label: {
                     Label("Kiosk-Modus", systemImage: "rectangle.inset.filled")

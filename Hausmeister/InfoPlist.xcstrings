@@ -47,6 +47,29 @@
         }
       }
     },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister erkennt auf Wunsch mit der Frontkamera Bewegung, um den Bildschirm im Kiosk-Modus zu wecken. Die Bilder verlassen das Gerät nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister can use the front camera to detect motion and wake the screen in kiosk mode. The pictures never leave the device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister peut détecter les mouvements avec la caméra avant pour réveiller l’écran en mode kiosque. Les images ne quittent pas l’appareil."
+          }
+        }
+      }
+    },
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -135,6 +158,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hausmeister transmet ta position à Home Assistant pour que les automatisations sachent si tu es à la maison."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister überträgt deine Stimme an eine Kamera, wenn du dort das Mikrofon einschaltest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister sends your voice to a camera when you turn on the microphone there."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister transmet ta voix à une caméra lorsque tu y actives le micro."
           }
         }
       }

@@ -471,6 +471,15 @@ built, and entity updates still only affect the card concerned (ADR-4).
   and is rebuilt (first view, pop-ups closed).
 - **Kiosk, dimming:** a black overlay with a clock instead of `UIScreen.brightness`, so that a crash doesn't leave the wrong
   brightness behind; the touch that wakes the screen triggers nothing.
+  The only exception is the command `kiosk_set_brightness`, where the user asks for exactly that.
+- **Kiosk, motion:** the presence entity (`KioskPresenceObserver`, stored as `HAScopedID`) and the front camera
+  (`KioskMotionCamera`) only affect dimming. Returning to the start dashboard depends on touches alone; otherwise it would
+  never happen in a busy room. `MotionDetector` (HACore) compares a 32×24 grid of brightness values and subtracts the median
+  change, so that a lamp or the automatic exposure doesn't count as motion. The camera only runs when the screen can dim.
+- **Kiosk, commands:** `HAKioskCommand` uses the names of the official apps (`kiosk_…` from iOS, `command_webview` from
+  Android), so automations work with both. They only apply while kiosk mode is active and in the foreground. Everything with
+  the prefix `kiosk_` counts as a command, also in the push server, so an unknown or incomplete one never appears as a
+  notification. `kiosk_set_volume` and `kiosk_show_camera` are among the unknown ones.
 - **Kiosk, full screen:** through `.detailOnly`, a hidden navigation bar, `statusBarHidden` and
   `persistentSystemOverlays(.hidden)`; the view switcher is part of the content and stays. When kiosk mode is turned on, the
   app jumps straight to the start dashboard; otherwise you would be stuck in the settings without navigation.
@@ -486,10 +495,24 @@ built, and entity updates still only affect the card concerned (ADR-4).
 
 #### ADR-36: Camera live streams and sidebar
 
-- **Stream selection like `ha-camera-stream`:** `camera/capabilities` provides the stream types. With `hls`,
-  `camera/stream` gets the playlist (token in the URL) for `AVPlayer`. Otherwise, including for WebRTC-only cameras, the app
-  uses the MJPEG proxy `/api/camera_proxy_stream/<id>?token=<access_token>`, which every camera supports. WebRTC itself would
-  need a third-party library.
+- **Stream selection like `ha-camera-stream`:** `camera/capabilities` provides the stream types. WebRTC is preferred
+  whenever it plays. If the camera also offers `hls`, `camera/stream` gets the playlist (token in the URL) for `AVPlayer`,
+  which shows the picture until WebRTC plays and takes over if it fails. Otherwise the app uses the MJPEG proxy
+  `/api/camera_proxy_stream/<id>?token=<access_token>`, which every camera supports.
+- **WebRTC library:** iOS has no API for it, so the app includes Google's library as a binary framework
+  (`stasel/WebRTC`, pinned exactly; only `HARendering` links it, so extensions and the watch stay small). A web view would
+  also have WebRTC, but every live card would then be a web page.
+- **WebRTC, signalling:** `HAWebRTC` (HACore) wraps `camera/webrtc/get_client_config`, `offer` and `candidate`. The offer
+  uses `runOnce`: it belongs to one peer connection and must not be replayed after a reconnect. Ending the stream
+  unsubscribes, which closes the session in Home Assistant. `WebRTCPlayer` handles all events of a connection in one loop;
+  timeouts and retries follow `ha-web-rtc-player`. Its tests run against a second peer in the same process.
+- **WebRTC, sound:** streams start muted. The library's audio device always opens the microphone too, so iOS would ask for
+  it just to watch. `WebRTCPlaybackDevice` therefore only plays, and only once a player is unmuted.
+- **WebRTC, two-way audio:** switching the microphone on or off starts a new connection, as in the frontend, because not
+  every backend can renegotiate. This also really releases the microphone. The button only appears if
+  the capabilities say `two_way_audio`. If the camera's answer still refuses sound (`HAWebRTCAnswer`), the picture continues
+  without the microphone. Closing the camera or leaving
+  the app always switches the microphone off.
 - **MJPEG:** Home Assistant announces a different boundary in the header than it writes, and proxied cameras have their own
   formats. The parser therefore looks for JPEG start markers, uses `Content-Length` from the part header if present, and
   otherwise the end marker. Only the newest image in each data packet counts; decoding happens off the main actor

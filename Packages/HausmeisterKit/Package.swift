@@ -20,6 +20,8 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-crypto.git", from: "3.12.3"),
         // VT100/xterm terminal emulator with a UIKit view. 1.10.x has no build-tool plugins.
         .package(url: "https://github.com/migueldeicaza/SwiftTerm.git", exact: "1.10.1"),
+        // Google's WebRTC as a binary framework, for live cameras. Releases follow Chromium.
+        .package(url: "https://github.com/stasel/WebRTC.git", exact: "159.0.0"),
     ],
     targets: [
         // Authentication, networking (REST + WebSocket), entity models and the live entity store.
@@ -27,7 +29,7 @@ let package = Package(
         // Lovelace dashboard models, lenient parser, repository and live synchronisation.
         .target(name: "HADashboard", dependencies: ["HACore"]),
         // Native SwiftUI rendering: layout engine views, card registry, cards, actions.
-        .target(name: "HARendering", dependencies: ["HACore", "HADashboard"]),
+        .target(name: "HARendering", dependencies: ["HACore", "HADashboard", .product(name: "WebRTC", package: "WebRTC")]),
         // OpenSSH's bcrypt_pbkdf for passphrase-protected keys (Citadel only accepts < 18 rounds).
         .target(name: "CBcryptPBKDF"),
         // SSH shell: connection profile, keys, known hosts, themes and the terminal view (iOS).
@@ -43,7 +45,10 @@ let package = Package(
         ]),
         .testTarget(name: "HACoreTests", dependencies: ["HACore"]),
         .testTarget(name: "HADashboardTests", dependencies: ["HADashboard", "HACore"]),
-        .testTarget(name: "HARenderingTests", dependencies: ["HARendering", "HADashboard", "HACore"]),
+        .testTarget(name: "HARenderingTests", dependencies: [
+            "HARendering", "HADashboard", "HACore",
+            .product(name: "WebRTC", package: "WebRTC"),
+        ]),
         .testTarget(name: "HATerminalTests", dependencies: [
             "HATerminal",
             .product(name: "NIOSSH", package: "swift-nio-ssh"),

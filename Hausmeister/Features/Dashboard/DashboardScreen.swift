@@ -22,6 +22,7 @@ struct DashboardScreen: View {
     @State private var generated: (urlPath: String, config: DashboardConfig)?
     @AppStorage(CustomCardPreference.storageKey) private var originalCustomCards = false
     @Environment(\.openURL) private var openURL
+    @Environment(KioskController.self) private var kiosk
 
     var body: some View {
         let document = session.dashboards.document(for: urlPath)
@@ -117,7 +118,8 @@ struct DashboardScreen: View {
             case .views:
                 if let view = config.views.first(where: { $0.id == selectedViewID }) ?? views.first {
                     LovelaceViewRenderer(context: context, view: view, dashboardBackground: config.background)
-                        .id(view.id)
+                        // Reloading a kiosk also restarts what its cards have loaded themselves.
+                        .id(ContentID(view: view.id, reload: kiosk.reloadToken))
                         .refreshable { await session.dashboards.load(urlPath, force: true) }
                         .overlay(alignment: .bottom) { StatusPill(document: document) }
                         .background(Color(uiColor: .systemGroupedBackground))
@@ -144,6 +146,11 @@ struct DashboardScreen: View {
         } else {
             ProgressView()
         }
+    }
+
+    private struct ContentID: Hashable {
+        let view: StableID
+        let reload: Int
     }
 
     private func visibleViews(_ config: DashboardConfig?) -> [ViewConfig] {

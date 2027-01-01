@@ -65,7 +65,7 @@ your dashboard configuration; the controls are native iOS components, not a wrap
 - **Shortcuts, Siri and Spotlight.**
 - **Mobile app integration.** Registers as a device with sensors, location and `notify.mobile_app_*` notifications, like
   the official app.
-- **Camera live streams, kiosk mode for wall tablets, app lock and an SSH shell.**
+- **Camera live streams (WebRTC, two-way audio), kiosk mode for wall tablets, app lock and an SSH shell.**
 - **Optional iCloud sync** for settings, sign-in and SSH keys.
 - **Several homes.** Sign in to more than one Home Assistant server and switch between them.
 - **Demo mode.** A simulated home that runs entirely on the device, so you can try the app without a server.

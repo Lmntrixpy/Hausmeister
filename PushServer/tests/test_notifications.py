@@ -45,6 +45,14 @@ def test_commands_are_silent():
     assert headers["apns-push-type"] == "background"
 
 
+def test_kiosk_commands_are_silent():
+    for message in ("kiosk_set_brightness", "command_webview"):
+        payload, headers = apns_notification({"message": message, "data": {"level": 50}})
+        assert payload["aps"] == {"content-available": 1}
+        assert payload["hausmeister"]["data"] == {"level": 50}
+        assert headers["apns-push-type"] == "background"
+
+
 def test_oversized_data_is_trimmed():
     payload, _ = apns_notification({"message": "x", "data": {"huge": "y" * 5000, "url": "/lovelace"}})
     assert len(json.dumps(payload, separators=(",", ":"))) <= MAX_PAYLOAD

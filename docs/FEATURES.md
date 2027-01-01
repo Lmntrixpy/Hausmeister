@@ -76,8 +76,10 @@ forecast and more).
 - **Browsing entities:** sort by name, entity ID, area, type or last change; filter by status, type, area, device,
   integration and primary entities. A tap opens the same details as on a dashboard: controls, history, logbook and
   attributes.
-- **Camera live streams:** HLS in the native player, otherwise Home Assistant's MJPEG stream. Live in the camera details
-  (with full screen) and in picture cards with `camera_view: live`.
+- **Camera live streams:** WebRTC with the lowest delay, otherwise HLS in the native player or Home Assistant's MJPEG
+  stream. Live in the camera details (with full screen) and in picture cards with `camera_view: live`. WebRTC streams in
+  the details have sound and, if the camera supports it, two-way audio through the microphone button. Home Assistant currently offers
+  two-way audio as a preview feature that has to be turned on in its settings (Labs).
 
 ## Automations, scenes and scripts
 
@@ -156,7 +158,8 @@ Like the official app, Hausmeister registers as a device in Home Assistant (Sett
   images, videos and camera images, actions (including text input, event `mobile_app_notification_action`) and links
   (`url`, `entityId:`).
 - **Several homes:** the device is registered in each home, and each one receives the sensors and location.
-- **Commands:** `clear_notification`, `request_location_update`, `command_update_sensors` and `update_widgets`.
+- **Commands:** `clear_notification`, `request_location_update`, `command_update_sensors` and `update_widgets`, plus the
+  [kiosk commands](#kiosk-mode-and-app-lock).
 
 Notifications arrive locally over the WebSocket connection, or through the [push server](../PushServer/README.md) when the
 app is closed.
@@ -166,6 +169,29 @@ app is closed.
 - **Kiosk mode for wall tablets:** the screen stays on, full screen without a sidebar, with its own kiosk dashboard. After
   a while without touch, the app returns to it and can dim with a clock (optionally only at night). Touching the screen
   briefly shows a button at the top right to switch dashboards or end kiosk mode (with Face ID if you like).
+- **Dimmed screen:** the dashboard with a clock, only dimmed, or black.
+- **Wake on motion:** a presence entity (motion sensor, person, zone, …) or the front camera wakes the screen and keeps it
+  awake while someone is there. The app still returns to the kiosk dashboard, which only depends on touches.
+- **Remote control:** while kiosk mode is on screen, Home Assistant controls it with `notify.mobile_app_<device>`. The
+  names match the official apps; the commands can be turned off in the kiosk settings.
+
+  | `message` | `data` | Effect |
+  |---|---|---|
+  | `kiosk_set_brightness` | `level: 0…100` | Brightness of the screen |
+  | `kiosk_show_screensaver`, `kiosk_hide_screensaver` | | Dim or wake the screen |
+  | `kiosk_set_screensaver_mode` | `mode: clock`, `dim` or `blank` | What the dimmed screen shows |
+  | `kiosk_set_screensaver_brightness` | `level: 0…100` | How bright the dimmed screen stays |
+  | `command_webview` | `command: /lovelace/1` or `entityId:light.desk` | Open a dashboard, a view or an entity |
+  | `kiosk_default` | | Back to the kiosk dashboard |
+  | `kiosk_reload` | | Reload the dashboard |
+
+  ```yaml
+  action: notify.mobile_app_wall_tablet
+  data:
+    message: kiosk_set_brightness
+    data:
+      level: 30
+  ```
 - **App lock:** Face ID, Touch ID or the device passcode when opening the app, immediately or after a delay. The content is
   hidden in the app switcher.
 

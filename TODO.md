@@ -34,10 +34,10 @@ Deliberately not planned: creating or editing automations, scenes and scripts. T
 
 ## Cameras and kiosk
 
-- [ ] **WebRTC cameras** (large): low latency through `camera/webrtc/offer`, then two-way audio. Needs a WebRTC library.
-- [ ] **Remote kiosk control** (small): notification commands for brightness, switching dashboards, reloading and the
+- [x] **WebRTC cameras** (large): low latency through `camera/webrtc/offer`, with two-way audio.
+- [x] **Remote kiosk control** (small): notification commands for brightness, switching dashboards, reloading and the
       screen saver.
-- [ ] **Wake the kiosk on motion** (medium): through a presence entity or the front camera.
+- [x] **Wake the kiosk on motion** (medium): through a presence entity or the front camera.
 
 ## Data and administration
 

@@ -96,7 +96,14 @@ struct MoreInfoContent: View {
     private func primarySections(state: HAEntityState?, domain: String) -> some View {
         if domain == "camera", state?.isUnavailable == false {
             Section {
-                CameraLiveView(entityID: entityID, contentMode: .fit, showsControls: true)
+                Group {
+                    // One stream is enough; full screen has its own.
+                    if fullScreenCamera {
+                        Color.black
+                    } else {
+                        CameraLiveView(entityID: entityID, contentMode: .fit, showsControls: true)
+                    }
+                }
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .listRowInsets(EdgeInsets())

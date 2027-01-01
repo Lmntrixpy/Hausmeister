@@ -6,7 +6,7 @@ import WidgetKit
 /// Shows Home Assistant's notifications and answers them, as the official app does:
 /// local push is shown with the same content as remote push, a tap opens `url`, an
 /// action fires `mobile_app_notification_action` (with `reply_text` for text input), and
-/// command messages (`clear_notification`, `request_location_update`, …) run silently.
+/// command messages (`clear_notification`, `kiosk_reload`, …) run silently.
 @MainActor
 final class NotificationHandler: NSObject {
     static let shared = NotificationHandler()
@@ -38,8 +38,8 @@ final class NotificationHandler: NSObject {
 
     /// A notification from the local push channel (or a remote command).
     func receive(_ notification: HANotification, raw: JSONValue) async {
-        if let command = notification.command {
-            await run(command, notification: notification)
+        if notification.isCommand {
+            await run(notification)
             return
         }
         let content = UNMutableNotificationContent()
@@ -53,13 +53,18 @@ final class NotificationHandler: NSObject {
     /// Silent remote push (`content-available`) from the push server.
     func receiveRemote(userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         guard let notification = NotificationContentBuilder.notification(userInfo: userInfo),
-              let command = notification.command else { return .noData }
-        await run(command, notification: notification)
+              notification.isCommand else { return .noData }
+        await run(notification)
         return .newData
     }
 
-    private func run(_ command: HANotification.Command, notification: HANotification) async {
-        switch command {
+    private func run(_ notification: HANotification) async {
+        if let command = notification.kioskCommand {
+            KioskController.shared.receive(command, home: notification.home)
+        }
+        switch notification.command {
+        case nil:
+            break
         case .clearNotification:
             guard let tag = notification.tag else { return }
             let delivered = await center.deliveredNotifications()

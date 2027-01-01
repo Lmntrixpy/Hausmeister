@@ -1,34 +1,43 @@
 import Foundation
 
-/// How a camera can be watched live, chosen like the frontend's `ha-camera-stream`: HLS when
-/// the camera offers it, otherwise the MJPEG proxy stream, which works for every camera. A
-/// WebRTC-only camera also falls back to MJPEG (WebRTC would need a third-party library).
-public enum HACameraStreamSource: Equatable, Sendable {
-    case hls(URL)
-    case mjpeg(URL)
+/// How a camera can be watched live, chosen like the frontend's `ha-camera-stream`. WebRTC is
+/// preferred whenever it plays because of its low latency. HLS shows the picture until then and
+/// takes over if it fails; the MJPEG proxy stream is the last resort and works for every camera.
+public struct HACameraStreamPlan: Equatable, Sendable {
+    public var webRTC: Bool
+    public var hls: Bool
+    /// The camera has a speaker that WebRTC can send the microphone to.
+    public var twoWayAudio: Bool
+
+    public init(types: [String], twoWayAudio: Bool = false) {
+        webRTC = types.contains("web_rtc")
+        hls = types.contains("hls")
+        self.twoWayAudio = twoWayAudio
+    }
+
+    /// The answer to `camera/capabilities`.
+    init(capabilities: JSONValue) {
+        self.init(types: (capabilities["frontend_stream_types"]?.arrayValue ?? []).compactMap(\.stringValue),
+                  twoWayAudio: capabilities["two_way_audio"]?.boolValue ?? false)
+    }
 }
 
 extension HomeAssistantClient {
-    /// Stream types the camera supports (`camera/capabilities`; before 2024.11 the
+    /// What the camera supports (`camera/capabilities`; before 2024.11 the
     /// `frontend_stream_type` attribute).
-    public func cameraStreamTypes(_ entityID: String) async -> [String] {
+    public func cameraStreamPlan(_ entityID: String) async -> HACameraStreamPlan {
         do {
-            let result = try await send(["type": "camera/capabilities", "entity_id": .string(entityID)])
-            return (result["frontend_stream_types"]?.arrayValue ?? []).compactMap(\.stringValue)
+            return HACameraStreamPlan(capabilities: try await send(["type": "camera/capabilities", "entity_id": .string(entityID)]))
         } catch {
-            return entities.state(entityID)?.attributes["frontend_stream_type"]?.stringValue.map { [$0] } ?? []
+            return HACameraStreamPlan(types: entities.state(entityID)?.attributes["frontend_stream_type"]?.stringValue.map { [$0] } ?? [])
         }
     }
 
-    /// The live source for a camera, nil when the camera is unavailable.
-    public func cameraStreamSource(_ entityID: String) async -> HACameraStreamSource? {
-        if await cameraStreamTypes(entityID).contains("hls"),
-           let result = try? await send(["type": "camera/stream", "entity_id": .string(entityID), "format": "hls"]),
-           let path = result["url"]?.stringValue,
-           let url = await absoluteURL(path) {
-            return .hls(url)
-        }
-        return await mjpegURL(entityID).map(HACameraStreamSource.mjpeg)
+    /// Starts Home Assistant's HLS stream of a camera and returns its playlist (token in the URL).
+    public func hlsURL(_ entityID: String) async -> URL? {
+        guard let result = try? await send(["type": "camera/stream", "entity_id": .string(entityID), "format": "hls"]),
+              let path = result["url"]?.stringValue else { return nil }
+        return await absoluteURL(path)
     }
 
     /// `computeMJPEGStreamUrl`: the proxy stream, authorized by the camera's rotating access token.

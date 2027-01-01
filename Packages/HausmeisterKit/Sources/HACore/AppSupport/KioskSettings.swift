@@ -16,10 +16,49 @@ public struct KioskSettings: Codable, Equatable, Sendable {
     /// Leaving kiosk mode asks for Face ID / Touch ID / the device code.
     public var requireAuthenticationToExit = true
     /// Dashboard kiosk mode starts on and returns to; nil = the start dashboard.
-    /// Optional so settings saved before it existed still decode.
     public var dashboard: String?
+    /// What the dimmed screen shows.
+    public var screensaverMode = ScreensaverMode.clock
+    /// Commands from Home Assistant (`HAKioskCommand`).
+    public var acceptsRemoteCommands = true
+    /// Entity whose presence wakes the screen and keeps it awake (`HAScopedID`); nil = none.
+    public var presenceEntity: String?
+    /// Motion in front of the front camera wakes the screen and keeps it awake.
+    public var wakesOnCameraMotion = false
+    public var cameraSensitivity = MotionDetector.Sensitivity.medium
+
+    public enum ScreensaverMode: String, Codable, CaseIterable, Sendable {
+        /// The dimmed dashboard with a clock on top.
+        case clock
+        /// Only the dimmed dashboard.
+        case dim
+        /// Black.
+        case blank
+    }
 
     public init() {}
+
+    /// Every value is optional, so settings saved by an older version still load.
+    public init(from decoder: any Decoder) throws {
+        self.init()
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, into value: inout T) {
+            if let stored = try? values.decodeIfPresent(T.self, forKey: key) { value = stored }
+        }
+        read(.isEnabled, into: &isEnabled)
+        read(.keepScreenOn, into: &keepScreenOn)
+        read(.returnHomeAfterMinutes, into: &returnHomeAfterMinutes)
+        read(.dimAfterMinutes, into: &dimAfterMinutes)
+        read(.dimLevel, into: &dimLevel)
+        read(.dimOnlyAtNight, into: &dimOnlyAtNight)
+        read(.requireAuthenticationToExit, into: &requireAuthenticationToExit)
+        dashboard = try? values.decodeIfPresent(String.self, forKey: .dashboard)
+        read(.screensaverMode, into: &screensaverMode)
+        read(.acceptsRemoteCommands, into: &acceptsRemoteCommands)
+        presenceEntity = try? values.decodeIfPresent(String.self, forKey: .presenceEntity)
+        read(.wakesOnCameraMotion, into: &wakesOnCameraMotion)
+        read(.cameraSensitivity, into: &cameraSensitivity)
+    }
 
     public static let storageKey = "Hausmeister.kiosk"
     public static let minuteChoices = [0, 1, 2, 5, 10, 15, 30, 60]
@@ -32,13 +71,29 @@ public struct KioskSettings: Codable, Equatable, Sendable {
         public var dim: Bool
     }
 
-    public func idleState(lastInteraction: Date, now: Date, calendar: Calendar = .current) -> IdleState {
+    /// - Parameter lastMotion: someone was seen without touching the screen. That keeps it awake
+    ///   but doesn't stop the return to the start dashboard, which would otherwise never happen
+    ///   in a busy room.
+    public func idleState(lastInteraction: Date, lastMotion: Date? = nil, now: Date, calendar: Calendar = .current) -> IdleState {
         guard isEnabled else { return IdleState(returnHome: false, dim: false) }
         let idle = now.timeIntervalSince(lastInteraction)
         let returnHome = returnHomeAfterMinutes > 0 && idle >= Double(returnHomeAfterMinutes) * 60
-        var dim = dimAfterMinutes > 0 && idle >= Double(dimAfterMinutes) * 60
+        let unseen = now.timeIntervalSince(max(lastInteraction, lastMotion ?? .distantPast))
+        var dim = dimAfterMinutes > 0 && unseen >= Double(dimAfterMinutes) * 60
         if dim, dimOnlyAtNight { dim = Self.isNight(now, calendar: calendar) }
         return IdleState(returnHome: returnHome, dim: dim)
+    }
+
+    /// Domains that can report presence.
+    public static let presenceDomains: Set<String> = ["binary_sensor", "device_tracker", "input_boolean", "person", "zone"]
+
+    /// Whether an entity's state means that someone is there.
+    public static func isPresent(entityID: String, state: String?) -> Bool {
+        switch HAEntityID.domain(of: entityID) {
+        case "person", "device_tracker": state == "home"
+        case "zone": (state.flatMap(Int.init) ?? 0) > 0
+        default: state == "on"
+        }
     }
 
     public static func isNight(_ date: Date, calendar: Calendar = .current) -> Bool {

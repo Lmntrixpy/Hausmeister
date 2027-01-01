@@ -13,6 +13,8 @@ from typing import Any
 
 # Messages that run a command in the app instead of showing something.
 COMMANDS = {"clear_notification", "request_location_update", "command_update_sensors", "update_widgets"}
+# Commands for kiosk mode, as the app recognises them (`HAKioskCommand`).
+KIOSK_PREFIX = "kiosk_"
 
 MAX_PAYLOAD = 4096
 
@@ -25,6 +27,11 @@ def _string(value: Any) -> str | None:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
+
+
+def is_command(message: str) -> bool:
+    name = message.strip().lower()
+    return message in COMMANDS or name == "command_webview" or name.startswith(KIOSK_PREFIX)
 
 
 def apns_notification(body: dict[str, Any], home: str | None = None) -> tuple[dict[str, Any], dict[str, str]]:
@@ -42,7 +49,7 @@ def apns_notification(body: dict[str, Any], home: str | None = None) -> tuple[di
     if home:
         original["home"] = home
 
-    if message in COMMANDS:
+    if is_command(message):
         payload = {"aps": {"content-available": 1}, "hausmeister": original}
         return payload, {"apns-push-type": "background", "apns-priority": "5"}
 
