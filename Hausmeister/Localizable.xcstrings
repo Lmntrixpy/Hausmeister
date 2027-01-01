@@ -28605,6 +28605,75 @@
           }
         }
       }
+    },
+    "Wechselt das in Hausmeister geöffnete Zuhause. Die App wird dabei nicht geöffnet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechselt das in Hausmeister geöffnete Zuhause. Die App wird dabei nicht geöffnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches the home open in Hausmeister, without opening the app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change le domicile ouvert dans Hausmeister, sans ouvrir l’app."
+          }
+        }
+      }
+    },
+    "Zu ${home} wechseln" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu ${home} wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to ${home}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer à ${home}"
+          }
+        }
+      }
+    },
+    "In Hausmeister ist kein Zuhause „%@“ angemeldet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Hausmeister ist kein Zuhause „%@“ angemeldet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No home “%@” is signed in to Hausmeister."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun domicile « %@ » n’est connecté dans Hausmeister."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

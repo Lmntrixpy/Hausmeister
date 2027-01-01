@@ -152,8 +152,8 @@ itself, even without the iPhone nearby.
 
 - **Shortcuts actions:** switch a device, set brightness or temperature, control a cover or lock, run a script, scene or
   automation, get a state, render a template, perform any action with JSON data, fire an event, get a camera image, open a
-  dashboard or entity, and start or end a Live Activity.
-- **Siri:** phrases for running scripts and scenes, switching devices and opening dashboards, in English, German and
+  dashboard or entity, switch to another home (in the background, for example in an automation when you arrive), and start or end a Live Activity.
+- **Siri:** phrases for running scripts and scenes, switching devices, opening dashboards and changing the home, in English, German and
   French.
 - **Quick actions:** a long press on the app icon opens up to four dashboards or runs scripts and scenes, as chosen in the
   settings.

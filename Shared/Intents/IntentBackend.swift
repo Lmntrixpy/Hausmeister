@@ -122,6 +122,7 @@ nonisolated enum IntentBackend {
 nonisolated enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     case notSignedIn
     case entityNotFound(String)
+    case homeNotFound(String)
     case unreachable(String)
     case server(status: Int, message: String)
     case invalidAction(String)
@@ -132,6 +133,7 @@ nonisolated enum IntentError: Error, CustomLocalizedStringResourceConvertible {
         switch self {
         case .notSignedIn: "Melde dich zuerst in Hausmeister bei deinem Home Assistant an."
         case .entityNotFound(let id): "Die Entität „\(id)“ gibt es in Home Assistant nicht."
+        case .homeNotFound(let name): "In Hausmeister ist kein Zuhause „\(name)“ angemeldet."
         case .unreachable(let message): "Home Assistant ist nicht erreichbar: \(message)"
         case .server(let status, let message): "Home Assistant hat die Aktion abgelehnt (\(status)): \(message)"
         case .invalidAction(let action): "„\(action)“ ist keine gültige Aktion. Erwartet wird „domain.aktion“, z. B. light.turn_on."

@@ -57,6 +57,9 @@ final class AppModel {
         case signedIn(Session)
     }
 
+    /// The app's model, for App Intents that run in the app.
+    private(set) static weak var current: AppModel?
+
     private(set) var phase: Phase
     /// The user's homes, in the order they were added (without the demo).
     private(set) var homes: [HAServerConfiguration]
@@ -70,6 +73,7 @@ final class AppModel {
         Self.adoptSingleHome(serverStore)
         homes = serverStore.homes()
         phase = .onboarding(existing: serverStore.load())
+        Self.current = self
         openStoredServer()
         CloudSync.shared.onPull = { [weak self] in self?.applyPulled($0) }
         networkMonitor.start { [weak self] in

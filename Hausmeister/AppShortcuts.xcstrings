@@ -230,6 +230,52 @@
           }
         }
       }
+    },
+    "Wechsle in ${applicationName} zu ${home}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wechsle in ${applicationName} zu ${home}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch ${applicationName} to ${home}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passe à ${home} dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} zu ${home} wechseln" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} zu ${home} wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change home to ${home} in ${applicationName}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de domicile pour ${home} dans ${applicationName}"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -43,6 +43,15 @@ struct HausmeisterShortcuts: AppShortcutsProvider {
             systemImageName: "rectangle.grid.2x2"
         )
         AppShortcut(
+            intent: SwitchHomeIntent(),
+            phrases: [
+                "Wechsle in \(.applicationName) zu \(\.$home)",
+                "\(.applicationName) zu \(\.$home) wechseln",
+            ],
+            shortTitle: "Zuhause wechseln",
+            systemImageName: "house"
+        )
+        AppShortcut(
             intent: SetBrightnessIntent(),
             phrases: ["Helligkeit mit \(.applicationName) einstellen"],
             shortTitle: "Helligkeit einstellen",

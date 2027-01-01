@@ -649,6 +649,8 @@ before the notification appears.
 - **Apple Watch:** the context contains all homes. The watch follows the iPhone when that switches homes; otherwise it keeps
   the home chosen on the watch.
 - **iCloud:** all homes are synced. Homes from iCloud that aren't on this device are offered when adding one.
+- **Switching from Shortcuts:** `SwitchHomeIntent` runs in the app process without opening the app and uses `AppModel.open`,
+  like the switcher in the sidebar. A home that was removed is an error, never replaced by another one.
 - **Signing in again** to a removed home reuses its ID (a hash of the address is kept), so configured widgets keep working.
 - **Known limit:** if two homes use the same local address, for example `192.168.1.10`, the app may reach the wrong server
   first, which rejects the token. Giving at least one of them only its external address avoids this.

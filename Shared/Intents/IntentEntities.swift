@@ -80,7 +80,8 @@ nonisolated struct HomeAppEntity: AppEntity {
 
 nonisolated struct HomeQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [HomeAppEntity] {
-        let known = HAServerStore().homes()
+        // The demo too: it is what the list offers while it runs.
+        let known = HAServerStore().homes() + IntentBackend.homes.filter(\.isDemo)
         return identifiers.compactMap { id in known.first { $0.id.uuidString == id }.map(HomeAppEntity.init) }
     }
 
