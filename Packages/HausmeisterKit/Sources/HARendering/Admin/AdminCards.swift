@@ -321,6 +321,7 @@ public struct AdminSettingsSection: View {
                         context.openURL = { openURL($0) }
                     }
                 row(.discovered, title: String(localized: "Entdeckte Geräte"), symbol: "sensor.tag.radiowaves.forward", count: admin.count(.discovered))
+                NavigationLink { SystemView(client: context.client) } label: { Label("System", systemImage: "gearshape.2") }
             } header: {
                 Text("Verwaltung")
             } footer: {

@@ -58,6 +58,8 @@ struct EnergyDateSelectionCardView: View {
     var body: some View {
         let collection = context.energyCollection(for: card)
         let allowCompare = !(card["disable_compare"]?.boolValue ?? false)
+        let offersCombining = card["show_combine_sources"]?.boolValue == true
+            && collection.prefs?.hasCombinableSources([.grid, .solar, .battery, .gas, .water]) == true
         HStack(spacing: 8) {
             Button { collection.shift(by: -1) } label: {
                 Image(systemName: "chevron.left").frame(width: 32, height: 32)
@@ -75,8 +77,7 @@ struct EnergyDateSelectionCardView: View {
                         set: { collection.compare = $0 ? .previous : .none }
                     ))
                 }
-                if card["show_combine_sources"]?.boolValue == true,
-                   collection.prefs?.hasCombinableSources([.grid, .solar, .battery, .gas, .water]) == true {
+                if offersCombining {
                     Toggle("Quellen zusammenfassen", isOn: Binding(
                         get: { collection.combineSources ?? false },
                         set: { collection.combineSources = $0 }
@@ -110,6 +111,7 @@ struct EnergyDateSelectionCardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .cardSurface(padding: 10)
         .energyCollection(collection)
+        .onChange(of: offersCombining, initial: true) { _, offers in if offers { collection.offersCombining = true } }
         .sheet(isPresented: $choosingDate) {
             HistoryDatePickerSheet(window: HistoryWindow(start: collection.start, end: collection.end), showsTime: false) { window in
                 // The picker ends a span at the following midnight; the energy period ends on the last day.

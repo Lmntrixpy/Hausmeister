@@ -280,7 +280,7 @@ private struct VersionCheckSection: View {
                 .accessibilityLabel("Version erneut prüfen")
             }
         } footer: {
-            Text("Verglichen mit der aktuellen stabilen Version (version.home-assistant.io bzw. dem Update-Eintrag deines Servers). Aktualisieren kannst du in Home Assistant unter Einstellungen → System → Updates.")
+            Text("Verglichen mit der aktuellen stabilen Version (version.home-assistant.io bzw. dem Update-Eintrag deines Servers). Administratoren können es unter Verwaltung → System aktualisieren.")
         }
         .task(id: client.config?.version) { await check() }
     }

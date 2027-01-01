@@ -30,12 +30,13 @@ struct DemoCurves: Sendable {
     var calendar = Calendar.current
 
     private enum Flow {
-        case solar, home, gridImport, gridExport, charge, discharge, heatPump, fridge, washer, dishwasher, gas, water
+        case solar, home, gridImport, gridImportDay, gridImportNight, gridExport, charge, discharge, heatPump, fridge, washer, dishwasher, gas, water
     }
 
     /// Meters: total since midnight of a flow.
     private static let meters: [String: Flow] = [
         "sensor.solar_energy": .solar, "sensor.grid_import": .gridImport, "sensor.grid_export": .gridExport,
+        "sensor.grid_import_day": .gridImportDay, "sensor.grid_import_night": .gridImportNight,
         "sensor.battery_charged": .charge, "sensor.battery_discharged": .discharge, "sensor.heat_pump_energy": .heatPump,
         "sensor.fridge_energy": .fridge, "sensor.washer_energy": .washer, "sensor.dishwasher_energy": .dishwasher,
         "sensor.gas_consumption": .gas, "sensor.water_consumption": .water,
@@ -137,6 +138,10 @@ struct DemoCurves: Sendable {
             return max(0, rate(.solar, at: date) - rate(.home, at: date) - rate(.charge, at: date))
         case .gridImport:
             return max(0, rate(.home, at: date) - rate(.solar, at: date) - rate(.discharge, at: date))
+        case .gridImportDay:
+            return h >= 6 && h < 22 ? rate(.gridImport, at: date) : 0
+        case .gridImportNight:
+            return h >= 6 && h < 22 ? 0 : rate(.gridImport, at: date)
         case .gas:
             return 0.03 + 0.5 * bump(h, at: 7, width: 0.9) + 0.35 * bump(h, at: 18.7, width: 1)
         case .water:

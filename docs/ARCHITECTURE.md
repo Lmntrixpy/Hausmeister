@@ -292,6 +292,13 @@ built, and entity updates still only affect the card concerned (ADR-4).
   in a sidebar.
 - **Sankey:** a custom column layout (`SankeyGraph.layout`) with Canvas, vertical below a width of 500. Threshold and
   `max_devices` as in the frontend, `included_in_stat` as children, “Untracked” as the remainder.
+- **One or several sources:** `EnergyUsageSeries` (usage graph), `EnergyFlowGraph` (Sankey) and `EnergyDistribution` are
+  built in HACore. The usage graph splits hour by hour; where several grid connections charge a battery at once, nobody knows
+  whose energy reached the home, so that hour is shown as a total. The Sankey splits each flow by the sources' shares. A
+  card's `combine_sources` wins over the switch in the date selection. Without either, the Sankey cards combine and the
+  graphs don't; once a switch is on the dashboard, its position (off) applies to all.
+- **Distribution diagram:** `EnergyDistributionLayout` places circles and lines for a width (tested), one `Canvas` draws the
+  lines and the moving dots. Dots rest with “Reduce Motion”. The battery level only shows while the period includes now.
 - **Timer list:** `timer_list/item/subscribe` first delivers all timers, then changes. The countdown is calculated locally
   from `finishes_at` with `TimelineView`; actions use the `timer_list` services. Not checked live, for lack of a test
   device.
@@ -304,6 +311,10 @@ built, and entity updates still only affect the card concerned (ADR-4).
   timeline. Scenes, scripts, buttons and the like have no history.
 - **Beyond HA:** selecting a period, paging, and showing values on touch (`chartXSelection`). The frontend's details only
   show 24 hours. ADR-37 adds free date selection.
+- **Comparison and export:** `HistoryComparison` is kept relative to the window, so paging moves both. The other span is loaded
+  with the same resolution and moved onto the time axis. Whole days stay whole days when the clocks change. The CSV has the
+  columns of the frontend's export (`entity_id,state,last_changed`), plus minimum and maximum for statistics; it is only
+  written when shared, and the next export replaces it.
 - **Graph cards:** `history-graph` and `statistics-graph` open `GraphDetailSheet` with all of the card's entities, the
   matching time span (`hours_to_show` / `days_to_show`) and links to the details. A history graph with a single entity opens
   that entity's details directly.
@@ -674,6 +685,24 @@ before the notification appears.
   addresses are loaded without it, so the token never leaves for another server.
 - **Favourites page:** `FavoritesView` builds an ordinary sections view from the entity IDs, so cards, layout and actions are
   those of a dashboard. The list is stored per home and is separate from the watch favourites.
+
+#### ADR-44: System page and editing entities
+
+- **Administrators only:** the commands need admin rights. The app hides what the user can't do; the server decides.
+- **Entity registry:** `config/entity_registry/update` only gets the fields that changed, so an edit made elsewhere in the
+  meantime isn't undone. `hidden_by` can only be set to `user` or cleared. Entities without a unique ID have no entry and no
+  edit button. The registries are reloaded on their `*_registry_updated` events (500 ms debounce).
+- **Labels and categories:** labels come with the registry for display. Categories don't; the lists of automations, scenes and
+  scripts fetch them with `config/entity_registry/get_entries`.
+- **Long commands:** `update.install` and restarting only answer when it is over, or never, because the server goes away. A
+  timeout or a lost connection counts as started; the progress comes from the update entity, and the end of a restart from a
+  new connection and `state: RUNNING` in `get_config`.
+- **Restart:** only after `check_config` and a confirmation.
+- **Backups:** `backup/subscribe_events` tells the progress. “Only on the server” is not encrypted, because the app would have
+  to show and keep a password otherwise. Restoring and deleting are left out on purpose: too much to lose on a small screen.
+- **No `.task` for lists pushed by the sidebar:** on an iPhone, such a list disappears once right after it appeared, which
+  cancels the task for good. `RunnableListView` loads its categories in `onChange(initial:)` instead.
+- **Demo:** `DemoSystem` simulates all of it, including going offline for a few seconds on a restart.
 
 ## Subsystems
 

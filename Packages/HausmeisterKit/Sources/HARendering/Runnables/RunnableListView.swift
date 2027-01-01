@@ -8,6 +8,12 @@ public struct RunnableListView: View {
     let kind: HARunnableKind
     @State private var searchText = ""
     @State private var error: String?
+    @State private var filter = HARunnableFilter()
+    @State private var categories: [HACategory] = []
+    /// Category id per entity.
+    @State private var assigned: [String: String] = [:]
+    /// What the categories were last asked for; older answers are dropped.
+    @State private var categoryKey: CategoryKey?
 
     public init(client: HomeAssistantClient, kind: HARunnableKind) {
         self.client = client
@@ -34,7 +40,13 @@ public struct RunnableListView: View {
             if !store.hasSnapshot {
                 ProgressView()
             } else if sections.isEmpty {
-                if searchText.isEmpty {
+                if filter.isActive {
+                    ContentUnavailableView {
+                        Label("Nichts passt zum Filter", systemImage: "line.3.horizontal.decrease.circle")
+                    } actions: {
+                        Button("Filter zurücksetzen") { filter = HARunnableFilter() }
+                    }
+                } else if searchText.isEmpty {
                     ContentUnavailableView(kind.emptyTitle, systemImage: Self.symbol(kind), description: Text(kind.emptyText))
                 } else {
                     ContentUnavailableView.search(text: searchText)
@@ -43,6 +55,14 @@ public struct RunnableListView: View {
         }
         .searchable(text: $searchText, prompt: kind.searchPrompt)
         .navigationTitle(kind.title)
+        .toolbar { ToolbarItem(placement: .primaryAction) { filterMenu(store) } }
+        // Categories aren't part of the registry for display; an edit changes the registry too.
+        // Not a `.task`: when the sidebar pushes this list on an iPhone, it disappears once right
+        // away without appearing again, which would cancel the task for good.
+        .onChange(of: CategoryKey(epoch: client.connectionEpoch, registry: client.registry, ids: runnableIDs(store)), initial: true) { _, key in
+            categoryKey = key
+            Task { await loadCategories(key) }
+        }
         .alert("Ausführen fehlgeschlagen", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -50,10 +70,64 @@ public struct RunnableListView: View {
         }
     }
 
+    private struct CategoryKey: Equatable {
+        let epoch: Int
+        let registry: HARegistry
+        let ids: [String]
+    }
+
+    private func runnableIDs(_ store: EntityStore) -> [String] { store.entityIDs.filter { $0.hasPrefix(kind.rawValue + ".") } }
+
+    private func loadCategories(_ key: CategoryKey) async {
+        guard let loaded = try? await client.categories(scope: kind.rawValue) else { return }
+        let assigned = loaded.isEmpty ? [:] : (try? await client.assignedCategories(key.ids, scope: kind.rawValue))
+        guard key == categoryKey, let assigned else { return }
+        categories = loaded
+        self.assigned = assigned
+        // A category deleted meanwhile can't be switched off any more.
+        filter.categories.formIntersection(loaded.map(\.id) + [""])
+    }
+
+    /// Labels and categories to choose from; nothing while neither is in use.
+    @ViewBuilder
+    private func filterMenu(_ store: EntityStore) -> some View {
+        let labels = client.registry.usedLabels(by: runnableIDs(store))
+        if !labels.isEmpty || !categories.isEmpty || filter.isActive {
+            Menu {
+                if !categories.isEmpty {
+                    Section("Kategorie") {
+                        ForEach(categories) { category in
+                            Toggle(category.name, systemImage: category.icon.flatMap(EntityIcon.mdi) ?? "folder", isOn: $filter.categories.contains(category.id))
+                        }
+                        Toggle("Ohne Kategorie", isOn: $filter.categories.contains(""))
+                    }
+                }
+                if !labels.isEmpty {
+                    Section("Labels") {
+                        ForEach(labels) { label in
+                            Toggle(label.name, systemImage: label.icon.flatMap(EntityIcon.mdi) ?? "tag", isOn: $filter.labels.contains(label.id))
+                        }
+                        Toggle("Ohne Label", isOn: $filter.labels.contains(EntityListFilter.noLabel))
+                    }
+                }
+                if filter.isActive {
+                    Button("Filter zurücksetzen", systemImage: "xmark.circle") { filter = HARunnableFilter() }
+                }
+            } label: {
+                Label("Filter", systemImage: filter.isActive ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            }
+            #if os(iOS)
+            .menuActionDismissBehavior(.disabled)
+            #endif
+            .accessibilityValue(filter.isActive ? Text("Aktiv") : Text("Aus"))
+        }
+    }
+
     /// Grouped by area like the area cards, "Ohne Bereich" last; a flat list if nothing has an area.
     private func sections(_ store: EntityStore) -> [(title: String, ids: [String])] {
-        let states = kind.entities(in: store.entityIDs.filter { $0.hasPrefix(kind.rawValue + ".") }.compactMap(store.state),
-                                   registry: client.registry)
+        let registry = client.registry
+        let states = kind.entities(in: runnableIDs(store).compactMap(store.state), registry: registry)
+            .filter { filter.matches($0.entityID, registry: registry, assigned: assigned) }
         let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
         let matching = query.isEmpty ? states : states.filter {
             $0.friendlyName.lowercased().contains(query) || $0.entityID.lowercased().contains(query)
@@ -74,6 +148,12 @@ public struct RunnableListView: View {
         case .scene: "theatermasks"
         case .script: "scroll"
         }
+    }
+}
+
+private extension Binding where Value == Set<String> {
+    func contains(_ id: String) -> Binding<Bool> {
+        Binding<Bool>(get: { wrappedValue.contains(id) }, set: { if $0 { wrappedValue.insert(id) } else { wrappedValue.remove(id) } })
     }
 }
 

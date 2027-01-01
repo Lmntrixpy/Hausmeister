@@ -34,7 +34,7 @@ There is no linter. Tests against real data only run with `HAUSMEISTER_FIXTURE` 
 
 ## Architecture
 
-`docs/ARCHITECTURE.md` holds the decision records (ADR-1 to ADR-42) and subsystem notes. Read the relevant one before changing a subsystem, and update it when a decision changes.
+`docs/ARCHITECTURE.md` holds the decision records (ADR-1 to ADR-44) and subsystem notes. Read the relevant one before changing a subsystem, and update it when a decision changes.
 
 **Layers** (`Packages/HausmeisterKit/Sources`):
 `HACore` (auth, REST, WebSocket, entity store, widget catalogue, demo server) ← `HADashboard` (parser, strategies, layout engine, actions; no SwiftUI) ← `HARendering` (SwiftUI cards). `HATerminal` (SSH shell) only depends on `HACore`. Put logic in the lowest layer possible so `swift test` can reach it; the app and extension targets are composition and UI.

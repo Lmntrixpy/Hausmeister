@@ -44,7 +44,8 @@ public final class HomeAssistantClient {
     public private(set) var scriptFields: [String: [HAScriptField]] = [:]
     /// Entity state translations in the user's language.
     public private(set) var translations: HATranslations = .empty
-    /// Entity / device / area registries (names, device membership), refreshed on resync.
+    /// Entity / device / area / floor / label registries (names, membership), refreshed on resync
+    /// and when one of them changes on the server.
     public private(set) var registry: HARegistry = .empty
     /// Themes from `frontend/get_themes`, refreshed on `themes_updated`.
     public private(set) var themes: HAThemes = .empty
@@ -59,6 +60,8 @@ public final class HomeAssistantClient {
     @ObservationIgnored private let resolver: ServerURLResolver
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
     @ObservationIgnored private var syncTask: Task<Void, Never>?
+    @ObservationIgnored private var registryTask: Task<Void, Never>?
+    @ObservationIgnored private var registryRequest = 0
 
     public init(server: HAServerConfiguration, dependencies: Dependencies = Dependencies()) {
         self.server = server
@@ -92,6 +95,7 @@ public final class HomeAssistantClient {
         tasks.append(Task { [weak self] in await self?.observeStateChanges() })
         tasks.append(Task { [weak self] in await self?.observeThemes() })
         tasks.append(Task { [weak self] in await self?.observeNotifications() })
+        tasks.append(Task { [weak self] in await self?.observeRegistries() })
         Task { await connection.start() }
     }
 
@@ -99,6 +103,7 @@ public final class HomeAssistantClient {
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
         syncTask?.cancel()
+        registryTask?.cancel()
         Task { await connection.stop(finishSubscriptions: true) }
     }
 
@@ -305,16 +310,48 @@ public final class HomeAssistantClient {
         if settings != themeSettings { themeSettings = settings }
     }
 
-    private func loadRegistry() async {
+    /// Registry changes made elsewhere (names, areas, labels, …). Events come in bursts when an
+    /// integration is set up, so they are collected before everything is loaded again.
+    private func observeRegistries() async {
+        await withTaskGroup(of: Void.self) { group in
+            for registry in ["entity", "device", "area", "floor", "label"] {
+                group.addTask { [weak self] in
+                    guard let stream = await self?.connection.subscribeEvents("\(registry)_registry_updated") else { return }
+                    do {
+                        for try await _ in stream { await self?.scheduleRegistryReload() }
+                    } catch {}
+                }
+            }
+        }
+    }
+
+    private func scheduleRegistryReload() {
+        registryTask?.cancel()
+        registryTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            // Not cancelled by the next event: what is loaded by then is shown, and loaded again.
+            Task { await self?.loadRegistry() }
+        }
+    }
+
+    /// Loads the registries again, e.g. right after the app changed one.
+    public func loadRegistry() async {
+        registryRequest += 1
+        let request = registryRequest
         do {
             async let entitiesJSON = connection.send(["type": "config/entity_registry/list_for_display"], timeout: .seconds(60))
             async let devicesJSON = connection.send(["type": "config/device_registry/list"], timeout: .seconds(60))
             async let areasJSON = connection.send(["type": "config/area_registry/list"])
             async let floorsJSON = connection.send(["type": "config/floor_registry/list"])
+            async let labelsJSON = connection.send(["type": "config/label_registry/list"])
             let (e, d) = try await (entitiesJSON, devicesJSON)
             let a = (try? await areasJSON) ?? []
             let f = (try? await floorsJSON) ?? []
-            let parsed = await Task.detached { HARegistry(entitiesForDisplay: e, devices: d, areas: a, floors: f) }.value
+            let l = (try? await labelsJSON) ?? []
+            let parsed = await Task.detached { HARegistry(entitiesForDisplay: e, devices: d, areas: a, floors: f, labels: l) }.value
+            // A newer request has fresher data, whichever finishes first.
+            guard request == registryRequest else { return }
             if parsed != registry { registry = parsed }
         } catch {
             HALog.entities.error("Loading registries failed: \(error.localizedDescription, privacy: .public)")

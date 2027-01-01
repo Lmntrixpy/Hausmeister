@@ -87,6 +87,7 @@ struct MoreInfoContent: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        .entityEditing(client: context.client, entityID: entityID)
         .onChange(of: state) { context.stateDidChange(entityID) }
     }
 

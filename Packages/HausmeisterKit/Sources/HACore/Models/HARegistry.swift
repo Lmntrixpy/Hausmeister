@@ -49,6 +49,15 @@ public struct HARegistry: Sendable, Equatable {
         }
     }
 
+    /// A label of the label registry, assigned to entities, devices and areas.
+    public struct Label: Sendable, Equatable, Identifiable {
+        public let id: String
+        public let name: String
+        public let icon: String?
+        /// Named colour (`light-green`) or hex value.
+        public let color: String?
+    }
+
     public struct Device: Sendable, Equatable {
         public let id: String
         public let name: String
@@ -67,12 +76,14 @@ public struct HARegistry: Sendable, Equatable {
     public private(set) var areaOrder: [String] = []
     /// Floors in registry order.
     public private(set) var floors: [Floor] = []
+    /// Labels sorted by name, like the frontend.
+    public private(set) var labels: [Label] = []
 
     public static let empty = HARegistry()
 
     public init() {}
 
-    public init(entitiesForDisplay: JSONValue, devices: JSONValue, areas: JSONValue, floors: JSONValue = .array([])) {
+    public init(entitiesForDisplay: JSONValue, devices: JSONValue, areas: JSONValue, floors: JSONValue = .array([]), labels: JSONValue = .array([])) {
         // `ec` indexes `entity_categories` ({"0": "config", "1": "diagnostic"}).
         let categories = entitiesForDisplay["entity_categories"]?.objectValue ?? [:]
         for item in entitiesForDisplay["entities"]?.arrayValue ?? [] {
@@ -111,6 +122,17 @@ public struct HARegistry: Sendable, Equatable {
             guard let id = item["floor_id"]?.stringValue, let name = item["name"]?.stringValue else { continue }
             self.floors.append(Floor(id: id, name: name, icon: item["icon"]?.stringValue, level: item["level"]?.intValue))
         }
+        self.labels = (labels.arrayValue ?? []).compactMap { item in
+            guard let id = item["label_id"]?.stringValue, let name = item["name"]?.stringValue else { return nil }
+            return Label(id: id, name: name, icon: item["icon"]?.stringValue, color: item["color"]?.stringValue)
+        }
+        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Labels some entity among `entityIDs` has, by name.
+    public func usedLabels(by entityIDs: some Sequence<String>) -> [Label] {
+        let used = Set(entityIDs.flatMap { entities[$0]?.labels ?? [] })
+        return labels.filter { used.contains($0.id) }
     }
 
     /// Areas in registry order.

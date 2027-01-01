@@ -69,35 +69,68 @@ struct EnergyUsageGraphCardView: View {
     let card: CardConfig
 
     var body: some View {
-        EnergyCardShell(card: card) { _, data in
+        EnergyCardShell(card: card) { collection, data in
             let sums = data.sums
             let consumption = EnergyConsumption(sums)
-            let hasSolar = !data.prefs.sources(.solar).isEmpty
-            let hasBattery = data.prefs.hasBattery
-            let bars = sums.timestamps.flatMap { t -> [EnergyBar] in
-                let flows = consumption.perPeriod[t] ?? EnergyFlows()
-                var result = [EnergyBar(series: String(localized: "Netz"), date: t, value: flows.usedGrid)]
-                if hasSolar { result.append(EnergyBar(series: String(localized: "Solar"), date: t, value: flows.usedSolar)) }
-                if hasBattery {
-                    result.append(EnergyBar(series: String(localized: "Batterie"), date: t, value: flows.usedBattery))
-                    result.append(EnergyBar(series: String(localized: "In Batterie"), date: t, value: -(flows.solarToBattery + flows.gridToBattery)))
-                }
-                let exported = sums.value(.toGrid, at: t) ?? 0
-                if exported > 0 { result.append(EnergyBar(series: String(localized: "Einspeisung"), date: t, value: -exported)) }
-                return result
-            }
+            let exported = sums.total(.toGrid) ?? 0
+            let series = labeled(EnergyUsageSeries.build(prefs: data.prefs, stats: data.stats, combine: collection.combines(card)), prefs: data.prefs)
             EnergyTotalsHeader(items: [
                 (String(localized: "Verbrauch"), consumption.total.usedTotal, Color.primary),
                 (String(localized: "Netz"), sums.total(.fromGrid) ?? 0, EnergyColors.gridImport(context)),
-                (String(localized: "Einspeisung"), sums.total(.toGrid) ?? 0, EnergyColors.gridExport(context)),
-            ].filter { $0.0 != String(localized: "Einspeisung") || $0.1 > 0 })
-            let present = Set(bars.map(\.series))
-            EnergyBarChart(bars: bars, colors: [
-                (String(localized: "Netz"), EnergyColors.gridImport(context)), (String(localized: "Solar"), EnergyColors.solar(context)),
-                (String(localized: "Batterie"), EnergyColors.batteryOut(context)), (String(localized: "In Batterie"), EnergyColors.batteryIn(context)),
-                (String(localized: "Einspeisung"), EnergyColors.gridExport(context)),
-            ].filter { present.contains($0.0) }, unit: "kWh", data: data)
+            ] + (exported > 0 ? [(String(localized: "Einspeisung"), exported, EnergyColors.gridExport(context))] : []))
+            EnergyBarChart(bars: series.flatMap { item in
+                item.series.values.sorted { $0.key < $1.key }.map { EnergyBar(series: item.label, date: $0.key, value: $0.value) }
+            }, colors: series.map { ($0.label, color($0.series)) }, unit: "kWh", data: data)
         }
+    }
+
+    private typealias Labeled = (series: EnergyUsageSeries, label: String)
+
+    /// The chart tells series apart by their label, so every one is used once.
+    private func labeled(_ series: [EnergyUsageSeries], prefs: EnergyPreferences) -> [Labeled] {
+        var used: Set<String> = []
+        return series.map { item in
+            let name = label(item, prefs: prefs)
+            var label = name, number = 2
+            while !used.insert(label).inserted {
+                label = "\(name) (\(number))"
+                number += 1
+            }
+            return (item, label)
+        }
+    }
+
+    private func label(_ series: EnergyUsageSeries, prefs: EnergyPreferences) -> String {
+        /// The only source of its type needs no name of its own.
+        func source(_ type: EnergyPreferences.SourceType, _ direction: EnergySourceName.Direction, _ plain: String) -> String {
+            let sources = prefs.sources(type).filter { direction != .exported || $0.statEnergyTo != nil }
+            guard let source = series.source, sources.count > 1 else { return plain }
+            return EnergySourceName.label(source, direction, index: series.index ?? 0, context: context)
+        }
+        return switch series.kind {
+        case .fromGrid: source(.grid, .imported, String(localized: "Netz"))
+        case .toGrid: source(.grid, .exported, String(localized: "Einspeisung"))
+        case .fromBattery: source(.battery, .discharged, String(localized: "Batterie"))
+        case .toBattery: source(.battery, .charged, String(localized: "In Batterie"))
+        case .usedSolar: String(localized: "Solar")
+        case .usedGrid: String(localized: "Netz (gesamt)")
+        case .usedBattery: String(localized: "Batterie (gesamt)")
+        case .usedHome: prefs.sources(.home).first?.name ?? context.client.config?.locationName ?? String(localized: "Zuhause")
+        }
+    }
+
+    private func color(_ series: EnergyUsageSeries) -> Color {
+        let base = switch series.kind {
+        case .fromGrid, .usedGrid: EnergyColors.gridImport(context)
+        case .toGrid: EnergyColors.gridExport(context)
+        case .fromBattery, .usedBattery: EnergyColors.batteryOut(context)
+        case .toBattery: EnergyColors.batteryIn(context)
+        case .usedSolar: EnergyColors.solar(context)
+        case .usedHome: Color.accentColor
+        }
+        // For all sources together: between the shades of the single ones.
+        if series.kind == .usedGrid || series.kind == .usedBattery { return base.opacity(0.85) }
+        return EnergyColors.shade(base, series.index ?? 0)
     }
 }
 

@@ -24,6 +24,7 @@ public actor DemoServer {
         case template(String)
         case notifications
         case persistentNotifications
+        case backups
     }
 
     private struct TodoItem {
@@ -66,6 +67,10 @@ public actor DemoServer {
     private var remembered: [String: [String: JSONValue]] = [:]
     private var todo: [TodoItem] = []
     private var calendar: DemoCalendar
+    private var system: DemoSystem
+    private var backupTask: Task<Void, Never>?
+    /// While it "restarts", nobody can sign in.
+    private var offlineUntil: Date?
     private var persistentNotifications: [String: JSONValue]
     /// Entities changed by the user, i.e. what is persisted.
     private var changed: Set<String> = []
@@ -81,6 +86,7 @@ public actor DemoServer {
         home = DemoHome(language: language ?? .current)
         states = [:]
         calendar = .initial(home.language)
+        system = DemoSystem(home.language)
         persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
     }
@@ -96,6 +102,10 @@ public actor DemoServer {
         persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
         calendar = .initial(home.language)
+        system = DemoSystem(home.language)
+        backupTask?.cancel()
+        backupTask = nil
+        offlineUntil = nil
         log = [:]
         remembered = [:]
         changed = []
@@ -135,6 +145,7 @@ public actor DemoServer {
     func receive(_ text: String, from transport: DemoWebSocketTransport) {
         guard let message = try? JSONValue.parse(text), let type = message["type"]?.stringValue else { return }
         if type == "auth" {
+            if let offlineUntil, offlineUntil > Date() { transport.close(); return }
             connections[transport.id] = Connection(transport: transport)
             transport.deliver(#"{"type":"auth_ok","ha_version":"\#(Self.version)"}"#)
             startTicking()
@@ -175,6 +186,9 @@ public actor DemoServer {
         case "persistent_notification/subscribe":
             connections[transport.id]?.subscriptions[id] = .persistentNotifications
             event(["type": "current", "notifications": .object(persistentNotifications)])
+        case "backup/subscribe_events":
+            connections[transport.id]?.subscriptions[id] = .backups
+            event(["manager_state": "idle"])
         case "assist_pipeline/run":
             event(["type": "intent-end", "data": ["intent_output": answer(message["input"]?["text"]?.stringValue ?? "")]])
             event(["type": "run-end", "data": nil])
@@ -203,7 +217,7 @@ public actor DemoServer {
         case "supported_features", "subscribe_events", "unsubscribe_events", "render_template", "weather/subscribe_forecast",
              "frontend/subscribe_user_data", "frontend/subscribe_system_data", "config_entries/flow/subscribe",
              "mobile_app/push_notification_channel", "mobile_app/push_notification_confirm",
-             "persistent_notification/subscribe", "assist_pipeline/run":
+             "persistent_notification/subscribe", "assist_pipeline/run", "backup/subscribe_events":
             return nil
         case "assist_pipeline/pipeline/list":
             return ["pipelines": [["id": "demo", "name": "Home Assistant"]], "preferred_pipeline": "demo"]
@@ -235,12 +249,19 @@ public actor DemoServer {
         case "frontend/get_system_data":
             return message["key"]?.stringValue == "core" ? ["value": ["default_panel": .string(DemoDashboards.defaultPanel)]] : ["value": nil]
         case "config/entity_registry/list_for_display":
-            return ["entity_categories": ["0": "config", "1": "diagnostic"], "entities": .array(home.registryEntities)]
+            return ["entity_categories": ["0": "config", "1": "diagnostic"], "entities": .array(home.registryEntities.map(system.displayEntry))]
         case "config/entity_registry/list":
-            return .array(home.registryEntities.map { ["id": $0["ei"] ?? nil, "entity_id": $0["ei"] ?? nil, "platform": "demo", "device_id": $0["di"] ?? nil] })
-        case "config/entity_registry/get":
-            guard states[entityID] != nil else { throw DemoError.notFound("Entity not found") }
-            return ["entity_id": .string(entityID), "id": .string(entityID), "platform": "demo", "options": [:]]
+            return .array(home.registryEntities.map(system.fullEntry))
+        case "config/entity_registry/get": return try registryEntry(entityID)
+        case "config/entity_registry/get_entries":
+            let ids = Set(strings(message["entity_ids"]))
+            return .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, (try? registryEntry($0)) ?? .null) }))
+        case "config/entity_registry/update":
+            _ = try registryEntry(entityID)
+            editRegistry(entityID, message)
+            return ["entity_entry": try registryEntry(entityID)]
+        case "config/label_registry/list": return system.labels
+        case "config/category_registry/list": return system.categories[message["scope"]?.stringValue ?? ""] ?? []
         case "config/device_registry/list": return .array(home.devices)
         case "config/area_registry/list": return home.areas
         case "config/floor_registry/list": return home.floors
@@ -272,7 +293,8 @@ public actor DemoServer {
             })
         case "energy/get_prefs": return energyPreferences
         case "energy/info":
-            return ["cost_sensors": ["sensor.grid_import": "sensor.grid_import_cost", "sensor.grid_export": "sensor.grid_export_compensation"], "solar_forecast_domains": []]
+            return ["cost_sensors": ["sensor.grid_import_day": "sensor.grid_import_day_cost", "sensor.grid_import_night": "sensor.grid_import_night_cost",
+                                     "sensor.grid_export": "sensor.grid_export_compensation"], "solar_forecast_domains": []]
         case "energy/solar_forecast", "energy/fossil_energy_consumption": return [:]
         case "todo/item/list":
             return ["items": .array(todo.map(\.json))]
@@ -297,6 +319,16 @@ public actor DemoServer {
             }
             return result
         case "camera/capabilities": return ["frontend_stream_types": []]
+        case "system_log/list": return .array(system.log)
+        case "backup/info": return system.info(isRunning: backupTask != nil)
+        case "backup/config/info": return ["config": ["automatic_backups_configured": true]]
+        case "backup/agents/info": return ["agents": [["agent_id": "backup.local", "name": "local"]]]
+        case "backup/generate", "backup/generate_with_automatic_settings":
+            guard backupTask == nil else { throw DemoError(code: "home_assistant_error", message: "Backup manager busy: create_backup") }
+            createBackup(automatic: type == "backup/generate_with_automatic_settings")
+            return ["backup_job_id": "demo"]
+        case "update/release_notes":
+            return ["release_notes": .string(home.language.resolve("‹## Demo update\n\n- Installs **without changing anything**\n- Shows how far it is|## Demo-Update\n\n- Installiert, **ohne etwas zu verändern**\n- Zeigt, wie weit es ist|## Mise à jour de démo\n\n- S'installe **sans rien modifier**\n- Affiche sa progression›")), "messages": []]
         case "repairs/list_issues": return ["issues": []]
         case "automation/config":
             guard let config = home.automations[entityID] else { throw DemoError.notFound("Entity not found") }
@@ -369,6 +401,8 @@ public actor DemoServer {
         case ("webhook", 3):
             // The device's sensors and location are accepted and dropped: nothing is kept.
             return body["type"]?.stringValue == "get_zones" ? json(.array(currentStates().filter { $0.domain == "zone" }.map(\.demoJSON))) : json([:])
+        case ("config", 4) where parts[2] == "core" && parts[3] == "check_config":
+            return json(["result": "valid", "errors": nil, "warnings": nil])
         case ("config", 5) where parts[2] == "scene":
             return home.scenes["scene." + parts[4]].map { json($0) } ?? json(["message": "Resource not found"], 404)
         default: return json(["message": "Not found"], 404)
@@ -395,6 +429,8 @@ public actor DemoServer {
     @discardableResult
     func callService(_ domain: String, _ service: String, data: [String: JSONValue], live: Bool) throws -> [String] {
         if domain == "notify" { notify(data); return [] }
+        if domain == "system_log", service == "clear" { system.log = []; return [] }
+        if domain == "homeassistant", service == "restart" { if live { restart() }; return [] }
         if domain == "persistent_notification" { editNotifications(service, data: data); return [] }
         guard let known = DemoServices.catalog[domain] else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
         if domain == "script", home.scripts["script.\(service)"] != nil { return try run("script.\(service)", variables: data, live: live) }
@@ -413,6 +449,9 @@ public actor DemoServer {
             case ("media_player", "join"), ("media_player", "unjoin"):
                 result += group(id, members: service == "join" ? strings(data["group_members"]) : nil)
             case ("timer", _): timer(id, service, data: data); result.append(id)
+            case ("update", "install") where live:
+                if runs[id] == nil { install(id) }
+                result.append(id)
             case ("todo", _): editTodo(id, service, data: data); result.append(id)
             case ("cover", "stop_cover"):
                 movements.removeValue(forKey: id)?.cancel()
@@ -446,7 +485,7 @@ public actor DemoServer {
             let deviceAreas = Dictionary(home.devices.compactMap { device in
                 device["id"]?.stringValue.map { ($0, device["area_id"]?.stringValue ?? "") }
             }) { a, _ in a }
-            for entry in home.registryEntities {
+            for entry in home.registryEntities.map(system.displayEntry) {
                 let device = entry["di"]?.stringValue ?? ""
                 if devices.contains(device) || areas.contains(entry["ai"]?.stringValue ?? deviceAreas[device] ?? "") {
                     ids.append(entry["ei"]?.stringValue ?? "")
@@ -587,6 +626,100 @@ public actor DemoServer {
         guard states[id]?.state == "returning" else { return }
         update(id, state: "docked")
         saveChanges()
+    }
+
+    // MARK: - System
+
+    private func registryEntry(_ id: String) throws -> JSONValue {
+        guard let entry = home.registryEntities.first(where: { $0["ei"]?.stringValue == id }) else { throw DemoError.notFound("Entity not found") }
+        return system.fullEntry(entry)
+    }
+
+    private func editRegistry(_ id: String, _ message: JSONValue) {
+        system.edit(id, message)
+        let edit = system.edits[id] ?? [:], original = home.states[id]?.attributes ?? [:]
+        var attributes = states[id]?.attributes ?? [:]
+        if let icon = edit["icon"] { attributes["icon"] = icon.isNull ? original["icon"] : icon }
+        if let name = edit["name"] {
+            let entry = home.registryEntities.first { $0["ei"]?.stringValue == id }
+            // An entity with a name of its own is called by its device and that name.
+            let device = entry?["en"] == nil ? nil : entry?["di"].flatMap { device in home.devices.first { $0["id"] == device }?["name"]?.stringValue }
+            attributes["friendly_name"] = name.stringValue.map { .string([device, $0].compactMap { $0 }.joined(separator: " ")) } ?? original["friendly_name"]
+        }
+        update(id, attributes: attributes)
+        saveChanges()
+        fire("entity_registry_updated", ["action": "update", "entity_id": .string(id)])
+    }
+
+    private func fire(_ type: String, _ data: JSONValue) {
+        let event: JSONValue = ["event_type": .string(type), "time_fired": .string(HADate.format(Date())), "origin": "LOCAL", "data": data]
+        for connection in connections.values {
+            for (id, subscription) in connection.subscriptions {
+                if case .events(let wanted) = subscription, wanted == nil || wanted == type { deliver(event, id: id, to: connection) }
+            }
+        }
+    }
+
+    /// Everyone is disconnected and can't come back for a few seconds.
+    private func restart() {
+        offlineUntil = Date().addingTimeInterval(4)
+        let transports = connections.values.map(\.transport)
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            for transport in transports { transport.close() }
+        }
+    }
+
+    /// An update that only counts up.
+    private func install(_ id: String) {
+        runs[id] = Task { [weak self] in
+            for percentage in [nil, 8.0, 19, 34, 48, 61, 77, 90, 100] {
+                await self?.showProgress(id, percentage)
+                try? await Task.sleep(for: .milliseconds(700))
+                if Task.isCancelled { return }
+            }
+            await self?.finishInstall(id)
+        }
+    }
+
+    private func showProgress(_ id: String, _ percentage: Double?) {
+        var attributes = states[id]?.attributes ?? [:]
+        attributes["in_progress"] = true
+        attributes["update_percentage"] = percentage.map(JSONValue.number) ?? .null
+        update(id, attributes: attributes, byUser: false)
+    }
+
+    private func finishInstall(_ id: String) {
+        runs[id] = nil
+        guard let entity = states[id], let new = DemoServices.apply("install", data: [:], to: entity, remembered: [:], now: Date()) else { return }
+        update(id, state: new.state, attributes: new.attributes)
+        saveChanges()
+    }
+
+    private func createBackup(automatic: Bool) {
+        backupTask = Task { [weak self] in
+            for stage in ["home_assistant", "finishing_file", "upload_to_agents"] {
+                await self?.tellBackup(["manager_state": "create_backup", "stage": .string(stage), "state": "in_progress", "reason": nil])
+                try? await Task.sleep(for: .seconds(1.5))
+                if Task.isCancelled { return }
+            }
+            await self?.finishBackup(automatic: automatic)
+        }
+    }
+
+    private func finishBackup(automatic: Bool) {
+        backupTask = nil
+        system.backups.insert(DemoSystem.backup(home.language, date: Date(), automatic: automatic, size: 147_300_000), at: 0)
+        tellBackup(["manager_state": "create_backup", "stage": nil, "state": "completed", "reason": nil])
+        tellBackup(["manager_state": "idle"])
+    }
+
+    private func tellBackup(_ event: JSONValue) {
+        for connection in connections.values {
+            for (id, subscription) in connection.subscriptions {
+                if case .backups = subscription { deliver(event, id: id, to: connection) }
+            }
+        }
     }
 
     private func timer(_ id: String, _ service: String, data: [String: JSONValue]) {
@@ -811,6 +944,7 @@ public actor DemoServer {
         let json: JSONValue = [
             "language": .string(home.language.code), "states": .object(saved),
             "todo": .array(todo.map(\.json)),
+            "registry": .object(system.edits.mapValues(JSONValue.object)),
             "calendar": (try? JSONEncoder().encode(calendar)).flatMap { try? JSONValue.parse($0) } ?? .null,
         ]
         guard let data = try? json.serialized() else { return }
@@ -833,6 +967,7 @@ public actor DemoServer {
         guard let storage, let modified = modificationDate(), modified != lastSync,
               let json = try? JSONValue.parse(Data(contentsOf: storage)), json["language"]?.stringValue == home.language.code else { return }
         lastSync = modified
+        system.edits = (json["registry"]?.objectValue ?? [:]).compactMapValues(\.objectValue)
         todo = HATodoItem.parse(["items": json["todo"] ?? []]).map(TodoItem.init)
         if let data = try? json["calendar"]?.serialized(), let saved = try? JSONDecoder().decode(DemoCalendar.self, from: data) { calendar = saved }
         for item in (json["states"]?.objectValue ?? [:]).values {
@@ -851,7 +986,7 @@ public actor DemoServer {
     // MARK: - Answers
 
     private var config: JSONValue {
-        let domains = Set(states.values.map(\.domain)).union(["energy", "history", "logbook", "recorder", "mobile_app", "usage_prediction", "lovelace", "frontend", "conversation", "assist_pipeline", "demo"])
+        let domains = Set(states.values.map(\.domain)).union(["energy", "history", "logbook", "backup", "system_log", "recorder", "mobile_app", "usage_prediction", "lovelace", "frontend", "conversation", "assist_pipeline", "demo"])
         return [
             "version": .string(Self.version), "location_name": .string(home.language.resolve("‹Demo Home|Demo-Zuhause|Maison démo›")),
             "time_zone": .string(TimeZone.current.identifier), "language": .string(home.language.code), "currency": "EUR", "country": "DE", "state": "RUNNING",
@@ -874,8 +1009,11 @@ public actor DemoServer {
     private var energyPreferences: JSONValue {
         [
             "energy_sources": [
-                ["type": "grid", "stat_energy_from": "sensor.grid_import", "stat_energy_to": "sensor.grid_export", "stat_rate": "sensor.grid_power",
-                 "number_energy_price": 0.32, "number_energy_price_export": 0.08],
+                // Two tariffs, each with its own meter reading.
+                ["type": "grid", "name": .string(home.language.resolve("‹Day rate|Tagstrom|Heures pleines›")), "stat_energy_from": "sensor.grid_import_day",
+                 "stat_energy_to": "sensor.grid_export", "stat_rate": "sensor.grid_power", "number_energy_price": 0.34, "number_energy_price_export": 0.08],
+                ["type": "grid", "name": .string(home.language.resolve("‹Night rate|Nachtstrom|Heures creuses›")), "stat_energy_from": "sensor.grid_import_night",
+                 "number_energy_price": 0.26],
                 ["type": "solar", "stat_energy_from": "sensor.solar_energy", "stat_rate": "sensor.solar_power"],
                 ["type": "battery", "stat_energy_from": "sensor.battery_discharged", "stat_energy_to": "sensor.battery_charged",
                  "stat_rate": "sensor.battery_power", "stat_soc": "sensor.battery_level"],
@@ -892,7 +1030,8 @@ public actor DemoServer {
 
     /// Cost statistics: meter and price per kWh.
     private static let costs: [String: (meter: String, price: Double)] = [
-        "sensor.grid_import_cost": ("sensor.grid_import", 0.32), "sensor.grid_export_compensation": ("sensor.grid_export", 0.08),
+        "sensor.grid_import_day_cost": ("sensor.grid_import_day", 0.34), "sensor.grid_import_night_cost": ("sensor.grid_import_night", 0.26),
+        "sensor.grid_export_compensation": ("sensor.grid_export", 0.08),
     ]
 
     private func statistics(_ id: String, start: Date, end: Date, period: String, units: JSONValue?) -> [JSONValue] {

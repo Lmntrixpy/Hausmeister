@@ -6,6 +6,7 @@ The full list of what Hausmeister can do. For a short overview, see the [README]
 - [Cards](#cards)
 - [Controls and details](#controls-and-details)
 - [Automations, scenes and scripts](#automations-scenes-and-scripts)
+- [Administration](#administration)
 - [Assist and notifications](#assist-and-notifications)
 - [Widgets, controls and Live Activities](#widgets-controls-and-live-activities)
 - [Apple Watch](#apple-watch)
@@ -50,7 +51,8 @@ forecast and more).
   Conditional and Entity Filter.
 - **Energy:** all energy cards (distribution, sources table, usage, solar, gas, water and device graphs, Sankey diagrams,
   gauges, grid balance, and date selection with comparison) and Home Assistant's energy panel with the views Overview,
-  Electricity, Gas, Water and Now.
+  Electricity, Gas, Water and Now. With several grid connections, solar systems or batteries, “Combine sources” in the date
+  selection switches between one value per type and one per source.
 - **Home summary:** summaries for lights, climate, security, media, maintenance, energy, people and alerts, with the same
   rules and texts as in Home Assistant.
 - **Admin cards:** repairs and discovered devices, for administrators only, with a native list that includes ignored
@@ -73,8 +75,12 @@ forecast and more).
 - **Date selection:** choose a day, a time window within it, or a range with start and end in the details, the graph
   details, the logbook card and the energy date selection (whole days only). The details also show the logbook for the
   selected period.
+- **Comparing and exporting history:** lay the previous period, a week earlier or any other start over the graph as a dashed
+  line, and share the shown history as a CSV file.
+- **Editing entities (administrators):** name, icon, area, labels, visibility and, for automations, scenes and scripts, the
+  category, with the pencil in the details.
 - **Browsing entities:** sort by name, entity ID, area, type or last change; filter by status, type, area, device,
-  integration and primary entities. A tap opens the same details as on a dashboard: controls, history, logbook and
+  label, integration and primary entities. A tap opens the same details as on a dashboard: controls, history, logbook and
   attributes.
 - **Camera live streams:** WebRTC with the lowest delay, otherwise HLS in the native player or Home Assistant's MJPEG
   stream. Live in the camera details (with full screen) and in picture cards with `camera_view: live`. WebRTC streams in
@@ -95,7 +101,8 @@ What is available depends on what the integration supports.
 
 ## Automations, scenes and scripts
 
-- **Running:** separate lists in the sidebar, grouped by area and searchable, showing when each was last run. Automations
+- **Running:** separate lists in the sidebar, grouped by area, searchable and filtered by label and category, showing when
+  each was last run. Automations
   run their actions (without conditions, like “Run actions” in Home Assistant), scenes are activated, and running scripts
   can be stopped.
 - **Scripts with input fields:** a form with matching controls (text, number, selection, entity, area, device, date, time).
@@ -105,6 +112,18 @@ What is available depends on what the integration supports.
 - **YAML with syntax colours:** like in the Xcode editor (default light and dark themes), with line numbers.
 
 Creating and editing stays in Home Assistant.
+
+## Administration
+
+Settings → Administration, only for administrators:
+
+- **Updates:** versions, release notes, installing with progress (with a backup first, if the update supports it), skipping and
+  checking for new ones.
+- **Backups:** the existing backups, the state of the automatic ones, and creating one with progress. Restoring, downloading and
+  deleting stay in Home Assistant.
+- **Log:** the warnings and errors Home Assistant collected, with search, filter by level, details, sharing and clearing.
+- **Restart:** checks the configuration first and shows when Home Assistant is running again.
+- **Repairs and discovered devices:** see the admin cards above.
 
 ## Assist and notifications
 

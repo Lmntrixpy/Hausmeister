@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HACore
 
-@Suite("Demo server")
+@Suite("Demo server", .serialized)
 struct DemoServerTests {
     private func server(_ language: DemoLanguage = .en) -> DemoServer { DemoServer(storage: nil, language: language) }
 
@@ -182,7 +182,7 @@ struct DemoServerTests {
     }
 
     @MainActor
-    private func wait(_ condition: () -> Bool) async throws {
+    func wait(_ condition: () -> Bool) async throws {
         for _ in 0..<200 where !condition() { try await Task.sleep(for: .milliseconds(25)) }
         #expect(condition())
     }

@@ -9,7 +9,8 @@ enum DemoServices {
 
     /// `get_services`: everything the demo understands.
     static let catalog: [String: [String]] = [
-        "homeassistant": ["turn_on", "turn_off", "toggle", "update_entity"],
+        "homeassistant": ["turn_on", "turn_off", "toggle", "update_entity", "restart", "check_config"],
+        "system_log": ["clear"],
         "light": ["turn_on", "turn_off", "toggle"],
         "switch": ["turn_on", "turn_off", "toggle"],
         "input_boolean": ["turn_on", "turn_off", "toggle"],
@@ -179,7 +180,11 @@ enum DemoServices {
             state = HADate.format(now)
         case "update":
             switch service {
-            case "install": a["installed_version"] = a["latest_version"]; state = "off"
+            case "install":
+                a["installed_version"] = a["latest_version"]
+                a["in_progress"] = false
+                a["update_percentage"] = nil
+                state = "off"
             case "skip": a["skipped_version"] = a["latest_version"]; state = "off"
             case "clear_skipped": a["skipped_version"] = nil; state = a["installed_version"] == a["latest_version"] ? "off" : "on"
             default: return nil

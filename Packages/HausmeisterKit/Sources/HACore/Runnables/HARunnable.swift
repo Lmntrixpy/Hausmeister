@@ -73,6 +73,26 @@ public enum HARunnableKind: String, CaseIterable, Sendable, Identifiable {
     }
 }
 
+/// Labels and categories the lists of automations, scenes and scripts are narrowed to. Empty
+/// sets mean "no restriction", "" stands for entities without a label or category.
+public struct HARunnableFilter: Sendable, Equatable {
+    public var labels: Set<String> = []
+    public var categories: Set<String> = []
+
+    public init(labels: Set<String> = [], categories: Set<String> = []) {
+        self.labels = labels
+        self.categories = categories
+    }
+
+    public var isActive: Bool { !labels.isEmpty || !categories.isEmpty }
+
+    /// - Parameter assigned: category id per entity id, for the scope of the list.
+    public func matches(_ entityID: String, registry: HARegistry, assigned: [String: String]) -> Bool {
+        if !labels.isEmpty, !EntityListFilter.matches(labels: labels, of: registry.entities[entityID]) { return false }
+        return categories.isEmpty || categories.contains(assigned[entityID] ?? "")
+    }
+}
+
 public extension HAEntityState {
     /// Script runs in progress (`current`).
     var runningCount: Int { attributes["current"]?.intValue ?? (state == "on" ? 1 : 0) }

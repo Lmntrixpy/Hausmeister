@@ -55,7 +55,8 @@ enum HistoryRange: String, CaseIterable, Identifiable, Sendable {
 /// History of one or more entities in the detail views, like `ha-more-info-history`:
 /// entities with a `state_class` use long-term statistics (mean with min/max band), others
 /// the state history. Numeric series are grouped by unit; other entities are shown as a
-/// state timeline. Touching the chart shows the values at that time.
+/// state timeline. Touching the chart shows the values at that time. Another span can be laid
+/// over it (dashed), and the loaded values can be shared as CSV.
 struct DetailedHistoryChart: View {
     @Environment(DashboardContext.self) private var context
     let entities: [GraphEntity]
@@ -65,13 +66,17 @@ struct DetailedHistoryChart: View {
     var chartHeight: CGFloat = 220
     var showsTimeline = true
 
-    @State private var history: [String: [HAHistoryPoint]] = [:]
-    @State private var statistics: [String: [HAStatisticPoint]] = [:]
+    @State private var data = HistoryData()
+    @State private var comparison: HistoryComparison?
+    /// The compared span at its own time, and moved onto the time axis of the chart.
+    @State private var compared: (window: HistoryWindow, data: HistoryData, shifted: HistoryData)?
     @State private var loaded = false
     @State private var selection: Date?
 
     private var start: Date { window.start }
     private var end: Date { window.end }
+    private var history: [String: [HAHistoryPoint]] { data.history }
+    private var statistics: [String: [HAStatisticPoint]] { data.statistics }
 
     var body: some View {
         let numeric = entities.filter { isNumeric($0.entityID) }
@@ -80,7 +85,7 @@ struct DetailedHistoryChart: View {
         VStack(alignment: .leading, spacing: 14) {
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity, minHeight: chartHeight)
-            } else if history.values.allSatisfy(\.isEmpty) && statistics.values.allSatisfy(\.isEmpty) {
+            } else if data.isEmpty && compared?.data.isEmpty != false {
                 Label("Keine Verlaufsdaten in diesem Zeitraum", systemImage: "chart.xyaxis.line")
                     .font(.footnote).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 120)
@@ -90,12 +95,28 @@ struct DetailedHistoryChart: View {
                 }
                 if showsTimeline && !timeline.isEmpty {
                     StateTimeline(entities: timeline, history: history, start: start, end: end, showNames: entities.count > 1)
+                    if let compared {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(HistoryRangeControls.label(compared.window)).font(.caption).foregroundStyle(.secondary)
+                            StateTimeline(entities: timeline, history: compared.data.history, start: compared.window.start, end: compared.window.end,
+                                          showNames: entities.count > 1)
+                        }
+                    }
                 }
             }
+            if loaded {
+                HistoryChartActions(window: window, comparison: $comparison,
+                                    export: data.isEmpty ? nil : HistoryCSVFile(entityIDs: entities.map(\.entityID), data: data, start: start, end: end))
+            }
         }
-        .task(id: "\(entities.map(\.entityID))|\(Int(start.timeIntervalSince1970 / 60))|\(Int(end.timeIntervalSince1970 / 60))|\(context.client.connectionEpoch)") {
+        .task(id: loadKey) {
             await load()
         }
+        .task(id: "\(loadKey)|\(String(describing: comparison))") { await loadComparison() }
+    }
+
+    private var loadKey: String {
+        "\(entities.map(\.entityID))|\(Int(start.timeIntervalSince1970 / 60))|\(Int(end.timeIntervalSince1970 / 60))|\(context.client.connectionEpoch)"
     }
 
     // MARK: Data
@@ -117,19 +138,31 @@ struct DetailedHistoryChart: View {
     }
 
     private func load() async {
+        let result = await fetch(from: start, to: end)
+        guard !Task.isCancelled else { return }
+        data = result
+        loaded = true
+    }
+
+    private func loadComparison() async {
+        guard let comparison else { compared = nil; return }
+        let other = comparison.window(for: window)
+        let result = await fetch(from: other.start, to: other.end)
+        guard !Task.isCancelled else { return }
+        compared = (other, result, result.shifted(by: start.timeIntervalSince(other.start)))
+    }
+
+    /// Both spans are loaded with the resolution of the chosen one.
+    private func fetch(from start: Date, to end: Date) async -> HistoryData {
         let statIDs = entities.map(\.entityID).filter(usesStatistics)
         let historyIDs = forceStatistics ? [] : entities.map(\.entityID).filter { !statIDs.contains($0) }
         let client = context.client
-        let (start, end, period) = (start, end, window.statisticPeriod ?? "hour")
+        let period = window.statisticPeriod ?? "hour"
         async let stats: [String: [HAStatisticPoint]] = statIDs.isEmpty ? [:]
             : ((try? await client.statistics(ids: statIDs, start: start, end: end, period: period, types: ["mean", "min", "max", "state"])) ?? [:])
         async let states: [String: [HAHistoryPoint]] = historyIDs.isEmpty ? [:]
             : ((try? await client.history(entityIDs: historyIDs, start: start, end: end)) ?? [:])
-        let (s, h) = await (stats, states)
-        guard !Task.isCancelled else { return }
-        statistics = s
-        history = h
-        loaded = true
+        return await HistoryData(history: states, statistics: stats)
     }
 
     // MARK: Chart
@@ -170,6 +203,17 @@ struct DetailedHistoryChart: View {
                             .foregroundStyle(by: .value("Entität", label))
                             .interpolationMethod(.stepEnd)
                             .lineStyle(StrokeStyle(lineWidth: 2))
+                    }
+                }
+            }
+            if let shifted = compared?.shifted {
+                ForEach(series) { entity in
+                    let smooth = !(shifted.statistics[entity.entityID] ?? []).isEmpty
+                    ForEach(Array(Self.line(entity.entityID, in: shifted, end: end).enumerated()), id: \.offset) { _, point in
+                        LineMark(x: .value("Zeit", point.date), y: .value(unit, point.value), series: .value("Vergleich", name(entity) + " (Vergleich)"))
+                            .foregroundStyle(color(entity).opacity(0.55))
+                            .interpolationMethod(smooth ? .monotone : .stepEnd)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     }
                 }
             }
@@ -216,13 +260,22 @@ struct DetailedHistoryChart: View {
             Text(date.formatted(scale == .month ? .dateTime.day().month().hour() : .dateTime.weekday(.abbreviated).hour().minute()))
                 .font(.caption2).foregroundStyle(.secondary)
             ForEach(series) { entity in
-                if let text = valueText(entity, unit: unit, at: date) {
+                if let text = valueText(entity, unit: unit, at: date, in: data) {
                     HStack(spacing: 4) {
                         Circle().fill(color(entity)).frame(width: 6, height: 6)
                         if series.count > 1 { Text(name(entity)).lineLimit(1) }
                         Text(text).fontWeight(.semibold).monospacedDigit()
                     }
                     .font(.caption)
+                }
+                if let compared, let text = valueText(entity, unit: unit, at: date, in: compared.shifted) {
+                    HStack(spacing: 4) {
+                        Circle().strokeBorder(color(entity), lineWidth: 1).frame(width: 6, height: 6)
+                        Text(date.addingTimeInterval(compared.window.start.timeIntervalSince(start)).formatted(.dateTime.day().month(.abbreviated)))
+                        Text(text).monospacedDigit()
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
             }
         }
@@ -231,8 +284,8 @@ struct DetailedHistoryChart: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
-    private func valueText(_ entity: GraphEntity, unit: String, at date: Date) -> String? {
-        if let rows = statistics[entity.entityID], !rows.isEmpty {
+    private func valueText(_ entity: GraphEntity, unit: String, at date: Date, in data: HistoryData) -> String? {
+        if let rows = data.statistics[entity.entityID], !rows.isEmpty {
             guard let row = Self.row(at: date, in: rows), let mean = row.mean ?? row.state else { return nil }
             var text = format(mean, entity: entity, unit: unit)
             if let low = row.min, let high = row.max, high > low {
@@ -240,7 +293,7 @@ struct DetailedHistoryChart: View {
             }
             return text
         }
-        guard let value = Self.value(at: date, in: history[entity.entityID] ?? []) else { return nil }
+        guard let value = Self.value(at: date, in: data.history[entity.entityID] ?? []) else { return nil }
         return format(value, entity: entity, unit: unit)
     }
 
@@ -264,6 +317,14 @@ struct DetailedHistoryChart: View {
         let points = history.compactMap { point in Double(point.state).map { Point(date: point.lastChanged, value: $0) } }
         guard let last = points.last, last.date < end else { return points }
         return points + [Point(date: end, value: last.value)]
+    }
+
+    /// The plain line of an entity: means of the statistics, else its numeric states.
+    nonisolated static func line(_ id: String, in data: HistoryData, end: Date) -> [Point] {
+        if let rows = data.statistics[id], !rows.isEmpty {
+            return rows.compactMap { row in (row.mean ?? row.state).map { Point(date: row.start, value: $0) } }
+        }
+        return numericPoints(data.history[id] ?? [], end: end)
     }
 
     /// The state in effect at `date`.

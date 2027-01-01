@@ -278,6 +278,17 @@ public enum EnergyPeriod {
 
 /// Energy and power values in short form, like `formatConsumptionShort` / `formatPowerShort`.
 public enum EnergyFormat {
+    /// The unit `energy` picks for a value, to show several values in the same one.
+    public static func energyUnit(_ kWh: Double) -> String {
+        let value = abs(kWh)
+        return value == 0 ? "kWh" : value < 1 ? "Wh" : value < 1000 ? "kWh" : value < 1_000_000 ? "MWh" : "GWh"
+    }
+
+    public static func energy(_ kWh: Double, in unit: String, locale: Locale = .current) -> String {
+        let factor: Double = ["Wh": 1000, "MWh": 0.001, "GWh": 0.000_001][unit] ?? 1
+        return "\(number(kWh * factor, locale: locale)) \(unit)"
+    }
+
     public static func energy(_ kWh: Double, unit: String = "kWh", locale: Locale = .current) -> String {
         let units = ["Wh", "kWh", "MWh", "GWh"]
         guard var index = units.firstIndex(of: unit) else { return "\(number(kWh, locale: locale)) \(unit)" }

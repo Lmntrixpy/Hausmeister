@@ -19,6 +19,9 @@ public struct EntityListFilter: Sendable, Equatable {
     /// Stands for "no device" in `devices`.
     public static let noDevice = ""
 
+    /// Stands for "no label" in `labels`.
+    public static let noLabel = ""
+
     public var status: Status?
     public var domains: Set<String> = []
     public var areas: Set<String> = []
@@ -26,12 +29,19 @@ public struct EntityListFilter: Sendable, Equatable {
     public var devices: Set<String> = []
     /// Integrations (`platform` in the entity registry).
     public var platforms: Set<String> = []
+    /// Label ids; an entity matches with any of them, like the frontend's filter.
+    public var labels: Set<String> = []
     /// Leaves out config, diagnostic and hidden entities.
     public var hidesAuxiliary = false
 
     public init() {}
 
     public var isActive: Bool { self != EntityListFilter() }
+
+    static func matches(labels: Set<String>, of entity: HARegistry.Entity?) -> Bool {
+        guard let own = entity?.labels, !own.isEmpty else { return labels.contains(noLabel) }
+        return !labels.isDisjoint(with: own)
+    }
 
     func matches(_ state: HAEntityState, registry: HARegistry) -> Bool {
         let entity = registry.entities[state.entityID]
@@ -40,6 +50,7 @@ public struct EntityListFilter: Sendable, Equatable {
         if !areas.isEmpty, !areas.contains(registry.areaID(of: state.entityID) ?? Self.noArea) { return false }
         if !devices.isEmpty, !devices.contains(entity?.deviceID ?? Self.noDevice) { return false }
         if !platforms.isEmpty, !platforms.contains(entity?.platform ?? "") { return false }
+        if !labels.isEmpty, !Self.matches(labels: labels, of: entity) { return false }
         switch status {
         case nil: return true
         case .unavailable: return state.isUnavailable

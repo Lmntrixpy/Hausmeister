@@ -72,7 +72,7 @@ public enum EnergyStrategy {
         if hasGrid(p) || hasBattery(p) || hasSolar(p) { sections.append(section([card("energy-distribution", title: String(localized: "Energieverteilung"))])) }
         if !p.sources.isEmpty { sections.append(section([card("energy-sources-table", title: String(localized: "Energiequellen"), extra: ["show_only_totals": true])])) }
         if hasPowerSources(p) { sections.append(section([card("power-sources-graph", title: String(localized: "Leistung"), extra: ["show_legend": false])])) }
-        if hasGrid(p) || hasBattery(p) || hasHome(p) { sections.append(section([card("energy-usage-graph", title: String(localized: "Energieverbrauch"))])) }
+        if hasGrid(p) || hasBattery(p) || hasHome(p) { sections.append(section([card("energy-usage-graph", title: String(localized: "Energieverbrauch"), extra: ["combine_sources": true])])) }
         if hasGas(p) || !p.gasDevices.isEmpty {
             sections.append(section([hasGas(p) ? card("energy-gas-graph", title: String(localized: "Gasverbrauch"), extra: ["combine_sources": true]) : card("gas-sankey", title: String(localized: "Gasfluss"))]))
         }

@@ -238,6 +238,8 @@ extension DemoHome {
       {"id":"sensor.home_power","s":"0","dev":"meter","en":"‹Home consumption|Hausverbrauch|Consommation›","dp":0,"a":{"device_class":"power","unit_of_measurement":"W","state_class":"measurement"}},
       {"id":"sensor.grid_power","s":"0","dev":"meter","en":"‹Grid power|Netzleistung|Puissance réseau›","dp":0,"a":{"device_class":"power","unit_of_measurement":"W","state_class":"measurement"}},
       {"id":"sensor.grid_import","s":"0","dev":"meter","en":"‹Import today|Bezug heute|Import du jour›","dp":1,"a":{"device_class":"energy","unit_of_measurement":"kWh","state_class":"total_increasing"}},
+      {"id":"sensor.grid_import_day","s":"0","dev":"meter","en":"‹Import at day rate|Bezug Tagstrom|Import heures pleines›","dp":1,"a":{"device_class":"energy","unit_of_measurement":"kWh","state_class":"total_increasing"}},
+      {"id":"sensor.grid_import_night","s":"0","dev":"meter","en":"‹Import at night rate|Bezug Nachtstrom|Import heures creuses›","dp":1,"a":{"device_class":"energy","unit_of_measurement":"kWh","state_class":"total_increasing"}},
       {"id":"sensor.grid_export","s":"0","dev":"meter","en":"‹Export today|Einspeisung heute|Export du jour›","dp":1,"a":{"device_class":"energy","unit_of_measurement":"kWh","state_class":"total_increasing"}},
       {"id":"sensor.heat_pump_power","s":"0","dev":"heat_pump","en":"‹Power|Leistung|Puissance›","dp":0,"a":{"device_class":"power","unit_of_measurement":"W","state_class":"measurement"}},
       {"id":"sensor.heat_pump_energy","s":"0","dev":"heat_pump","en":"‹Energy today|Energie heute|Énergie du jour›","dp":1,"a":{"device_class":"energy","unit_of_measurement":"kWh","state_class":"total_increasing"}},
@@ -260,7 +262,7 @@ extension DemoHome {
       {"id":"timer.kitchen","s":"idle","n":"‹Kitchen timer|Küchentimer|Minuteur›","ar":"kitchen","a":{"duration":"0:10:00","editable":true}},
       {"id":"calendar.family","s":"off","n":"‹Family|Familie|Famille›","a":{"supported_features":7}},
       {"id":"todo.shopping_list","s":"4","n":"‹Shopping list|Einkaufsliste|Liste de courses›","a":{"supported_features":127}},
-      {"id":"update.router","s":"on","n":"‹Router firmware|Router-Firmware|Firmware du routeur›","ar":"office","a":{"device_class":"firmware","installed_version":"3.1.0","latest_version":"3.2.0","title":"Demo Router","in_progress":false,"auto_update":false,"release_summary":"‹Demo update: installs without changing anything.|Demo-Update: installiert, ohne etwas zu verändern.|Mise à jour de démo : ne modifie rien.›","supported_features":1}},
+      {"id":"update.router","s":"on","n":"‹Router firmware|Router-Firmware|Firmware du routeur›","ar":"office","a":{"device_class":"firmware","installed_version":"3.1.0","latest_version":"3.2.0","title":"Demo Router","in_progress":false,"auto_update":false,"release_summary":"‹Demo update: installs without changing anything.|Demo-Update: installiert, ohne etwas zu verändern.|Mise à jour de démo : ne modifie rien.›","supported_features":29}},
       {"id":"update.home_assistant_core_update","s":"off","n":"Home Assistant Core","a":{"installed_version":"\(DemoServer.version)","latest_version":"\(DemoServer.version)","title":"Home Assistant Core","in_progress":false,"supported_features":0}}
     ]
     """

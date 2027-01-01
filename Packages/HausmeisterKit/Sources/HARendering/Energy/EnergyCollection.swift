@@ -43,6 +43,9 @@ final class EnergyCollection {
     var combineSources: Bool? {
         didSet { if let combineSources { UserDefaults.standard.set(combineSources, forKey: storageKey) } }
     }
+    /// Set once a switch for it is on the dashboard: until the user decides, every card then
+    /// shows what the switch says, off.
+    var offersCombining = false
     private(set) var data: EnergyData?
     private(set) var prefs: EnergyPreferences?
     private(set) var error: String?
@@ -80,8 +83,9 @@ final class EnergyCollection {
     }
 
     /// Whether a card merges its sources: its own `combine_sources` wins over the menu.
-    func combines(_ card: CardConfig) -> Bool {
-        card["combine_sources"]?.boolValue ?? combineSources ?? false
+    /// Without either, the Sankey cards combine and the graphs don't (`default`).
+    func combines(_ card: CardConfig, default fallback: Bool = false) -> Bool {
+        card["combine_sources"]?.boolValue ?? combineSources ?? (offersCombining ? false : fallback)
     }
 
     var isCurrentPeriod: Bool { end >= Date() }
@@ -258,4 +262,36 @@ enum EnergyColors {
     static func gas(_ c: DashboardContext) -> Color { color("energy-gas-color", "#8e021b", context: c) }
     static func water(_ c: DashboardContext) -> Color { color("energy-water-color", "#00bcd4", context: c) }
     static func nonFossil(_ c: DashboardContext) -> Color { color("energy-non-fossil-color", "#0f9d58", context: c) }
+
+    /// Colour of the n-th source of a type: the same one, lighter each time.
+    static func shade(_ base: Color, _ index: Int) -> Color {
+        index == 0 ? base : base.opacity(max(0.3, 1 - Double(index) * 0.25))
+    }
+}
+
+/// Names for one of several sources of a type.
+@MainActor
+enum EnergySourceName {
+    enum Direction { case imported, exported, charged, discharged }
+
+    static func label(_ source: EnergyPreferences.Source, _ direction: Direction?, index: Int, context: DashboardContext) -> String {
+        func name(_ id: String?) -> String? { id.flatMap { context.entities.state($0)?.friendlyName } }
+        switch direction {
+        case .charged:
+            return String(localized: "\(source.name ?? battery(index)) – Laden")
+        case .discharged:
+            return String(localized: "\(source.name ?? battery(index)) – Entladen")
+        case .imported:
+            // Only a connection that goes both ways needs the direction.
+            guard let own = source.name else { return name(source.statEnergyFrom) ?? "\(String(localized: "Netz")) \(index + 1)" }
+            return source.statEnergyTo == nil ? own : String(localized: "\(own) – Bezug")
+        case .exported:
+            guard let own = source.name else { return name(source.statEnergyTo) ?? "\(String(localized: "Einspeisung")) \(index + 1)" }
+            return source.statEnergyFrom == nil ? own : String(localized: "\(own) – Einspeisung")
+        case nil:
+            return source.name ?? name(source.statEnergyFrom) ?? "\(String(localized: "Solar")) \(index + 1)"
+        }
+    }
+
+    private static func battery(_ index: Int) -> String { "\(String(localized: "Batterie")) \(index + 1)" }
 }

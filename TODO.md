@@ -41,13 +41,12 @@ Deliberately not planned: creating or editing automations, scenes and scripts. T
 
 ## Data and administration
 
-- [ ] **Export and compare history** (small): share as CSV, overlay two time ranges.
-- [ ] **System page for administrators** (medium): logs, backups, restart and updates with progress.
-- [ ] **Edit entities** (medium): name, icon, area, labels and visibility (`config/entity_registry/update`).
-- [ ] **Filter by labels and categories** (small): in the entity list and for automations, scenes and scripts.
-- [ ] **Split energy by source** (medium): make “Combine sources” optional for the usage graph and the Sankey diagram too;
-      both always combine sources today.
-- [ ] **Distribution diagram like the frontend's** (medium): currently simplified.
+- [x] **Export and compare history** (small): share as CSV, overlay two time ranges.
+- [x] **System page for administrators** (medium): logs, backups, restart and updates with progress.
+- [x] **Edit entities** (medium): name, icon, area, labels and visibility (`config/entity_registry/update`).
+- [x] **Filter by labels and categories** (small): in the entity list and for automations, scenes and scripts.
+- [x] **Split energy by source** (medium): make “Combine sources” optional for the usage graph and the Sankey diagram too.
+- [x] **Distribution diagram like the frontend's** (medium).
 
 ## System
 

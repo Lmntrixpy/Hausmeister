@@ -55,7 +55,9 @@ your dashboard configuration; the controls are native iOS components, not a wrap
   headers, backgrounds and themes.
 - **Native cards.** The standard Home Assistant cards, all energy cards and all tile features, plus Mushroom, Bubble
   Card, Firemote and the Bambu Lab print status. Other custom cards run in an isolated web view.
-- **Details and history.** Controls, history graphs, statistics and logbook for your entities, for any time range.
+- **Details and history.** Controls, history graphs, statistics and logbook for your entities, for any time range, with
+  comparison and CSV export.
+- **For administrators.** Edit entities, install updates, create backups, read the log and restart Home Assistant.
 - **Automations, scenes and scripts.** Browse, run and inspect them, as readable steps or as YAML.
 - **Assist and notifications.** Chat with or talk to your Home Assistant assistants, and persistent notifications in the app.
 - **Apple Watch app.** Talks to your server on its own, with favourites, Digital Crown controls, complications and
@@ -181,8 +183,7 @@ client, how the frontend's grid is reproduced and how custom cards are embedded.
 - Custom cards in the web view can't show their own frontend dialogs, apart from the entity details.
 - Assist only listens while its chat is open; there is no wake word.
 - Automations, scenes and scripts can be viewed and run, but not edited. This is intentional.
-- The energy distribution diagram is simplified. “Combine sources” affects the sources table and the solar, gas and
-  water graphs; the usage graph and the Sankey diagram always combine sources.
+- Backups can be created but not restored, downloaded or deleted in the app.
 - While the app is closed, Live Activities only update through the push server. Without it, they keep their last state
   until the app runs again or you tap the refresh button.
 - iOS ends SSH connections shortly after the app moves to the background. Keys in the old PEM format

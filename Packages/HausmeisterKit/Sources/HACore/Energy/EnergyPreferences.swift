@@ -29,6 +29,9 @@ public struct EnergyPreferences: Sendable, Equatable {
         public var batteryFlows = BatteryFlows()
         public var batteryFlowRates = BatteryFlows()
         public var statSoc: String?
+        /// Capacity of a battery in kWh, or the sensor that has it.
+        public var capacity: Double?
+        public var capacityEntity: String?
 
         public init(type: SourceType) { self.type = type }
     }
@@ -118,6 +121,8 @@ public struct EnergyPreferences: Sendable, Equatable {
         source.numberEnergyPriceExport = item["number_energy_price_export"]?.doubleValue
         source.solarForecastEntries = item["config_entry_solar_forecast"]?.arrayValue?.compactMap(\.stringValue) ?? []
         source.statSoc = item["stat_soc"]?.stringValue
+        source.capacity = item["capacity"]?.doubleValue
+        source.capacityEntity = item["entity_capacity"]?.stringValue
         if type == .battery {
             source.batteryFlows.gridToBattery = item["stat_energy_from_grid"]?.stringValue
             source.batteryFlows.solarToBattery = item["stat_energy_from_solar"]?.stringValue

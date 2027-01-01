@@ -29,6 +29,9 @@ struct EntityFilterSheet: View {
                     FilterChoiceLink(title: "Gerät", selection: $filter.devices,
                                      options: options(ids, key: { registry.entities[$0]?.deviceID ?? EntityListFilter.noDevice },
                                                       title: { $0.isEmpty ? String(localized: "Ohne Gerät") : registry.devices[$0]?.name ?? $0 }))
+                    if !registry.labels.isEmpty {
+                        FilterChoiceLink(title: "Labels", selection: $filter.labels, options: labelOptions(ids, registry: registry))
+                    }
                     FilterChoiceLink(title: "Integration", selection: $filter.platforms,
                                      options: options(ids, key: { registry.entities[$0]?.platform },
                                                       title: client.translations.entityTypeName))
@@ -52,14 +55,27 @@ struct EntityFilterSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    /// The values that occur, with the number of entities each.
+    /// An entity can have several labels and counts for each.
+    private func labelOptions(_ ids: [String], registry: HARegistry) -> [FilterOption] {
+        let names = Dictionary(registry.labels.map { ($0.id, $0.name) }) { first, _ in first }
+        return options(ids, keys: { id in
+            let labels = (registry.entities[id]?.labels ?? []).filter { names[$0] != nil }
+            return labels.isEmpty ? [EntityListFilter.noLabel] : Array(labels)
+        }, title: { names[$0] ?? String(localized: "Ohne Label") })
+    }
+
     private func options(_ ids: [String], key: (String) -> String?, title: (String) -> String) -> [FilterOption] {
+        options(ids, keys: { key($0).map { [$0] } ?? [] }, title: title)
+    }
+
+    /// The values that occur, with the number of entities each.
+    private func options(_ ids: [String], keys: (String) -> [String], title: (String) -> String) -> [FilterOption] {
         ids.reduce(into: [String: Int]()) { counts, id in
-            if let key = key(id) { counts[key, default: 0] += 1 }
+            for key in keys(id) { counts[key, default: 0] += 1 }
         }
         .map { FilterOption(id: $0.key, title: title($0.key), count: $0.value) }
         .sorted {
-            // "Ohne Bereich" and "Ohne Gerät" last.
+            // "Ohne Bereich", "Ohne Gerät" and "Ohne Label" last.
             if $0.id.isEmpty != $1.id.isEmpty { return $1.id.isEmpty }
             let order = $0.title.localizedStandardCompare($1.title)
             // Devices can share a name; keep their order stable.
