@@ -17,7 +17,8 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            demoSection
+            // On top only while the demo runs: then it is the way back.
+            if client.server.isDemo { demoSection }
             if !client.server.isDemo {
                 Section {
                     NavigationLink { HomesSettingsView() } label: {
@@ -98,6 +99,7 @@ struct SettingsView: View {
             }
             AboutSection()
             if !client.server.isDemo {
+                demoSection
                 Section {
                     Button("Abmelden", role: .destructive) { confirmSignOut = true }
                 }
