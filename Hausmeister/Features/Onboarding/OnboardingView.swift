@@ -33,12 +33,15 @@ struct OnboardingView: View {
 private struct OnboardingStepView: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: OnboardingModel
+    @Environment(\.scenePhase) private var scenePhase
+    /// Loaded here: an empty section is not on screen and would never load anything itself.
+    @State private var homes: [CloudHome] = []
 
     var body: some View {
         Form {
             switch model.step {
             case .server:
-                CloudHomesSection(model: model)
+                CloudHomesSection(model: model, homes: homes)
                 ServerAddressSection(model: model)
             case .provider(let providers):
                 Section("Anmeldemethode") {
@@ -59,6 +62,8 @@ private struct OnboardingStepView: View {
                 }
             }
         }
+        // iCloud Keychain may arrive later on a new device.
+        .onChange(of: scenePhase, initial: true) { homes = CloudSync.shared.homes() }
         .scrollDismissesKeyboard(.interactively)
         .disabled(model.isBusy)
         .overlay {
@@ -98,37 +103,32 @@ private struct OnboardingStepView: View {
 /// Homes other devices saved in iCloud; nothing is shown when there are none.
 private struct CloudHomesSection: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.scenePhase) private var scenePhase
     let model: OnboardingModel
-    @State private var homes: [CloudHome] = []
+    let homes: [CloudHome]
 
     var body: some View {
-        Group {
-            if !homes.isEmpty {
-                Section {
-                    ForEach(homes) { home in
-                        Button { open(home) } label: {
-                            Label {
-                                VStack(alignment: .leading) {
-                                    Text(home.server.name)
-                                    Text(home.hasLogin ? "Mit gesicherter Anmeldung verbinden" : "Adresse übernehmen")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "icloud")
+        if !homes.isEmpty {
+            Section {
+                ForEach(homes) { home in
+                    Button { open(home) } label: {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(home.server.name)
+                                Text(home.hasLogin ? "Mit gesicherter Anmeldung verbinden" : "Adresse übernehmen")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
+                        } icon: {
+                            Image(systemName: "icloud")
                         }
                     }
-                } header: {
-                    Text("Aus iCloud")
-                } footer: {
-                    Text("Übernimmt auch Einstellungen und SSH-Daten, soweit du sie auf einem anderen Gerät in iCloud gesichert hast.")
                 }
+            } header: {
+                Text("Aus iCloud")
+            } footer: {
+                Text("Übernimmt auch Einstellungen und SSH-Daten, soweit du sie auf einem anderen Gerät in iCloud gesichert hast.")
             }
         }
-        // iCloud Keychain may arrive later on a new device.
-        .onChange(of: scenePhase, initial: true) { homes = CloudSync.shared.homes() }
     }
 
     private func open(_ home: CloudHome) {
