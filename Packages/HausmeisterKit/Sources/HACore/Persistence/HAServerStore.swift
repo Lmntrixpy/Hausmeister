@@ -140,7 +140,7 @@ public struct HAServerStore: Sendable {
 
     /// The external address decides. Local addresses only count when one side has no external
     /// one: two homes may both use 192.168.1.10.
-    private static func isSame(_ lhs: HAServerConfiguration, _ rhs: HAServerConfiguration) -> Bool {
+    public static func isSame(_ lhs: HAServerConfiguration, _ rhs: HAServerConfiguration) -> Bool {
         func equal(_ a: URL?, _ b: URL?) -> Bool {
             guard let a, let b else { return false }
             return a.originString.lowercased() == b.originString.lowercased()

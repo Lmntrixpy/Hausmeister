@@ -50,6 +50,14 @@ final class OnboardingModel {
         internalURLText = server.internalURL?.absoluteString ?? ""
     }
 
+    /// Takes over both addresses, so that none of another server is left behind.
+    func prefill(_ server: DiscoveredServer) {
+        cloudServer = nil
+        errorMessage = nil
+        externalURLText = server.externalURL?.absoluteString ?? ""
+        internalURLText = server.internalURL?.absoluteString ?? ""
+    }
+
     var isReauthentication: Bool { existingServer != nil }
 
     var canConnect: Bool {

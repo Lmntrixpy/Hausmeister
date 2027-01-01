@@ -76,19 +76,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausmeister verbindet sich mit deinem Home-Assistant-Server im lokalen Netzwerk."
+            "value" : "Hausmeister sucht deinen Home-Assistant-Server im lokalen Netzwerk und verbindet sich mit ihm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausmeister connects to your Home Assistant server on your local network."
+            "value" : "Hausmeister finds your Home Assistant server on your local network and connects to it."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausmeister se connecte à votre serveur Home Assistant sur le réseau local."
+            "value" : "Hausmeister recherche votre serveur Home Assistant sur le réseau local et s’y connecte."
           }
         }
       }

@@ -95,7 +95,8 @@ open Hausmeister.xcodeproj
 
 1. Select the **Hausmeister** scheme and an iPhone or iPad simulator, then run the app. Xcode downloads the Swift
    packages on the first build. The simulator doesn't need a development team.
-2. Enter the external and/or local address of your server and sign in, or start the demo mode to look around first.
+2. Pick your server from the ones found on your network, or enter its external and/or local address, and sign in. You can
+   also start the demo mode to look around first.
 
 Credentials are stored in the device's keychain only, unless you turn on iCloud sync for the sign-in. Signing out
 revokes the token on the server.

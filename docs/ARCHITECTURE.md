@@ -64,6 +64,11 @@ the credentials and triggers a new sign-in. Network errors don't sign the user o
 `ServerURLResolver` checks `/api/` (200/401 = HA is reachable) with a short timeout, prefers the local address and caches
 the choice. It checks again after connection errors, network changes and when the app becomes active.
 
+Setup finds servers through Bonjour (`ServerDiscovery`, `_home-assistant._tcp`). Both addresses come from the TXT record of
+Home Assistant's `zeroconf` integration, so the service itself is never resolved; a server announcing no address is left
+out. Choosing one only fills in the fields: anyone on the network can announce a server, and the user should see the address
+before entering a password.
+
 #### ADR-4: Entity store with per-entity observation
 
 Every entity is its own `@Observable` object. `state_changed` only invalidates views that read exactly this entity. A

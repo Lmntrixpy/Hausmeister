@@ -46,6 +46,7 @@ private struct OnboardingStepView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Loaded here: an empty section is not on screen and would never load anything itself.
     @State private var homes: [CloudHome] = []
+    @State private var discovery = ServerDiscovery.Update.servers([])
 
     var body: some View {
         Form {
@@ -53,6 +54,7 @@ private struct OnboardingStepView: View {
             case .server:
                 if let existingServer, app.homes.count > 1 { OtherHomesSection(current: existingServer) }
                 if existingServer == nil { CloudHomesSection(model: model, homes: homes) }
+                if existingServer == nil { DiscoveredServersSection(model: model, discovery: discovery) }
                 ServerAddressSection(model: model, offersDemo: !isAdding)
             case .provider(let providers):
                 Section("Anmeldemethode") {
@@ -75,6 +77,12 @@ private struct OnboardingStepView: View {
         }
         // iCloud Keychain may arrive later on a new device.
         .onChange(of: scenePhase, initial: true) { homes = CloudSync.shared.homes() }
+        // Not tied to `.active`: the prompt for local network access makes the scene inactive.
+        // Coming back from the system settings searches again.
+        .task(id: searchesNetwork) {
+            guard searchesNetwork else { return }
+            for await update in ServerDiscovery.updates() { discovery = update }
+        }
         .scrollDismissesKeyboard(.interactively)
         .disabled(model.isBusy)
         .overlay {
@@ -88,6 +96,10 @@ private struct OnboardingStepView: View {
             }
         }
         .animation(.default, value: model.step)
+    }
+
+    private var searchesNetwork: Bool {
+        existingServer == nil && model.step == .server && scenePhase != .background
     }
 
     private func submit() {
@@ -175,6 +187,60 @@ private struct CloudHomesSection: View {
         } catch {
             model.errorMessage = String(localized: "Zugangsdaten konnten nicht im Schlüsselbund gespeichert werden.")
         }
+    }
+}
+
+/// Home Assistant servers announcing themselves on the local network. A tap only fills in the
+/// addresses: anyone on the network can announce a server, so the user sees where the password
+/// will go before continuing.
+private struct DiscoveredServersSection: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.openURL) private var openURL
+    let model: OnboardingModel
+    let discovery: ServerDiscovery.Update
+
+    var body: some View {
+        Section {
+            switch discovery {
+            case .denied:
+                Button("Einstellungen öffnen", systemImage: "gear") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            case .servers(let servers) where servers.isEmpty:
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Suche nach Servern …").foregroundStyle(.secondary)
+                }
+            case .servers(let servers):
+                ForEach(servers) { server in
+                    Button { model.prefill(server) } label: {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(server.name)
+                                detail(server)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "house")
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text("Im Netzwerk")
+        } footer: {
+            switch discovery {
+            case .denied: Text("Erlaube den Zugriff auf das lokale Netzwerk, damit die App deinen Server finden kann.")
+            case .servers(let servers) where servers.isEmpty: EmptyView()
+            case .servers: Text("Tippe auf einen Server, um seine Adressen zu übernehmen.")
+            }
+        }
+    }
+
+    private func detail(_ server: DiscoveredServer) -> Text {
+        if app.homes.contains(where: { HAServerStore.isSame($0, server.configuration) }) { return Text("Bereits angemeldet") }
+        return Text(verbatim: (server.internalURL ?? server.externalURL)?.originString ?? "")
     }
 }
 

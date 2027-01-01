@@ -134,7 +134,7 @@
         "INFOPLIST_KEY_CFBundleDisplayName": "Hausmeister",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
         "INFOPLIST_KEY_NSFaceIDUsageDescription": "Hausmeister nutzt Face ID, um die App und den Kiosk-Modus zu entsperren.",
-        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Hausmeister verbindet sich mit deinem Home-Assistant-Server im lokalen Netzwerk.",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Hausmeister sucht deinen Home-Assistant-Server im lokalen Netzwerk und verbindet sich mit ihm.",
         "INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription": "Hausmeister meldet deinen Standort an Home Assistant, auch im Hintergrund, damit Automationen wissen, ob du zu Hause bist.",
         "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "Hausmeister meldet deinen Standort an Home Assistant, damit Automationen wissen, ob du zu Hause bist.",
         "INFOPLIST_KEY_NSMotionUsageDescription": "Hausmeister meldet Aktivität und Schritte als Sensoren an Home Assistant.",

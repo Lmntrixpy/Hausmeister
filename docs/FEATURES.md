@@ -33,6 +33,7 @@ The full list of what Hausmeister can do. For a short overview, see the [README]
   in the app.
 - **Several homes:** sign in to several Home Assistant servers and switch between them at the top of the sidebar or in
   Settings → Home. Widgets, Shortcuts, Live Activities and the watch work with all of them, whichever one is open.
+- **Find servers:** setup lists the Home Assistant servers on your network and fills in their addresses.
 - **Demo mode:** a simulated home with dashboards, devices and entities, entirely on the device and without a server.
   Start it from the welcome screen, during setup or in Settings → “Start demo mode”. You stay signed in to your own
   server; “End demo” takes you back to it.

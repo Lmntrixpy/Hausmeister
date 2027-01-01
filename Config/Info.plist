@@ -18,6 +18,11 @@
 	     user at runtime, so ATS cannot be scoped to fixed domains. -->
 	<!-- Only HTTPS/TLS from the system (URLSession, WebKit): exempt from export
 	     documentation, so App Store Connect doesn't ask on every upload. -->
+	<!-- Finding servers during setup (ServerDiscovery). -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_home-assistant._tcp</string>
+	</array>
 	<!-- App Group shared with the widget extension (see HASharedContainer). -->
 	<key>HausmeisterAppGroup</key>
 	<string>$(HAUSMEISTER_APP_GROUP)</string>

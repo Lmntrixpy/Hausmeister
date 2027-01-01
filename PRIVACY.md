@@ -78,9 +78,9 @@ providers see your IP address, and their privacy policies apply.
 
 ## Permissions
 
-The app asks for local network access to reach your server at home, and for Face ID for the app lock. For the Home
-Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. iOS only
-reveals the Wi-Fi name with location access.
+The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app
+lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion &
+fitness. iOS only reveals the Wi-Fi name with location access.
 
 ## Contact
 

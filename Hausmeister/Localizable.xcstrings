@@ -5340,6 +5340,29 @@
         }
       }
     },
+    "Bereits angemeldet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits angemeldet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already signed in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà connecté"
+          }
+        }
+      }
+    },
     "Besitzer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7065,25 +7088,25 @@
         }
       }
     },
-    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
+    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
+            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app asks for local network access to reach your server at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. iOS only reveals the Wi-Fi name with location access."
+            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. iOS only reveals the Wi-Fi name with location access."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’app demande l’accès au réseau local pour joindre ton serveur à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
+            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
           }
         }
       }
@@ -8054,6 +8077,29 @@
         }
       }
     },
+    "Einstellungen öffnen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages"
+          }
+        }
+      }
+    },
     "Einstellungen …" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8809,6 +8855,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Augmenter"
+          }
+        }
+      }
+    },
+    "Erlaube den Zugriff auf das lokale Netzwerk, damit die App deinen Server finden kann." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube den Zugriff auf das lokale Netzwerk, damit die App deinen Server finden kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access to the local network so the app can find your server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorise l’accès au réseau local pour que l’app puisse trouver ton serveur."
           }
         }
       }
@@ -11500,6 +11569,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir dans le navigateur"
+          }
+        }
+      }
+    },
+    "Im Netzwerk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Netzwerk"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your network"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le réseau"
           }
         }
       }
@@ -19604,6 +19696,29 @@
         }
       }
     },
+    "Suche nach Servern …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach Servern …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching for servers …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de serveurs…"
+          }
+        }
+      }
+    },
     "Suchen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20060,6 +20175,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuteurs"
+          }
+        }
+      }
+    },
+    "Tippe auf einen Server, um seine Adressen zu übernehmen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf einen Server, um seine Adressen zu übernehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a server to use its addresses."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche un serveur pour utiliser ses adresses."
           }
         }
       }

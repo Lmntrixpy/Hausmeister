@@ -31,7 +31,7 @@ struct PrivacyPolicyView: View {
         Part(title: "Inhalte von anderen Anbietern",
              text: "Kartenansichten nutzen Apple Karten. Bild-, Webseiten- und benutzerdefinierte Karten laden Inhalte von den Adressen, die in deinem Dashboard eingetragen sind. Diese Anbieter sehen dabei deine IP-Adresse, und es gelten ihre Datenschutzbestimmungen."),
         Part(title: "Berechtigungen",
-             text: "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."),
+             text: "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."),
         Part(title: "Kontakt",
              text: "Fragen zum Datenschutz kannst du als Issue im GitHub-Repository des Projekts stellen. Änderungen an dieser Erklärung stehen dort ebenfalls."),
     ]
