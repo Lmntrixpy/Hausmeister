@@ -10,6 +10,8 @@
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
 
+**[Join the beta on TestFlight](https://testflight.apple.com/join/UYSugZXW)**
+
 </div>
 
 Hausmeister is a native client for [Home Assistant](https://www.home-assistant.io) on iPhone, iPad and Apple Watch.
@@ -80,7 +82,9 @@ The app is available in English, German and French. See [docs/FEATURES.md](docs/
 
 ## Getting started
 
-Build the app yourself with Xcode:
+The easiest way is to install the beta through [TestFlight](https://testflight.apple.com/join/UYSugZXW).
+
+Or build the app yourself with Xcode:
 
 ```sh
 git clone https://github.com/Lmntrixpy/Hausmeister.git
