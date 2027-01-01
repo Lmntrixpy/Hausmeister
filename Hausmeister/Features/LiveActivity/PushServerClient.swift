@@ -7,18 +7,19 @@ import os
 /// Activities over APNs while the app is closed. The app registers each activity's push
 /// token there; the server authenticates the request with the user's Home Assistant
 /// access token (it asks Home Assistant whether the token is valid), so no extra secret
-/// is needed.
+/// is needed. Each home has its own push server (or none), because a server follows one
+/// Home Assistant.
 nonisolated enum PushServerClient {
-    static let urlKey = "pushServerURL"
+    static func urlKey(_ home: UUID) -> String { EntityActivityUpdater.pushServerKey(home) }
 
     /// Configured server, e.g. `http://homeassistant.local:8787`. Empty: no push server.
-    static var baseURL: URL? {
-        guard let text = UserDefaults.standard.string(forKey: urlKey)?.trimmingCharacters(in: .whitespaces),
+    static func baseURL(_ home: UUID) -> URL? {
+        guard let text = UserDefaults.standard.string(forKey: urlKey(home))?.trimmingCharacters(in: .whitespaces),
               !text.isEmpty, let url = URL(string: text), url.scheme == "http" || url.scheme == "https" else { return nil }
         return url
     }
 
-    static var isConfigured: Bool { baseURL != nil }
+    static func isConfigured(_ home: UUID) -> Bool { baseURL(home) != nil }
 
     /// APNs environment of this build: debug builds use the sandbox.
     static var environment: String {
@@ -58,14 +59,14 @@ nonisolated enum PushServerClient {
         return try JSONDecoder().decode(Health.self, from: data)
     }
 
-    static func register(activityID: String, entityID: String, token: Data) async throws {
+    static func register(home: UUID, activityID: String, entityID: String, token: Data) async throws {
         let body: [String: String] = [
             "activity_id": activityID,
             "entity_id": entityID,
             "push_token": token.map { String(format: "%02x", $0) }.joined(),
             "environment": environment,
         ]
-        _ = try await send("POST", path: "v1/live-activities", body: try JSONEncoder().encode(body))
+        _ = try await send(home, "POST", path: "v1/live-activities", body: try JSONEncoder().encode(body))
     }
 
     struct NotificationDevice: Decodable {
@@ -80,18 +81,18 @@ nonisolated enum PushServerClient {
 
     /// Registers the APNs device token for `notify.mobile_app_*`; the answer goes into the
     /// Mobile App registration (`push_url`, `push_token`).
-    static func registerDevice(deviceID: String, token: Data) async throws -> NotificationDevice {
+    static func registerDevice(home: UUID, deviceID: String, token: Data) async throws -> NotificationDevice {
         let body: [String: String] = [
             "device_id": deviceID,
             "push_token": token.map { String(format: "%02x", $0) }.joined(),
             "environment": environment,
         ]
-        let data = try await send("POST", path: "v1/devices", body: try JSONEncoder().encode(body))
+        let data = try await send(home, "POST", path: "v1/devices", body: try JSONEncoder().encode(body))
         return try JSONDecoder().decode(NotificationDevice.self, from: data)
     }
 
-    static func unregister(activityID: String) async throws {
-        _ = try await send("DELETE", path: "v1/live-activities/\(activityID)", body: nil)
+    static func unregister(home: UUID, activityID: String) async throws {
+        _ = try await send(home, "DELETE", path: "v1/live-activities/\(activityID)", body: nil)
     }
 
     static func activity(_ activityID: String) -> Activity<EntityActivityAttributes>? {
@@ -101,11 +102,11 @@ nonisolated enum PushServerClient {
     /// Registers the activity's push token now and whenever the system rotates it.
     /// Returns when the activity ends (or the task is cancelled).
     static func followPushTokens(activityID: String) async {
-        guard let activity = activity(activityID) else { return }
+        guard let activity = activity(activityID), let home = IntentBackend.home(of: activity.attributes.target) else { return }
         let entityID = activity.attributes.entityID
         for await token in activity.pushTokenUpdates {
             do {
-                try await register(activityID: activityID, entityID: entityID, token: token)
+                try await register(home: home, activityID: activityID, entityID: entityID, token: token)
             } catch {
                 HALog.entities.error("Push registration failed: \(error.localizedDescription, privacy: .public)")
             }
@@ -129,13 +130,14 @@ nonisolated enum PushServerClient {
             group.cancelAll()
             return first
         }
-        guard let token, let entityID = activity(activityID)?.attributes.entityID else { return }
-        try? await register(activityID: activityID, entityID: entityID, token: token)
+        guard let token, let target = activity(activityID)?.attributes.target, let home = IntentBackend.home(of: target) else { return }
+        let entityID = target.id
+        try? await register(home: home, activityID: activityID, entityID: entityID, token: token)
     }
 
-    private static func send(_ method: String, path: String, body: Data?) async throws -> Data {
-        guard let baseURL else { throw ServerError.notConfigured }
-        let session = try await HAExtensionSession.current()
+    private static func send(_ home: UUID, _ method: String, path: String, body: Data?) async throws -> Data {
+        guard let baseURL = baseURL(home) else { throw ServerError.notConfigured }
+        let session = try await HAExtensionSession.home(home)
         let accessToken = try await session.auth.accessToken(forceRefresh: false)
         var request = URLRequest(url: baseURL.appending(path: path))
         request.httpMethod = method

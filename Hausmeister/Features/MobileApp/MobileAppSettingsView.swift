@@ -12,7 +12,7 @@ struct MobileAppSettingsView: View {
     @AppStorage(MobileAppPreferences.locationKey) private var location = false
     @AppStorage(MobileAppPreferences.motionKey) private var motion = false
     @AppStorage(MobileAppPreferences.deviceNameKey) private var deviceName = ""
-    @AppStorage(PushServerClient.urlKey) private var pushServerURL = ""
+    let home: HAServerConfiguration
     @State private var notifications: UNAuthorizationStatus = .notDetermined
     @State private var isRefreshing = false
     @Environment(\.openURL) private var openURL
@@ -27,12 +27,15 @@ struct MobileAppSettingsView: View {
                     TextField(UIDevice.current.name, text: $deviceName)
                         .onSubmit { service.settingsChanged() }
                     LabeledContent("Status") { statusText }
-                    if let updated = service.lastUpdate {
+                    if let updated = service.lastUpdate(home: home.id) {
                         LabeledContent("Zuletzt gesendet") { Text(updated, style: .relative) }
                     }
                 }
             } footer: {
                 Text("Wie die offizielle App: Dieses Gerät erscheint in Home Assistant unter „Mobile App“ mit Sensoren, Standort (Gerätetracker) und dem Benachrichtigungsdienst.")
+                if HAServerStore().homes().count > 1 {
+                    Text("Gilt für alle deine Zuhause: Jedes bekommt Sensoren und, falls eingeschaltet, den Standort. Status und Dienst beziehen sich auf „\(home.name)“.")
+                }
             }
 
             if enabled {
@@ -56,7 +59,7 @@ struct MobileAppSettingsView: View {
                         Label("Erlaubt", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                     }
                     LabeledContent("Bei geschlossener App") {
-                        Text(pushServerURL.isEmpty ? "Push-Server fehlt" : "Über den Push-Server")
+                        Text(!PushServerClient.isConfigured(home.id) ? "Push-Server fehlt" : "Über den Push-Server")
                     }
                 }
 
@@ -95,7 +98,7 @@ struct MobileAppSettingsView: View {
 
                 Section {
                     Button("Neu registrieren", systemImage: "arrow.triangle.2.circlepath") {
-                        Task { await service.reregister() }
+                        Task { await service.reregister(home: home.id) }
                     }
                 } footer: {
                     Text("Falls das Gerät in Home Assistant gelöscht wurde oder nicht mehr reagiert.")
@@ -111,7 +114,7 @@ struct MobileAppSettingsView: View {
     }
 
     @ViewBuilder private var statusText: some View {
-        switch service.status {
+        switch service.status(home: home.id) {
         case .registered: Label("Registriert", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
         case .registering: ProgressView()
         case .disabled: Text("Aus")

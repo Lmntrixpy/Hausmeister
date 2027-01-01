@@ -32,9 +32,9 @@ nonisolated struct DashboardsProvider: AppIntentTimelineProvider {
 
     private func entry(_ configuration: DashboardsWidgetIntent, _ family: WidgetFamily) -> DashboardsEntry {
         let limit = family == .systemSmall ? 2 : family == .systemMedium ? 4 : 8
-        let known = Dictionary(IntentBackend.catalog.dashboards.map { ($0.id, $0) }) { a, _ in a }
-        let chosen = (configuration.dashboards ?? []).map { known[$0.id].map(DashboardAppEntity.init) ?? $0 }
-        let fallback = IntentBackend.catalog.dashboards.map(DashboardAppEntity.init)
+        let chosen = DashboardAppEntity.resolve((configuration.dashboards ?? []).map(\.id))
+        // Nothing chosen: the dashboards of the home that is open in the app.
+        let fallback = HAServerStore().load().map(DashboardAppEntity.all) ?? []
         return DashboardsEntry(date: .now, dashboards: Array((chosen.isEmpty ? fallback : chosen).prefix(limit)))
     }
 }
@@ -50,7 +50,7 @@ struct DashboardsWidgetView: View {
             let columns = family == .systemSmall ? 1 : 2
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
                 ForEach(entry.dashboards, id: \.id) { dashboard in
-                    Link(destination: HADeepLink.dashboard(dashboard.id, view: nil).url) {
+                    Link(destination: dashboard.link) {
                         HStack(spacing: 8) {
                             Image(systemName: dashboard.icon.flatMap(EntityIcon.mdi) ?? "rectangle.grid.2x2")
                                 .font(.subheadline.weight(.semibold))

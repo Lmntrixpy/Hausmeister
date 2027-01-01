@@ -42,6 +42,9 @@ of your key.
 The server updates Live Activities started from then on. The app registers the device for notifications the next time it
 starts.
 
+With several homes in the app, each home needs its own push server, because a server is tied to one Home Assistant. The
+address is set for the home that is open.
+
 If Home Assistant reaches the server at a different address than the app does, for example inside the same Docker network,
 set `PUBLIC_URL`.
 
@@ -63,6 +66,8 @@ notify.mobile_app_iphone ──POST push_url──▶ push server ──APNs (al
   `notify_token`s are rejected. The server sets title, text, sound, badge, group, interruption level and `tag` (collapse
   ID) for APNs and includes the whole message under `hausmeister`. The app's notification service extension builds actions
   and attachments from it. Commands such as `request_location_update` are sent as silent pushes.
+- The app adds `?home=<id>` to the `push_url`. The server passes the value on as `hausmeister.home`, so that the app knows
+  which of its homes a notification belongs to.
 - While the app is connected, Home Assistant delivers notifications directly over the WebSocket connection (“local
   push”), and the push server isn't needed.
 

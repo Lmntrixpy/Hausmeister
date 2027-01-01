@@ -5,6 +5,9 @@ import Foundation
 /// - `hausmeister://dashboard/<url_path>[/<view>]` opens a dashboard (and view).
 /// - `hausmeister://entity/<entity_id>` opens the entity's details.
 /// - `hausmeister://open` just brings the app to the front.
+///
+/// `?home=<id>` names the home; the app switches to it first. Without it the link is meant
+/// for the home that is open.
 public enum HADeepLink: Sendable, Hashable {
     case dashboard(String, view: String?)
     case entity(String)
@@ -27,6 +30,19 @@ public enum HADeepLink: Sendable, Hashable {
         }
         return components.url ?? URL(string: "\(Self.scheme)://open")!
     }
+
+    /// The link into a certain home.
+    public func url(home: UUID?) -> URL {
+        home.map { url.appending(queryItems: [URLQueryItem(name: Self.homeParameter, value: $0.uuidString)]) } ?? url
+    }
+
+    /// The home a link names.
+    public static func home(of url: URL) -> UUID? {
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == homeParameter }?.value.flatMap(UUID.init(uuidString:))
+    }
+
+    private static let homeParameter = "home"
 
     public init?(url: URL) {
         guard url.scheme?.lowercased() == Self.scheme, let host = url.host()?.lowercased() else { return nil }

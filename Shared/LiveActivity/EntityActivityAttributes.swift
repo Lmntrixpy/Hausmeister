@@ -29,9 +29,12 @@ nonisolated struct EntityActivityAttributes: ActivityAttributes {
 
     let entityID: String
     let action: Action
+    /// The entity's home. Missing in activities started by version 2.6 or earlier.
+    let serverID: UUID?
 
+    var target: HAScopedID { HAScopedID(entityID, serverID: serverID) }
     var domain: String { HAEntityID.domain(of: entityID) }
-    var detailsURL: URL { HADeepLink.entity(entityID).url }
+    var detailsURL: URL { HADeepLink.entity(entityID).url(home: serverID) }
 }
 
 nonisolated extension EntityActivityAttributes {

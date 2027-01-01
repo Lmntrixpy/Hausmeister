@@ -31,6 +31,8 @@ The full list of what Hausmeister can do. For a short overview, see the [README]
 - **Offline start:** the dashboard list and configurations are cached. States are deliberately not stored.
 - **Custom sidebar:** hide and reorder dashboards. The default comes from your Home Assistant profile; changes only apply
   in the app.
+- **Several homes:** sign in to several Home Assistant servers and switch between them at the top of the sidebar or in
+  Settings → Home. Widgets, Shortcuts, Live Activities and the watch work with all of them, whichever one is open.
 - **Demo mode:** a simulated home with dashboards, devices and entities, entirely on the device and without a server.
   Start it from the welcome screen, during setup or in Settings → “Start demo mode”. You stay signed in to your own
   server; “End demo” takes you back to it.
@@ -118,6 +120,7 @@ A separate app (watchOS 10+) that takes over the server and sign-in from the iPh
 itself, even without the iPhone nearby.
 
 - **Favourites:** selected and ordered on the iPhone (Settings → This device → Apple Watch).
+- **Several homes:** the watch opens the home open on the iPhone; another one can be chosen on the watch itself.
 - **Controls:** a tap switches devices and runs scripts and scenes, a swipe opens the details.
 - **Details:** brightness, speed, position, volume and target temperature with the Digital Crown, heating modes, covers,
   locks and media controls.
@@ -151,6 +154,7 @@ Like the official app, Hausmeister registers as a device in Home Assistant (Sett
 - **Notifications:** `notify.mobile_app_<device>` with title, subtitle, sound, badge, groups, `tag`, interruption level,
   images, videos and camera images, actions (including text input, event `mobile_app_notification_action`) and links
   (`url`, `entityId:`).
+- **Several homes:** the device is registered in each home, and each one receives the sensors and location.
 - **Commands:** `clear_notification`, `request_location_update`, `command_update_sensors` and `update_widgets`.
 
 Notifications arrive locally over the WebSocket connection, or through the [push server](../PushServer/README.md) when the

@@ -81,22 +81,23 @@ final class NotificationHandler: NSObject {
         guard let notification = NotificationContentBuilder.notification(userInfo: userInfo) else { return }
         switch actionIdentifier {
         case UNNotificationDefaultActionIdentifier:
-            open(HANotification.destination(notification.url))
+            open(HANotification.destination(notification.url), home: notification.home)
         case UNNotificationDismissActionIdentifier:
             break
         default:
             guard let action = notification.actions.first(where: { $0.identifier == actionIdentifier }) else { return }
-            if action.uri != nil { open(HANotification.destination(action.uri)) }
+            if action.uri != nil { open(HANotification.destination(action.uri), home: notification.home) }
             await MobileAppService.shared.fireActionEvent(
-                action.eventData(replyText: replyText, actionData: notification.actionData, tag: notification.tag)
+                action.eventData(replyText: replyText, actionData: notification.actionData, tag: notification.tag),
+                home: notification.home
             )
         }
     }
 
-    private func open(_ destination: HANotification.Destination?) {
+    private func open(_ destination: HANotification.Destination?, home: UUID?) {
         switch destination {
         case .web(let url): UIApplication.shared.open(url)
-        case .deepLink(let link): DeepLinkRouter.shared.open(link)
+        case .deepLink(let link): DeepLinkRouter.shared.open(link, home: home)
         case nil: break
         }
     }

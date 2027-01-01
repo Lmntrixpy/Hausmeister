@@ -4,7 +4,7 @@ import SwiftUI
 /// Settings → Apple Watch: connection state and the favourites the watch shows first.
 struct WatchSettingsView: View {
     private var sync: WatchSync { WatchSync.shared }
-    @State private var catalog = HAWidgetCatalogStore().load() ?? .empty
+    @State private var catalog = HAWidgetCatalogStore.active?.load() ?? .empty
     @State private var picking = false
 
     var body: some View {
@@ -45,6 +45,7 @@ struct WatchSettingsView: View {
                 Text("Favoriten")
             } footer: {
                 Text("Erscheinen auf der Watch zuerst. Tippen schaltet oder führt aus, Wischen öffnet die Details.")
+                if HAServerStore().homes().count > 1 { Text("Jedes Zuhause hat eigene Favoriten.") }
             }
         }
         .navigationTitle("Apple Watch")

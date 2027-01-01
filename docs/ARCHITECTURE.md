@@ -9,7 +9,7 @@ matters.
   - [Foundations (ADR-1 to ADR-10)](#foundations)
   - [Cards, themes and layouts (ADR-11 to ADR-26)](#cards-themes-and-layouts)
   - [App, strategies and system integration (ADR-27 to ADR-38)](#app-strategies-and-system-integration)
-  - [Live Activities, mobile app and Apple Watch (ADR-39 to ADR-41)](#live-activities-mobile-app-and-apple-watch)
+  - [Live Activities, mobile app and Apple Watch (ADR-39 to ADR-42)](#live-activities-mobile-app-and-apple-watch)
 - [Subsystems](#subsystems)
 - [Xcode project](#xcode-project)
 - [Tests](#tests)
@@ -569,7 +569,7 @@ before the notification appears.
   WebSockets outside of audio apps. States are fetched every 10 s (details: 5 s) for the visible entities while the app is
   active; offline it shows “—”.
 - **Setup from the iPhone (`WatchSync` ↔ `WatchModel`, WatchConnectivity):** the application context (`HAWatchContext`,
-  HACore, tested) contains the server, credentials and favourites. As with the official app, the watch gets a copy of the
+  HACore, tested) contains all homes with server, credentials and favourites (ADR-42). As with the official app, the watch gets a copy of the
   refresh token; Home Assistant refresh tokens don't rotate, and both devices refresh independently. The access token is left
   out, otherwise the context would change every 30 minutes. The watch keeps its own tokens as long as the refresh token stays
   the same. If the context has no server (signed out), the watch deletes everything.
@@ -579,7 +579,7 @@ before the notification appears.
   (permanently in the simulator, if the apps are installed with `simctl`); iOS then refuses context and files. The watch
   therefore asks through `sendMessage` and gets the context in the reply. If the watch has no catalogue yet, the reply also
   includes it, LZFSE-compressed, provided it fits into a message (60 KB). The watch asks every time it is opened, so that it
-  also notices a change of server (demo mode); it then deletes the old server's data.
+  also notices changed homes or the demo mode; it then deletes the data of homes that are gone.
 - **Controls:** a tap switches (same rule as the widgets) or runs; locks only open on the watch through the button in the
   details. Controls follow the Digital Crown and send 0.6 s after the last turn. `CardFeatureSupport` decides which controls
   are available, as with the tile features.
@@ -589,7 +589,7 @@ before the notification appears.
   moved by `HAServerStore`, `KeychainStore` and `WatchModel` on first read. The extension fetches values itself over REST,
   every 15 minutes and after each action in the app. In the watch face editor, watchOS offers configurable complications as a
   ready-made selection (`recommendations()`): one per favourite, recalculated when favourites or catalogue change. A tap opens
-  the details through `hausmeister://entity/<id>`.
+  the details through `hausmeister://entity/<id>?home=<home>`.
 - **Switching from complications (watchOS 11+):** circular and rectangular are `Button(intent:)` with
   `ComplicationActionIntent` (runs in the extension, waits 600 ms for the new state, then WidgetKit reloads). The watch app's
   tap rule applies; locks only open the details. The favourites widget is an `AccessoryWidgetGroup` with three buttons. Corner
@@ -600,6 +600,29 @@ before the notification appears.
   (`IntentActions.turn`), “Script or scene” a `ControlWidgetButton`. The selection only offers matching domains, favourites
   first; locks are left out. These are separate, small types instead of the iPhone controls, whose shared code
   (`Shared/Intents`) depends on `ControlCenter` from iOS 18 and on types that don't exist on watchOS.
+
+#### ADR-42: Several homes
+
+- **One open home:** `HAServerStore` keeps the list of signed-in homes and the open one. Only the open home has a `Session`
+  and a WebSocket; switching stops one and starts the other. Dashboards, sidebar, quick actions, Spotlight and favourites
+  belong to the open home. The single server stored up to 2.6 becomes the first home on first read.
+- **Everything outside the app names its home:** widgets, controls, Shortcuts, complications and Live Activities store an
+  `HAScopedID` (`light.desk@<home ID>`). IDs without a home come from before 2.7 and mean the first home. If the home is gone,
+  the result is “signed out”, never the entity of the same name in another home.
+- **Links:** `hausmeister://…?home=<ID>`. `RootView` switches first, then the new session's `MainView` takes the request from
+  `DeepLinkRouter`.
+- **Catalogues:** one file per home (`widget-catalog-<ID>.json`). Only the open home's catalogue is refreshed; the others keep
+  their last version.
+- **Mobile app:** the device is registered in every home, and sensors and location go to all of them. Local push only runs for
+  the open home; the others need their push server. Notifications carry the home ID (`push_url?home=<ID>`, copied by the push
+  server), so that actions and attachments go to the right server.
+- **Push server:** one per home, because each instance is tied to one Home Assistant. Address and tokens are stored per home.
+- **Apple Watch:** the context contains all homes. The watch follows the iPhone when that switches homes; otherwise it keeps
+  the home chosen on the watch.
+- **iCloud:** all homes are synced. Homes from iCloud that aren't on this device are offered when adding one.
+- **Signing in again** to a removed home reuses its ID (a hash of the address is kept), so configured widgets keep working.
+- **Known limit:** if two homes use the same local address, for example `192.168.1.10`, the app may reach the wrong server
+  first, which rejects the token. Giving at least one of them only its external address avoids this.
 
 ## Subsystems
 
@@ -633,7 +656,7 @@ Code: `HACore/Demo`
 - `HAServerStore.setDemoActive` switches `load()` to the demo. Your own server and the keychain stay untouched
   (`loadHome()`); `AppModel.startDemo()`/`endDemo()` switch the session.
 - During the demo, widgets without a selection or with entities from your own home show examples (`DemoExamples`). Your own
-  server's catalogue is kept in `widget-catalog-home.json` in the meantime.
+  homes' catalogues stay untouched, because each home has its own file.
 - The watch runs its own copy of the demo: switching on the watch doesn't change the demo on the iPhone.
 - Names are written as `‹en|de|fr›` in the JSON (`DemoLanguage`).
 

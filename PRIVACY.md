@@ -43,13 +43,14 @@ under iCloud.
 The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons
 of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in
 the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the
-watch.
+watch. This applies to every home you’re signed in to.
 
 ## Home Assistant App
 
 Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then
 sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and
-steps, only to your own server, where they are stored like any Home Assistant integration’s data.
+steps, only to your own server, where they are stored like any Home Assistant integration’s data. If you’re signed in to
+several homes, each of them receives this data.
 
 ## Push server
 

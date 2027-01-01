@@ -14,13 +14,21 @@ nonisolated protocol HACatalogAppEntity: AppEntity where ID == String {
 }
 
 nonisolated extension HACatalogAppEntity {
-    init(_ entity: HAWidgetCatalog.Entity) {
-        self.init(id: entity.id, name: entity.name, icon: entity.icon, area: entity.area)
+    /// `id` is an `HAScopedID`: entity and home.
+    var target: HAScopedID { HAScopedID(id) }
+
+    init(_ found: IntentBackend.HomeEntity) {
+        self.init(id: found.id.text, name: found.entity.name, icon: found.entity.icon, area: found.detail)
     }
 
+    /// The id stays as it was stored, also when it does not name a home yet.
     static func resolve(_ ids: [String]) async -> [Self] {
         let known = Dictionary(await IntentBackend.entities(domains: domains).map { ($0.id, $0) }) { a, _ in a }
-        return ids.map { id in known[id].map(Self.init) ?? Self(id: id, name: id, icon: nil, area: nil) }
+        return ids.map { id in
+            let target = HAScopedID(id)
+            let found = known[HAScopedID(target.id, serverID: IntentBackend.home(of: target))]
+            return Self(id: id, name: found?.entity.name ?? target.id, icon: found?.entity.icon, area: found?.detail)
+        }
     }
 
     static func suggested() async -> [Self] {
@@ -31,18 +39,52 @@ nonisolated extension HACatalogAppEntity {
         let needle = text.trimmingCharacters(in: .whitespaces)
         guard !needle.isEmpty else { return await suggested() }
         return await IntentBackend.entities(domains: domains)
-            .filter { $0.name.localizedStandardContains(needle) || $0.id.localizedStandardContains(needle)
-                || ($0.area?.localizedStandardContains(needle) ?? false) }
+            .filter { $0.entity.name.localizedStandardContains(needle) || $0.entity.id.localizedStandardContains(needle)
+                || ($0.detail?.localizedStandardContains(needle) ?? false) }
             .map(Self.init)
     }
 
     static func representation(name: String, id: String, icon: String?, area: String?) -> DisplayRepresentation {
-        DisplayRepresentation(
+        let entityID = HAScopedID(id).id
+        return DisplayRepresentation(
             title: "\(name)",
-            subtitle: area.map { "\($0)" } ?? "\(id)",
-            image: .init(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: id))
+            subtitle: area.map { "\($0)" } ?? "\(entityID)",
+            image: .init(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: entityID))
         )
     }
+}
+
+/// One of the signed-in homes, for actions without an entity (template, event, …).
+nonisolated struct HomeAppEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Zuhause"
+    static let defaultQuery = HomeQuery()
+
+    let id: String
+    let name: String
+    let address: String?
+
+    init(id: String, name: String, address: String?) {
+        self.id = id
+        self.name = name
+        self.address = address
+    }
+
+    init(_ home: HAServerConfiguration) {
+        self.init(id: home.id.uuidString, name: home.name, address: home.addressText)
+    }
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)", subtitle: address.map { "\($0)" }, image: .init(systemName: "house"))
+    }
+}
+
+nonisolated struct HomeQuery: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [HomeAppEntity] {
+        let known = HAServerStore().homes()
+        return identifiers.compactMap { id in known.first { $0.id.uuidString == id }.map(HomeAppEntity.init) }
+    }
+
+    func suggestedEntities() async throws -> [HomeAppEntity] { IntentBackend.homes.map(HomeAppEntity.init) }
 }
 
 /// Any entity (state queries, entity widgets, open details).
@@ -245,7 +287,7 @@ nonisolated struct CameraQuery: EntityStringQuery {
     func suggestedEntities() async throws -> [CameraAppEntity] { await CameraAppEntity.suggested() }
 }
 
-/// A dashboard (`url_path`; `lovelace` for the default one).
+/// A dashboard of one home (`HAScopedID` of its `url_path`; `lovelace` for the default one).
 nonisolated struct DashboardAppEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Dashboard"
     static let defaultQuery = DashboardQuery()
@@ -253,33 +295,53 @@ nonisolated struct DashboardAppEntity: AppEntity {
     let id: String
     let title: String
     let icon: String?
+    /// The home's name when there are several.
+    let home: String?
 
-    init(id: String, title: String, icon: String?) {
+    init(id: String, title: String, icon: String?, home: String? = nil) {
         self.id = id
         self.title = title
         self.icon = icon
+        self.home = home
     }
 
-    init(_ dashboard: HAWidgetCatalog.Dashboard) {
-        self.init(id: dashboard.id, title: dashboard.title, icon: dashboard.icon)
-    }
+    var target: HAScopedID { HAScopedID(id) }
+
+    /// Opens the dashboard, in its home.
+    var link: URL { HADeepLink.dashboard(target.id, view: nil).url(home: IntentBackend.home(of: target)) }
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(title)", image: .init(systemName: icon.flatMap(EntityIcon.mdi) ?? "rectangle.grid.2x2"))
+        DisplayRepresentation(title: "\(title)", subtitle: home.map { "\($0)" },
+                              image: .init(systemName: icon.flatMap(EntityIcon.mdi) ?? "rectangle.grid.2x2"))
+    }
+
+    static func all(of home: HAServerConfiguration) -> [DashboardAppEntity] {
+        let homes = IntentBackend.homes
+        return IntentBackend.catalog(home: home.id).dashboards.map {
+            DashboardAppEntity(id: HAScopedID($0.id, serverID: home.id).text, title: $0.title, icon: $0.icon,
+                               home: IntentBackend.detail(nil, home: home, among: homes))
+        }
+    }
+
+    /// Current titles and icons for stored ids.
+    static func resolve(_ ids: [String]) -> [DashboardAppEntity] {
+        let known = Dictionary(IntentBackend.homes.flatMap(all).map { ($0.target, $0) }) { a, _ in a }
+        return ids.map { id in
+            let target = HAScopedID(id)
+            let found = known[HAScopedID(target.id, serverID: IntentBackend.home(of: target))]
+            return DashboardAppEntity(id: id, title: found?.title ?? target.id, icon: found?.icon, home: found?.home)
+        }
     }
 }
 
 nonisolated struct DashboardQuery: EntityStringQuery {
-    func entities(for identifiers: [String]) async throws -> [DashboardAppEntity] {
-        let known = Dictionary(IntentBackend.catalog.dashboards.map { ($0.id, $0) }) { a, _ in a }
-        return identifiers.map { id in known[id].map(DashboardAppEntity.init) ?? DashboardAppEntity(id: id, title: id, icon: nil) }
-    }
+    func entities(for identifiers: [String]) async throws -> [DashboardAppEntity] { DashboardAppEntity.resolve(identifiers) }
 
     func entities(matching string: String) async throws -> [DashboardAppEntity] {
-        try await suggestedEntities().filter { string.isEmpty || $0.title.localizedStandardContains(string) }
+        try await suggestedEntities().filter {
+            string.isEmpty || $0.title.localizedStandardContains(string) || ($0.home?.localizedStandardContains(string) ?? false)
+        }
     }
 
-    func suggestedEntities() async throws -> [DashboardAppEntity] {
-        IntentBackend.catalog.dashboards.map(DashboardAppEntity.init)
-    }
+    func suggestedEntities() async throws -> [DashboardAppEntity] { IntentBackend.homes.flatMap(DashboardAppEntity.all) }
 }

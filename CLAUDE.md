@@ -34,7 +34,7 @@ There is no linter. Tests against real data only run with `HAUSMEISTER_FIXTURE` 
 
 ## Architecture
 
-`docs/ARCHITECTURE.md` holds the decision records (ADR-1 to ADR-41) and subsystem notes. Read the relevant one before changing a subsystem, and update it when a decision changes.
+`docs/ARCHITECTURE.md` holds the decision records (ADR-1 to ADR-42) and subsystem notes. Read the relevant one before changing a subsystem, and update it when a decision changes.
 
 **Layers** (`Packages/HausmeisterKit/Sources`):
 `HACore` (auth, REST, WebSocket, entity store, widget catalogue, demo server) ← `HADashboard` (parser, strategies, layout engine, actions; no SwiftUI) ← `HARendering` (SwiftUI cards). `HATerminal` (SSH shell) only depends on `HACore`. Put logic in the lowest layer possible so `swift test` can reach it; the app and extension targets are composition and UI.
@@ -45,7 +45,7 @@ There is no linter. Tests against real data only run with `HAUSMEISTER_FIXTURE` 
 
 **Frontend parity:** layout rules, strategies, tile features, energy math and card sizes are ports of the Home Assistant frontend (TypeScript). When behaviour is unclear, the frontend's code is the reference, not intuition.
 
-**App:** `AppModel` is the composition root and owns one `Session` per signed-in server. Demo mode swaps the server for the in-process `DemoServer`, reached through the fake host `demo.hausmeister.invalid`, so the whole app runs unchanged on top of it. It is the easiest way to try UI changes without a server.
+**App:** `AppModel` is the composition root. It knows all signed-in homes (`HAServerStore`) but owns a `Session` only for the open one. Anything stored outside the app (widgets, Shortcuts, links, notifications) names its home with `HAScopedID` or `?home=`; see ADR-42. Demo mode swaps the server for the in-process `DemoServer`, reached through the fake host `demo.hausmeister.invalid`, so the whole app runs unchanged on top of it. It is the easiest way to try UI changes without a server.
 
 **Extensions have no WebSocket.** Widgets and the watch app read names, icons and state texts from a catalogue the app writes (`HAWidgetCatalog`) and fetch values over REST. App and widgets share the server and credentials through the App Group and keychain; the watch gets its copy through WatchConnectivity. `Shared/` is compiled into both the app and the widget extension.
 

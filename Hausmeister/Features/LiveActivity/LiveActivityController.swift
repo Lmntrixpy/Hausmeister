@@ -36,6 +36,8 @@ final class LiveActivityController {
         reload()
     }
 
+    var usesPushServer: Bool { PushServerClient.isConfigured(client.server.id) }
+
     var areEnabled: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
 
     func isRunning(_ entityID: String) -> Bool { runningIDs.contains(entityID) }
@@ -45,7 +47,7 @@ final class LiveActivityController {
         guard !isRunning(entityID) else { return }
         let content = content(for: entityID)
         do {
-            try EntityActivityUpdater.request(entityID, content: content)
+            try EntityActivityUpdater.request(target(entityID), content: content)
         } catch {
             throw StartError.failed(error.localizedDescription)
         }
@@ -55,13 +57,13 @@ final class LiveActivityController {
     func stop(_ entityID: String) {
         runningIDs.remove(entityID)
         let content = content(for: entityID)
-        Task { await EntityActivityUpdater.end(entityID, content: content) }
+        Task { [target = target(entityID)] in await EntityActivityUpdater.end(target, content: content) }
     }
 
     /// Picks up activities started earlier (previous launch, Shortcuts) and brings them up
     /// to date; called at start, after starting one, and whenever the app becomes active.
     func reload() {
-        let active = EntityActivityUpdater.activeEntities()
+        let active = EntityActivityUpdater.activeEntities(home: client.server.id)
         runningIDs = Set(active.map(\.entityID))
         for (activityID, entityID) in active {
             track(activityID: activityID, entityID: entityID)
@@ -69,10 +71,14 @@ final class LiveActivityController {
         }
     }
 
-    /// Signed out: no activity may keep showing the old server's entities.
-    static func endAll() {
-        Task { await EntityActivityUpdater.end(nil) }
+    /// Signed out of a home (nil: demo started or ended): no activity may keep showing
+    /// entities nobody updates any more.
+    static func endAll(home: UUID? = nil) {
+        Task { await EntityActivityUpdater.endAll(home: home) }
     }
+
+    /// Activities of the other homes keep running; this controller only follows its own.
+    private func target(_ entityID: String) -> HAScopedID { HAScopedID(entityID, serverID: client.server.id) }
 
     // MARK: - Updates
 
@@ -88,7 +94,7 @@ final class LiveActivityController {
 
     private func activityEnded(_ activityID: String, entityID: String) {
         trackingTasks[activityID] = nil
-        if EntityActivityUpdater.activities(for: entityID).isEmpty { runningIDs.remove(entityID) }
+        if EntityActivityUpdater.activities(for: target(entityID)).isEmpty { runningIDs.remove(entityID) }
     }
 
     /// Follows the entity's state in the store; re-registers after every change.
@@ -118,7 +124,7 @@ final class LiveActivityController {
         // Without a snapshot the store knows nothing yet; keep the last value.
         guard client.entities.hasSnapshot else { return }
         let content = content(for: entityID)
-        Task { await EntityActivityUpdater.update(entityID, content: content) }
+        Task { [target = target(entityID)] in await EntityActivityUpdater.update(target, content: content) }
     }
 
     private func content(for entityID: String) -> EntityActivityAttributes.ContentState {
@@ -133,12 +139,13 @@ nonisolated enum EntityActivityTracking {
     /// unregisters it. Returns when the activity is no longer active.
     static func follow(activityID: String) async {
         guard let activity = Activity<EntityActivityAttributes>.activities.first(where: { $0.id == activityID }) else { return }
-        let push = PushServerClient.isConfigured
+        let home = IntentBackend.home(of: activity.attributes.target)
+        let push = home.map(PushServerClient.isConfigured) ?? false
         let tokens: Task<Void, Never>? = push ? Task { await PushServerClient.followPushTokens(activityID: activityID) } : nil
         if activity.activityState == .active {
             for await state in activity.activityStateUpdates where state != .active { break }
         }
         tokens?.cancel()
-        if push { try? await PushServerClient.unregister(activityID: activityID) }
+        if push, let home { try? await PushServerClient.unregister(home: home, activityID: activityID) }
     }
 }

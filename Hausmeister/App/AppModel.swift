@@ -5,7 +5,7 @@ import HATerminal
 import Observation
 
 /// Composition root: creates and owns the per-server object graph and decides whether
-/// onboarding or the main UI is shown.
+/// onboarding or the main UI is shown. Of several homes only the open one has a session.
 @MainActor
 @Observable
 final class AppModel {
@@ -39,15 +39,16 @@ final class AppModel {
             client.start()
             dashboards.startSynchronization()
             // Local push: notifications over this connection while the app runs.
-            MobileAppService.shared.attach(client.connection)
-            // Apple Watch: server and sign-in for its own REST access.
-            WatchSync.shared.signedIn(server: client.server)
+            MobileAppService.shared.attach(client.connection, server: client.server)
+            // Apple Watch: servers and sign-ins for its own REST access.
+            WatchSync.shared.update()
         }
 
         func stop() {
             dashboards.stopSynchronization()
             client.stop()
             terminal.session.disconnect()
+            MobileAppService.shared.detach()
         }
     }
 
@@ -57,6 +58,8 @@ final class AppModel {
     }
 
     private(set) var phase: Phase
+    /// The user's homes, in the order they were added (without the demo).
+    private(set) var homes: [HAServerConfiguration]
     let dependencies: HomeAssistantClient.Dependencies
     private let serverStore: HAServerStore
     private let networkMonitor = NetworkMonitor()
@@ -64,14 +67,11 @@ final class AppModel {
     init(dependencies: HomeAssistantClient.Dependencies = .init(), serverStore: HAServerStore = HAServerStore()) {
         self.dependencies = dependencies
         self.serverStore = serverStore
-        defer { CloudSync.shared.onPull = { [weak self] in self?.applyPulled($0) } }
-        if let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil {
-            let session = Session(server: server, dependencies: dependencies)
-            phase = .signedIn(session)
-            session.start()
-        } else {
-            phase = .onboarding(existing: serverStore.load())
-        }
+        Self.adoptSingleHome(serverStore)
+        homes = serverStore.homes()
+        phase = .onboarding(existing: serverStore.load())
+        openStoredServer()
+        CloudSync.shared.onPull = { [weak self] in self?.applyPulled($0) }
         networkMonitor.start { [weak self] in
             Task { @MainActor in self?.session?.client.resume() }
         }
@@ -80,6 +80,46 @@ final class AppModel {
     var session: Session? {
         if case .signedIn(let session) = phase { return session }
         return nil
+    }
+
+    /// The home on screen, also when it only shows its login.
+    var openHomeID: UUID? {
+        switch phase {
+        case .signedIn(let session): session.serverID
+        case .onboarding(let existing): existing?.id
+        }
+    }
+
+    /// Up to version 2.6 there was one home; its catalogue and push server had no id.
+    static func adoptSingleHome(_ store: HAServerStore = HAServerStore()) {
+        guard let first = store.homes().first else { return }
+        HAWidgetCatalogStore(serverID: first.id).adoptLegacyFile()
+        MobileAppPreferences.adoptSingleHomeValues(home: first.id)
+    }
+
+    // MARK: - Homes
+
+    /// Shows another of the user's homes. Also leaves the demo.
+    func open(home id: UUID) {
+        guard id != openHomeID, homes.contains(where: { $0.id == id }) else { return }
+        serverStore.activate(id)
+        guard !serverStore.isDemoActive else { return switchServer(demo: false) }
+        session?.stop()
+        openStoredServer()
+        WidgetSync.homeChanged()
+    }
+
+    /// Takes over the name set in Home Assistant, so homes can be told apart while closed.
+    func rename(home id: UUID, to name: String) {
+        guard !name.isEmpty, var server = serverStore.home(id), server.name != name else { return }
+        server.name = name
+        serverStore.save(server)
+        homes = serverStore.homes()
+        WatchSync.shared.update()
+    }
+
+    private func hasCredentials(_ server: HAServerConfiguration) -> Bool {
+        (try? dependencies.credentialStore.load(serverID: server.id)) != nil
     }
 
     // MARK: - Demo
@@ -104,41 +144,32 @@ final class AppModel {
 
     private func switchServer(demo: Bool) {
         session?.stop()
-        // Widgets, Spotlight and Live Activities of the other server's entities.
-        if demo { HAWidgetCatalogStore().setAside() }
-        WidgetSync.signedOut()
         serverStore.setDemoActive(demo)
-        if !demo {
-            HAWidgetCatalogStore().restore()
-            WidgetSync.reloadExtensions()
-        }
+        HAWidgetCatalogStore(serverID: HAServerConfiguration.demo.id).delete()
+        LiveActivityController.endAll()
+        WidgetSync.homeChanged()
         Task {
             // Every demo starts from the original home.
             await DemoServer.shared.reset()
-            MobileAppService.shared.signedIn()
-            if let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil {
-                let session = Session(server: server, dependencies: dependencies)
-                phase = .signedIn(session)
-                session.start()
-            } else {
-                WatchSync.shared.signedOut()
-                phase = .onboarding(existing: serverStore.load())
-            }
+            if let server = serverStore.load() { MobileAppService.shared.signedIn(home: server.id) }
+            openStoredServer()
+            if session == nil { WatchSync.shared.update() }
         }
     }
 
+    /// Signs in to a new home, or again to a stored one, and opens it.
     func completeLogin(server: HAServerConfiguration, credentials: HACredentials) throws {
         try dependencies.credentialStore.save(credentials, serverID: server.id)
         serverStore.save(server)
+        serverStore.activate(server.id)
         session?.stop()
         CloudSync.shared.addressEntered(server)
         // Before the session exists, so it starts with the settings from iCloud.
         CloudSync.shared.sync()
-        let server = serverStore.loadHome() ?? server
-        MobileAppService.shared.signedIn()
-        let session = Session(server: server, dependencies: dependencies)
-        phase = .signedIn(session)
-        session.start()
+        homes = serverStore.homes()
+        MobileAppService.shared.signedIn(home: server.id)
+        openStoredServer()
+        WidgetSync.homeChanged()
     }
 
     /// Credentials were rejected: keep the server, ask for a new login.
@@ -147,7 +178,8 @@ final class AppModel {
         session.stop()
         // Another device may have signed in again already.
         phase = .onboarding(existing: session.client.server)
-        if CloudSync.shared.sync().contains(where: { $0.hasSuffix(".login") }) { openStoredServer() }
+        let login = CloudSync.shared.key("login", of: session.client.server)
+        if CloudSync.shared.sync().contains(login) { openStoredServer() }
     }
 
     // MARK: - iCloud
@@ -159,53 +191,65 @@ final class AppModel {
         try completeLogin(server: home.server, credentials: credentials)
     }
 
-    /// Starts a session when server and credentials are stored.
+    /// Starts a session for the active home, or asks for its login when there is none.
     private func openStoredServer() {
-        guard let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil else { return }
+        guard let server = serverStore.load(), hasCredentials(server) else {
+            phase = .onboarding(existing: serverStore.load())
+            return
+        }
         let session = Session(server: server, dependencies: dependencies)
         phase = .signedIn(session)
         session.start()
     }
 
     private func applyPulled(_ keys: Set<String>) {
-        func pulled(_ name: String) -> Bool { keys.contains { $0.hasSuffix(name) } }
+        homes = serverStore.homes()
+        if keys.contains(where: { $0.hasSuffix(".pushServer") }) { MobileAppService.shared.settingsChanged() }
+        // Also for homes that are not open.
+        if keys.contains(where: { key in [".login", ".server", ".watchFavorites"].contains { key.hasSuffix($0) } }) {
+            WatchSync.shared.update()
+        }
         guard let session else { return }
-        if pulled(".login") || pulled(".server") {
+        func pulled(_ name: String) -> Bool { keys.contains(CloudSync.shared.key(name, of: session.client.server)) }
+        if pulled("login") || pulled("server") {
             // A new session reads everything else as well.
             session.stop()
-            phase = .onboarding(existing: serverStore.load())
             openStoredServer()
-            if self.session == nil {
-                // Signed out on all devices.
-                WidgetSync.signedOut()
-                WatchSync.shared.signedOut()
-            }
+            // Signed out on all devices.
+            if self.session == nil { WidgetSync.homeRemoved(session.serverID) }
             return
         }
-        if pulled(".sidebar") { session.dashboards.localSidebar = SidebarPreferences.load(serverID: session.serverID) }
-        if pulled(".quickActions") { QuickActionManager.apply(serverID: session.serverID) }
-        if pulled(".watchFavorites") { WatchSync.shared.favoritesPulled() }
-        if pulled("app.pushServer") { MobileAppService.shared.settingsChanged() }
+        if pulled("sidebar") { session.dashboards.localSidebar = SidebarPreferences.load(serverID: session.serverID) }
+        if pulled("quickActions") { QuickActionManager.apply(serverID: session.serverID) }
     }
 
+    /// Signs out of a home and removes it. If it was open, the next one opens, or the login.
     /// - Parameter everywhere: also ends the sign-in shared through iCloud. Otherwise the
     ///   token stays valid for the other devices.
-    func signOut(everywhere: Bool = true) async {
-        guard let session else { return }
-        let server = session.client.server
+    func signOut(_ server: HAServerConfiguration, everywhere: Bool = true) async {
         let isShared = CloudSync.shared.isLoginShared(server)
-        session.dashboards.stopSynchronization()
-        session.terminal.session.disconnect()
-        await session.client.signOut(revoke: everywhere || !isShared)
+        let revoke = everywhere || !isShared
+        let isOpen = openHomeID == server.id
+        if let session, session.serverID == server.id {
+            session.dashboards.stopSynchronization()
+            session.terminal.session.disconnect()
+            MobileAppService.shared.detach()
+            await session.client.signOut(revoke: revoke)
+        } else {
+            await HAExtensionSession(server: server, credentialStore: dependencies.credentialStore, transport: dependencies.httpTransport)
+                .auth.signOut(revoke: revoke)
+        }
         if everywhere, isShared { CloudSync.shared.deleteLogin(server) }
         CloudSync.shared.signedOut(server)
         // The shell's password and key belong to this server.
-        SSHSecrets(serverID: session.serverID).clear()
-        serverStore.clear()
-        WidgetSync.signedOut()
-        WatchSync.shared.signedOut()
-        MobileAppService.shared.signedOut()
-        phase = .onboarding(existing: nil)
+        SSHSecrets(serverID: server.id).clear()
+        serverStore.remove(server.id)
+        homes = serverStore.homes()
+        MobileAppService.shared.signedOut(home: server.id)
+        WatchSync.shared.forget(home: server.id)
+        WidgetSync.homeRemoved(server.id)
+        if isOpen { openStoredServer() }
+        WatchSync.shared.update()
     }
 
     func sceneBecameActive() {

@@ -10,18 +10,37 @@ import Observation
 final class DeepLinkRouter {
     static let shared = DeepLinkRouter()
 
-    /// The link the UI has not handled yet.
-    var pending: HADeepLink?
+    enum Request: Equatable {
+        case open(HADeepLink)
+        /// A script / scene / automation to run, from a Home Screen quick action.
+        /// Deliberately not reachable through the URL scheme.
+        case run(String)
+    }
 
-    /// A script / scene / automation to run, from a Home Screen quick action. Deliberately
-    /// not reachable through the URL scheme.
-    var pendingRun: String?
+    struct Pending: Equatable {
+        let request: Request
+        /// The home it is meant for; the app switches there first. nil: the open one.
+        let home: UUID?
+    }
 
-    func open(_ link: HADeepLink) { pending = link }
+    /// What the UI has not handled yet.
+    private(set) var pending: Pending?
 
-    func run(_ entityID: String) { pendingRun = entityID }
+    func open(_ link: HADeepLink, home: UUID? = nil) { pending = Pending(request: .open(link), home: home) }
+
+    func run(_ entityID: String, home: UUID?) { pending = Pending(request: .run(entityID), home: home) }
 
     func handle(_ url: URL) {
-        if let link = HADeepLink(url: url) { pending = link }
+        if let link = HADeepLink(url: url) { open(link, home: HADeepLink.home(of: url)) }
     }
+
+    /// The pending request if it is meant for this home; it then counts as handled.
+    func take(for home: UUID) -> Request? {
+        guard let pending, pending.home == nil || pending.home == home else { return nil }
+        self.pending = nil
+        return pending.request
+    }
+
+    /// The home was removed: the request must not reach another one.
+    func discard() { pending = nil }
 }

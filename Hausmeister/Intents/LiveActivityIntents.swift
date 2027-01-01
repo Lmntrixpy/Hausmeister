@@ -17,15 +17,15 @@ struct StartEntityActivityIntent: LiveActivityIntent {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             throw LiveActivityController.StartError.disabled
         }
-        let entityID = entity.id
-        if !EntityActivityUpdater.activities(for: entityID).isEmpty {
-            try await EntityActivityUpdater.refresh(entityID)
+        let target = entity.target
+        if !EntityActivityUpdater.activities(for: target).isEmpty {
+            try await EntityActivityUpdater.refresh(target)
             return .result()
         }
-        let state = try await IntentBackend.state(entityID)
-        let activityID = try EntityActivityUpdater.request(entityID, content: EntityActivityAttributes.ContentState(state))
+        let state = try await IntentBackend.state(target)
+        let activityID = try EntityActivityUpdater.request(target, content: EntityActivityAttributes.ContentState(state))
         // The app may be suspended right after the Shortcut: register the token now.
-        if PushServerClient.isConfigured { await PushServerClient.registerFirstToken(activityID: activityID) }
+        if EntityActivityUpdater.usesPush(home: IntentBackend.home(of: target)) { await PushServerClient.registerFirstToken(activityID: activityID) }
         return .result()
     }
 }
@@ -41,7 +41,7 @@ struct EndEntityActivityIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        await EntityActivityUpdater.end(entity?.id)
+        if let entity { await EntityActivityUpdater.end(entity.target) } else { await EntityActivityUpdater.endAll() }
         return .result()
     }
 }

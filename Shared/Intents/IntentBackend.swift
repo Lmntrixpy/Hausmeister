@@ -4,46 +4,95 @@ import HACore
 import HADashboard
 import WidgetKit
 
-/// What App Intents, widgets and controls share: the stored server, the catalogue the app
+/// What App Intents, widgets and controls share: the stored homes, the catalogues the app
 /// wrote, and service calls over REST. Runs in the app as well as in the widget extension.
+///
+/// Configured entities name their home (`HAScopedID`), so a widget keeps showing it whichever
+/// home is open in the app. During the demo everything refers to the demo.
 nonisolated enum IntentBackend {
-    static func session() async throws -> HAExtensionSession {
+    /// The session for a home; nil is the one open in the app.
+    static func session(home: UUID? = nil) async throws -> HAExtensionSession {
         do {
-            return try await HAExtensionSession.current()
+            guard let home else { return try await HAExtensionSession.current() }
+            return try await HAExtensionSession.home(home)
         } catch {
             throw IntentError.notSignedIn
         }
     }
 
-    static var catalog: HAWidgetCatalog { HAWidgetCatalogStore().load() ?? .empty }
-
-    /// Catalogue entities of some domains; falls back to the server when the app has not
-    /// written a catalogue yet (first launch after an update).
-    static func entities(domains: Set<String>?) async -> [HAWidgetCatalog.Entity] {
-        let catalog = catalog
-        if !catalog.entities.isEmpty { return catalog.entities(domains: domains) }
-        guard let session = try? await session(), let states = try? await session.rest.states() else { return [] }
-        let fallback = HAWidgetCatalog.make(states: states, registry: .empty, translations: .empty, dashboards: [])
-        return fallback.entities(domains: domains)
+    static func session(for target: HAScopedID) async throws -> HAExtensionSession {
+        do { return try await HAExtensionSession.home(target.serverID) } catch { throw IntentError.notSignedIn }
     }
 
-    static func state(_ entityID: String) async throws -> HAEntityState {
-        let session = try await session()
-        guard let state = try await mapErrors({ try await session.rest.state(entityID: entityID) }) else {
-            throw IntentError.entityNotFound(entityID)
+    /// The home a configured entity or dashboard belongs to.
+    static func home(of target: HAScopedID) -> UUID? { HAServerStore().server(for: target.serverID)?.id }
+
+    static func catalog(home: UUID?) -> HAWidgetCatalog {
+        home.flatMap { HAWidgetCatalogStore(serverID: $0).load() } ?? .empty
+    }
+
+    static func catalog(for target: HAScopedID) -> HAWidgetCatalog { catalog(home: home(of: target)) }
+
+    /// The homes to choose from: all of them, or only the demo while it runs.
+    static var homes: [HAServerConfiguration] {
+        let store = HAServerStore()
+        return store.isDemoActive ? [.demo] : store.homes()
+    }
+
+    /// A catalogue entity with the home it belongs to.
+    struct HomeEntity {
+        let entity: HAWidgetCatalog.Entity
+        let home: HAServerConfiguration
+        /// Area, plus the home's name when there are several.
+        let detail: String?
+
+        var id: HAScopedID { HAScopedID(entity.id, serverID: home.id) }
+    }
+
+    /// Entities of all homes in some domains; falls back to the server when the app has not
+    /// written a catalogue yet (first launch after an update).
+    static func entities(domains: Set<String>?) async -> [HomeEntity] {
+        let homes = homes
+        var result: [HomeEntity] = []
+        for home in homes {
+            var catalog = catalog(home: home.id)
+            if catalog.entities.isEmpty {
+                guard let session = try? await session(home: home.id), let states = try? await session.rest.states() else { continue }
+                catalog = HAWidgetCatalog.make(states: states, registry: .empty, translations: .empty, dashboards: [])
+            }
+            result += catalog.entities(domains: domains).map {
+                HomeEntity(entity: $0, home: home, detail: detail($0.area, home: home, among: homes))
+            }
+        }
+        return result
+    }
+
+    static func detail(_ text: String?, home: HAServerConfiguration, among homes: [HAServerConfiguration]) -> String? {
+        guard homes.count > 1 else { return text }
+        return [text, home.name].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func state(_ target: HAScopedID) async throws -> HAEntityState {
+        let session = try await session(for: target)
+        guard let state = try await mapErrors({ try await session.rest.state(entityID: target.id) }) else {
+            throw IntentError.entityNotFound(target.id)
         }
         return state
     }
 
-    /// Calls a service and refreshes widgets and controls once Home Assistant applied it.
-    static func call(_ call: HAServiceCall) async throws {
-        let session = try await session()
+    /// Calls a service in the target's home and refreshes widgets and controls once Home
+    /// Assistant applied it.
+    static func call(_ call: HAServiceCall, for target: HAScopedID) async throws {
+        try await self.call(call, session: session(for: target))
+    }
+
+    static func call(_ call: HAServiceCall, session: HAExtensionSession) async throws {
         _ = try await mapErrors { try await session.rest.callService(call) }
         await refreshAfterAction()
     }
 
     /// State text as the app shows it (translations and precision from the catalogue).
-    static func displayState(_ state: HAEntityState, catalog: HAWidgetCatalog = catalog) -> String {
+    static func displayState(_ state: HAEntityState, catalog: HAWidgetCatalog) -> String {
         catalog.stateTranslations.displayState(state, precision: catalog.entity(state.entityID)?.precision)
     }
 

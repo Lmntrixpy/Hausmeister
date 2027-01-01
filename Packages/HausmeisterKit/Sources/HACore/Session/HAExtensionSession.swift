@@ -26,11 +26,21 @@ public final class HAExtensionSession: Sendable {
         }
     }
 
-    /// The session for the signed-in server, or `HAError.notAuthenticated` when the app has
-    /// no server or no credentials (not set up yet, or signed out).
+    /// The session for the server in use (the active home or the demo), or
+    /// `HAError.notAuthenticated` when there is none or it has no credentials.
     public static func current(serverStore: HAServerStore = HAServerStore(),
                                credentialStore: CredentialStore = CredentialStore()) async throws -> HAExtensionSession {
-        guard let server = serverStore.load() else { throw HAError.notAuthenticated }
+        try await open(serverStore.load(), credentialStore: credentialStore)
+    }
+
+    /// The session for the home of a configured entity (`HAServerStore.server(for:)`).
+    public static func home(_ id: UUID?, serverStore: HAServerStore = HAServerStore(),
+                            credentialStore: CredentialStore = CredentialStore()) async throws -> HAExtensionSession {
+        try await open(serverStore.server(for: id), credentialStore: credentialStore)
+    }
+
+    private static func open(_ server: HAServerConfiguration?, credentialStore: CredentialStore) async throws -> HAExtensionSession {
+        guard let server else { throw HAError.notAuthenticated }
         let session = HAExtensionSession(server: server, credentialStore: credentialStore)
         guard await session.auth.hasCredentials else { throw HAError.notAuthenticated }
         return session

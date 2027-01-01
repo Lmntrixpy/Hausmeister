@@ -44,6 +44,7 @@ struct HausmeisterWatchWidgets26: WidgetBundle {
 nonisolated struct ComplicationItem: Hashable {
     enum Kind: Hashable { case switchable, runnable, display }
 
+    /// `HAScopedID`: entity and home.
     let id: String
     let name: String
     let symbol: String
@@ -54,7 +55,10 @@ nonisolated struct ComplicationItem: Hashable {
     /// Current state, so the intent picks the right service (`IntentActions.toggle`).
     let state: String?
 
-    var url: URL { HADeepLink.entity(id).url }
+    var url: URL {
+        let target = HAScopedID(id)
+        return HADeepLink.entity(target.id).url(home: ComplicationData.home(of: target))
+    }
 
     /// What a tap does on watchOS 11+, or nil when it only opens the details.
     var intent: ComplicationActionIntent? {
@@ -68,7 +72,6 @@ nonisolated enum ComplicationStatus: Hashable {
 }
 
 nonisolated enum ComplicationData {
-    static let favoritesKey = "Hausmeister.watchFavorites"
     /// Domains whose "active" state is just "has a value": shown untinted.
     static let neutralDomains: Set<String> = ["sensor", "weather", "sun", "number", "input_number", "input_select", "select",
                                               "input_text", "text", "event", "button", "input_button", "scene"]
@@ -85,28 +88,61 @@ nonisolated enum ComplicationData {
         return .display
     }
 
-    static var catalog: HAWidgetCatalog { HAWidgetCatalogStore().load() ?? .empty }
-    static var favorites: [String] { HASharedContainer.defaults.stringArray(forKey: favoritesKey) ?? [] }
+    static func home(of target: HAScopedID) -> UUID? { HAServerStore().server(for: target.serverID)?.id }
 
-    static func load(_ ids: [String]) async -> (items: [ComplicationItem], status: ComplicationStatus) {
-        let catalog = catalog
-        guard !ids.isEmpty else { return ([], .ok) }
-        guard let session = try? await HAExtensionSession.current() else {
-            return (ids.map { item($0, state: nil, catalog: catalog) }, .notSignedIn)
+    static func entry(_ target: HAScopedID) -> HAWidgetCatalog.Entity? { catalog(home(of: target)).entity(target.id) }
+
+    static func catalog(_ home: UUID?) -> HAWidgetCatalog {
+        home.flatMap { HAWidgetCatalogStore(serverID: $0).load() } ?? .empty
+    }
+
+    /// Favourites of the home open on the watch.
+    static var favorites: [HAScopedID] {
+        guard let home = HAServerStore().load()?.id else { return [] }
+        return HAWatchFavorites.load(home: home).map { HAScopedID($0, serverID: home) }
+    }
+
+    /// Everything to choose from: the open home first, favourites first, then by name.
+    static func choices(domains: Set<String>?, matching text: String = "") -> [(target: HAScopedID, entity: HAWidgetCatalog.Entity, detail: String?)] {
+        let store = HAServerStore()
+        let open = store.load()?.id
+        let homes = store.homes().filter { $0.id == open } + store.homes().filter { $0.id != open }
+        let favorites = favorites
+        let needle = text.trimmingCharacters(in: .whitespaces)
+        return homes.flatMap { home in
+            var all = catalog(home.id).entities(domains: domains).map { (HAScopedID($0.id, serverID: home.id), $0) }
+            all.sort { (favorites.firstIndex(of: $0.0) ?? .max) < (favorites.firstIndex(of: $1.0) ?? .max) }
+            return all.map { target, entity in
+                (target, entity, homes.count > 1 ? [entity.area, home.name].compactMap { $0 }.joined(separator: " · ") : entity.area)
+            }
         }
-        do {
-            let states = try await session.states(ids)
-            return (ids.map { item($0, state: states[$0], catalog: catalog) }, .ok)
-        } catch {
-            return (ids.map { item($0, state: nil, catalog: catalog) }, .offline)
+        .filter { _, entity, detail in
+            needle.isEmpty || entity.name.localizedStandardContains(needle) || entity.id.localizedStandardContains(needle)
+                || (detail?.localizedStandardContains(needle) ?? false)
         }
     }
 
-    static func item(_ id: String, state: HAEntityState?, catalog: HAWidgetCatalog) -> ComplicationItem {
+    /// Entities of one home (a complication has one; the favourites belong to the open home).
+    static func load(_ targets: [HAScopedID]) async -> (items: [ComplicationItem], status: ComplicationStatus) {
+        guard let first = targets.first else { return ([], .ok) }
+        let catalog = catalog(home(of: first))
+        guard let session = try? await HAExtensionSession.home(first.serverID) else {
+            return (targets.map { item($0, state: nil, catalog: catalog) }, .notSignedIn)
+        }
+        do {
+            let states = try await session.states(targets.map(\.id))
+            return (targets.map { item($0, state: states[$0.id], catalog: catalog) }, .ok)
+        } catch {
+            return (targets.map { item($0, state: nil, catalog: catalog) }, .offline)
+        }
+    }
+
+    static func item(_ target: HAScopedID, state: HAEntityState?, catalog: HAWidgetCatalog) -> ComplicationItem {
+        let id = target.id
         let entry = catalog.entity(id)
         let domain = HAEntityID.domain(of: id)
         return ComplicationItem(
-            id: id,
+            id: target.text,
             name: entry?.name ?? state?.friendlyName ?? id,
             symbol: EntityIcon.symbol(icon: entry?.icon, state: state, entityID: id),
             stateText: state.map { catalog.stateTranslations.displayState($0, precision: entry?.precision) } ?? "—",
@@ -143,9 +179,10 @@ struct ComplicationActionIntent: nonisolated AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        try await WatchActions.call(ComplicationData.kind(of: entityID) == .runnable
-            ? IntentActions.run(entityID)
-            : IntentActions.toggle(entityID, currentState: currentState))
+        let target = HAScopedID(entityID)
+        try await WatchActions.call(ComplicationData.kind(of: target.id) == .runnable
+            ? IntentActions.run(target.id)
+            : IntentActions.toggle(target.id, currentState: currentState), for: target)
         return .result()
     }
 }
@@ -169,37 +206,31 @@ nonisolated struct WatchEntityAppEntity: AppEntity {
         self.area = area
     }
 
-    init(_ entity: HAWidgetCatalog.Entity) {
-        self.init(id: entity.id, name: entity.name, icon: entity.icon, area: entity.area)
+    var displayRepresentation: DisplayRepresentation {
+        let entityID = HAScopedID(id).id
+        return DisplayRepresentation(title: "\(name)", subtitle: "\(area ?? entityID)",
+                                     image: .init(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: entityID)))
     }
 
-    var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)", subtitle: "\(area ?? id)",
-                              image: .init(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: id)))
+    static func choices(matching text: String = "") -> [WatchEntityAppEntity] {
+        ComplicationData.choices(domains: nil, matching: text).map {
+            WatchEntityAppEntity(id: $0.target.text, name: $0.entity.name, icon: $0.entity.icon, area: $0.detail)
+        }
     }
 }
 
 nonisolated struct WatchEntityQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [WatchEntityAppEntity] {
-        let catalog = ComplicationData.catalog
-        return identifiers.map { id in
-            catalog.entity(id).map(WatchEntityAppEntity.init) ?? WatchEntityAppEntity(id: id, name: id, icon: nil, area: nil)
+        identifiers.map { id in
+            let target = HAScopedID(id), entry = ComplicationData.entry(target)
+            return WatchEntityAppEntity(id: id, name: entry?.name ?? target.id, icon: entry?.icon, area: entry?.area)
         }
     }
 
-    func entities(matching string: String) async throws -> [WatchEntityAppEntity] {
-        ComplicationData.catalog.entities(domains: nil)
-            .filter { $0.name.localizedStandardContains(string) || $0.id.localizedStandardContains(string) }
-            .map(WatchEntityAppEntity.init)
-    }
+    func entities(matching string: String) async throws -> [WatchEntityAppEntity] { WatchEntityAppEntity.choices(matching: string) }
 
     /// Favourites first, then everything else.
-    func suggestedEntities() async throws -> [WatchEntityAppEntity] {
-        let catalog = ComplicationData.catalog
-        let favorites = ComplicationData.favorites
-        let rest = catalog.entities(domains: nil).filter { !favorites.contains($0.id) }
-        return (favorites.compactMap(catalog.entity) + rest).map(WatchEntityAppEntity.init)
-    }
+    func suggestedEntities() async throws -> [WatchEntityAppEntity] { WatchEntityAppEntity.choices() }
 }
 
 // MARK: - Entity complication
@@ -239,20 +270,20 @@ nonisolated struct EntityComplicationProvider: AppIntentTimelineProvider {
 
     /// watchOS offers configurable complications as ready-made choices: one per favourite.
     func recommendations() -> [AppIntentRecommendation<EntityComplicationIntent>] {
-        let catalog = ComplicationData.catalog
-        return ComplicationData.favorites.compactMap(catalog.entity).map { entity in
-            AppIntentRecommendation(intent: EntityComplicationIntent(entity: WatchEntityAppEntity(entity)),
-                                    description: Text(entity.name))
+        ComplicationData.favorites.compactMap { target in
+            guard let entity = ComplicationData.entry(target) else { return nil }
+            let choice = WatchEntityAppEntity(id: target.text, name: entity.name, icon: entity.icon, area: entity.area)
+            return AppIntentRecommendation(intent: EntityComplicationIntent(entity: choice), description: Text(entity.name))
         }
     }
 
     private func entry(for configuration: EntityComplicationIntent) async -> EntityEntry {
         var configured = configuration.entity?.id
         if HAServerStore().load()?.isDemo == true {
-            configured = DemoExamples.resolve(configured.map { [$0] } ?? [], examples: DemoExamples.entities).first
+            configured = DemoExamples.resolve(configured.map { [HAScopedID($0).id] } ?? [], examples: DemoExamples.entities).first
         }
         guard let id = configured else { return EntityEntry(date: .now, item: nil, status: .ok) }
-        let result = await ComplicationData.load([id])
+        let result = await ComplicationData.load([HAScopedID(id)])
         return EntityEntry(date: .now, item: result.items.first, status: result.status)
     }
 }

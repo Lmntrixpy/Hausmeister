@@ -27,8 +27,11 @@ def _string(value: Any) -> str | None:
     return str(value)
 
 
-def apns_notification(body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
-    """APNs payload and extra headers (`apns-push-type`, `apns-priority`, collapse id)."""
+def apns_notification(body: dict[str, Any], home: str | None = None) -> tuple[dict[str, Any], dict[str, str]]:
+    """APNs payload and extra headers (`apns-push-type`, `apns-priority`, collapse id).
+
+    `home` is the app's id of the home that sent the notification (from the `push_url`).
+    """
     message = _string(body.get("message")) or ""
     title = _string(body.get("title"))
     data = body.get("data") if isinstance(body.get("data"), dict) else {}
@@ -36,6 +39,8 @@ def apns_notification(body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, s
     original = {"message": message, "data": data}
     if title:
         original["title"] = title
+    if home:
+        original["home"] = home
 
     if message in COMMANDS:
         payload = {"aps": {"content-available": 1}, "hausmeister": original}
@@ -78,5 +83,5 @@ def apns_notification(body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, s
                                      "entity_id", "action_data") if k in data}
         payload["hausmeister"] = {**original, "data": slim}
         if len(json.dumps(payload, separators=(",", ":")).encode()) > MAX_PAYLOAD:
-            payload["hausmeister"] = {"message": message}
+            payload["hausmeister"] = {"message": message, **({"home": home} if home else {})}
     return payload, headers

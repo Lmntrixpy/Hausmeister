@@ -19,30 +19,23 @@ nonisolated protocol WatchDomainAppEntity: AppEntity where ID == String {
 
 nonisolated extension WatchDomainAppEntity {
     static func resolve(_ ids: [String]) -> [Self] {
-        let catalog = ComplicationData.catalog
-        return ids.map { id in
-            let entry = catalog.entity(id)
-            return Self(id: id, name: entry?.name ?? id, icon: entry?.icon, area: entry?.area)
+        ids.map { id in
+            let target = HAScopedID(id), entry = ComplicationData.entry(target)
+            return Self(id: id, name: entry?.name ?? target.id, icon: entry?.icon, area: entry?.area)
         }
     }
 
-    /// Favourites first, then the rest of the matching catalogue entities.
+    /// Favourites first, then the rest of the matching catalogue entities, of all homes.
     static func suggested(matching text: String = "") -> [Self] {
-        let catalog = ComplicationData.catalog
-        let favorites = ComplicationData.favorites
-        var all = catalog.entities(domains: domains)
-        all.sort { (favorites.firstIndex(of: $0.id) ?? .max) < (favorites.firstIndex(of: $1.id) ?? .max) }
-        let needle = text.trimmingCharacters(in: .whitespaces)
-        if !needle.isEmpty {
-            all = all.filter { $0.name.localizedStandardContains(needle) || $0.id.localizedStandardContains(needle)
-                || ($0.area?.localizedStandardContains(needle) ?? false) }
+        ComplicationData.choices(domains: domains, matching: text).map {
+            Self(id: $0.target.text, name: $0.entity.name, icon: $0.entity.icon, area: $0.detail)
         }
-        return all.map { Self(id: $0.id, name: $0.name, icon: $0.icon, area: $0.area) }
     }
 
     static func representation(name: String, id: String, icon: String?, area: String?) -> DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)", subtitle: "\(area ?? id)",
-                              image: .init(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: id)))
+        let entityID = HAScopedID(id).id
+        return DisplayRepresentation(title: "\(name)", subtitle: "\(area ?? entityID)",
+                                     image: .init(systemName: EntityIcon.symbol(icon: icon, state: nil, entityID: entityID)))
     }
 }
 
@@ -103,7 +96,8 @@ struct WatchSetSwitchStateIntent: nonisolated SetValueIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        try await WatchActions.call(IntentActions.turn(entityID, on: value))
+        let target = HAScopedID(entityID)
+        try await WatchActions.call(IntentActions.turn(target.id, on: value), for: target)
         return .result()
     }
 }
@@ -122,7 +116,8 @@ struct WatchRunIntent: nonisolated AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        try await WatchActions.call(IntentActions.run(entityID))
+        let target = HAScopedID(entityID)
+        try await WatchActions.call(IntentActions.run(target.id), for: target)
         return .result()
     }
 }
@@ -130,8 +125,8 @@ struct WatchRunIntent: nonisolated AppIntent {
 nonisolated enum WatchActions {
     /// Calls the service, then gives Home Assistant a moment before widgets and controls
     /// reload, so they show the new state (the iPhone's `ControlRefreshDelay`).
-    static func call(_ call: HAServiceCall) async throws {
-        let session = try await HAExtensionSession.current()
+    static func call(_ call: HAServiceCall, for target: HAScopedID) async throws {
+        let session = try await HAExtensionSession.home(target.serverID)
         _ = try await session.rest.callService(call)
         try? await Task.sleep(for: .milliseconds(600))
         WidgetCenter.shared.reloadAllTimelines()
@@ -163,10 +158,10 @@ nonisolated struct WatchToggleProvider: AppIntentControlValueProvider {
 
     func currentValue(configuration: WatchToggleConfiguration) async throws -> WatchToggleValue {
         guard let id = configuration.entity?.id else { return previewValue(configuration: configuration) }
-        let catalog = ComplicationData.catalog
-        let state = try? await HAExtensionSession.current().rest.state(entityID: id)
-        return WatchToggleValue(entityID: id, name: catalog.entity(id)?.name ?? state?.friendlyName ?? id,
-                                isOn: IntentActions.isOn(state), symbol: symbol(id, icon: catalog.entity(id)?.icon, state: state))
+        let target = HAScopedID(id), entry = ComplicationData.entry(target)
+        let state = try? await HAExtensionSession.home(target.serverID).rest.state(entityID: target.id)
+        return WatchToggleValue(entityID: id, name: entry?.name ?? state?.friendlyName ?? target.id,
+                                isOn: IntentActions.isOn(state), symbol: symbol(id, icon: entry?.icon, state: state))
     }
 
     private func symbol(_ id: String?, icon: String?, state: HAEntityState?) -> String {

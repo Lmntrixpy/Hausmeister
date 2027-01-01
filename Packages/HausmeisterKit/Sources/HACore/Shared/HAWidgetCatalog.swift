@@ -88,23 +88,34 @@ public struct HAWidgetCatalog: Codable, Sendable, Equatable {
     }
 }
 
-/// Reads and writes the catalogue file in the shared container.
+/// Reads and writes the catalogue file of one home in the shared container.
 public struct HAWidgetCatalogStore: Sendable {
     public let url: URL
+    /// Up to version 2.6 there was one file for the only server (and one the demo set aside).
+    private let legacyURL: URL
+    private let legacyHomeURL: URL
 
-    public init(directory: URL = HASharedContainer.directory) {
-        url = directory.appending(path: "widget-catalog.json")
+    public init(serverID: UUID, directory: URL = HASharedContainer.directory) {
+        url = directory.appending(path: "widget-catalog-\(serverID.uuidString).json")
+        legacyURL = directory.appending(path: "widget-catalog.json")
+        legacyHomeURL = directory.appending(path: "widget-catalog-home.json")
+    }
+
+    /// The catalogue of the server in use (the active home or the demo); nil without one.
+    public static var active: HAWidgetCatalogStore? {
+        HAServerStore().load().map { HAWidgetCatalogStore(serverID: $0.id) }
     }
 
     public func load() -> HAWidgetCatalog? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        // The old file stays readable until the app has run once and moved it.
+        guard let data = (try? Data(contentsOf: url)) ?? (try? Data(contentsOf: legacyURL)) else { return nil }
         return try? JSONDecoder().decode(HAWidgetCatalog.self, from: data)
     }
 
     /// Writes only when the content changed (returns whether it did).
     @discardableResult
     public func save(_ catalog: HAWidgetCatalog) -> Bool {
-        if load() == catalog { return false }
+        if load() == catalog, FileManager.default.fileExists(atPath: url.path()) { return false }
         guard let data = try? JSONEncoder().encode(catalog) else { return false }
         do {
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -119,17 +130,13 @@ public struct HAWidgetCatalogStore: Sendable {
         try? FileManager.default.removeItem(at: url)
     }
 
-    private var homeURL: URL { url.deletingLastPathComponent().appending(path: "widget-catalog-home.json") }
-
-    /// Keeps the catalogue of the user's own server while the demo writes its own.
-    public func setAside() {
-        try? FileManager.default.removeItem(at: homeURL)
-        try? FileManager.default.moveItem(at: url, to: homeURL)
-    }
-
-    /// Back to the catalogue that was set aside, so names are there even before the server answers.
-    public func restore() {
-        delete()
-        try? FileManager.default.moveItem(at: homeURL, to: url)
+    /// Takes over the file of earlier versions. Called for the home that was the only server.
+    public func adoptLegacyFile() {
+        let files = FileManager.default
+        // While the demo ran, the own home's catalogue was set aside and the main file is the demo's.
+        let source = files.fileExists(atPath: legacyHomeURL.path()) ? legacyHomeURL : legacyURL
+        if !files.fileExists(atPath: url.path()) { try? files.moveItem(at: source, to: url) }
+        try? files.removeItem(at: legacyURL)
+        try? files.removeItem(at: legacyHomeURL)
     }
 }

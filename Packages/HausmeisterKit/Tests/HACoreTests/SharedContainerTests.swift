@@ -8,6 +8,9 @@ struct SharedContainerTests {
         let links: [HADeepLink] = [.dashboard("dashboard-home", view: "kitchen"), .dashboard("lovelace", view: nil), .entity("light.living_room"), .open]
         for link in links {
             #expect(HADeepLink(url: link.url) == link)
+            let home = UUID()
+            #expect(HADeepLink(url: link.url(home: home)) == link)
+            #expect(HADeepLink.home(of: link.url(home: home)) == home && HADeepLink.home(of: link.url) == nil)
         }
         #expect(HADeepLink.entity("light.living_room").url.absoluteString == "hausmeister://entity/light.living_room")
         #expect(HADeepLink.dashboard("map", view: nil).url.absoluteString == "hausmeister://dashboard/map")
@@ -60,7 +63,7 @@ struct SharedContainerTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let store = HAWidgetCatalogStore(directory: directory)
+        let store = HAWidgetCatalogStore(serverID: UUID(), directory: directory)
         let catalog = HAWidgetCatalog(entities: [.init(id: "switch.a", name: "A", icon: nil, area: "Hall", deviceClass: nil, precision: nil)],
                                       dashboards: [], language: "en", translations: [:])
         #expect(store.load() == nil)
@@ -81,7 +84,7 @@ struct SharedContainerTests {
         let store = HAServerStore(defaults: { UserDefaults(suiteName: sharedName)! }, legacy: { UserDefaults(suiteName: legacyName)! })
         #expect(store.load() == server)
         #expect(legacy.data(forKey: HAServerStore.key) == nil)
-        #expect(shared.data(forKey: HAServerStore.key) != nil)
+        #expect(shared.data(forKey: HAServerStore.homesKey) != nil)
         store.clear()
         #expect(store.load() == nil)
     }

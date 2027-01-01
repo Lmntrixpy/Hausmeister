@@ -64,16 +64,16 @@ struct EntityLiveActivity: Widget {
 /// Words the raw state like the app does; the catalogue (names, translations) is read
 /// from the App Group once per process and refreshed after a minute.
 private func present(_ context: ActivityViewContext<EntityActivityAttributes>) -> EntityActivityPresentation {
-    EntityActivityPresentation(entityID: context.attributes.entityID, content: context.state, catalog: ActivityCatalogCache.catalog)
+    EntityActivityPresentation(entityID: context.attributes.entityID, content: context.state, catalog: ActivityCatalogCache.catalog(for: context.attributes.target))
 }
 
 private enum ActivityCatalogCache {
-    nonisolated(unsafe) private static var cached: (catalog: HAWidgetCatalog, loaded: Date)?
+    nonisolated(unsafe) private static var cached: [HAScopedID: (catalog: HAWidgetCatalog, loaded: Date)] = [:]
 
-    static var catalog: HAWidgetCatalog {
-        if let cached, cached.loaded.timeIntervalSinceNow > -60 { return cached.catalog }
-        let catalog = HAWidgetCatalogStore().load() ?? .empty
-        cached = (catalog, .now)
+    static func catalog(for target: HAScopedID) -> HAWidgetCatalog {
+        if let cached = cached[target], cached.loaded.timeIntervalSinceNow > -60 { return cached.catalog }
+        let catalog = IntentBackend.catalog(for: target)
+        cached[target] = (catalog, .now)
         return catalog
     }
 }
@@ -169,7 +169,7 @@ private struct ActivityButtons: View {
     var body: some View {
         HStack(spacing: 8) {
             if attributes.action != .none, state.isAvailable {
-                Button(intent: ActivityEntityActionIntent(entityID: attributes.entityID)) {
+                Button(intent: ActivityEntityActionIntent(entityID: attributes.target.text)) {
                     Image(systemName: attributes.action == .run ? "play.fill" : "power")
                         .font(.body.weight(.semibold))
                         .frame(width: 40, height: 40)
@@ -178,7 +178,7 @@ private struct ActivityButtons: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(attributes.action == .run ? Text("Ausführen") : Text("Umschalten"))
             }
-            Button(intent: RefreshEntityActivityIntent(entityID: attributes.entityID)) {
+            Button(intent: RefreshEntityActivityIntent(entityID: attributes.target.text)) {
                 Image(systemName: "arrow.clockwise")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)

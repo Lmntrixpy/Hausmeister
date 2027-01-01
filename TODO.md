@@ -26,7 +26,7 @@ Deliberately not planned: creating or editing automations, scenes and scripts. T
 
 ## Connection
 
-- [ ] **Multiple homes** (large): sign in to several servers and switch between them. Widgets, watch, push and iCloud sync
+- [x] **Multiple homes** (large): sign in to several servers and switch between them. Widgets, watch, push and iCloud sync
       currently know only one server of your own; switching to the demo server is a start.
 - [ ] **Find servers on the network** (small): Bonjour (`_home-assistant._tcp`) during setup.
 - [ ] **Client certificates and custom headers** (medium): for servers behind mTLS or an access proxy. Affects REST,

@@ -189,6 +189,11 @@ public struct CloudHome: Identifiable, Equatable, Sendable {
             .sorted { $0.server.name.localizedStandardCompare($1.server.name) == .orderedAscending }
     }
 
+    /// Whether this home is already among the given ones.
+    public func isKnown(among servers: [HAServerConfiguration]) -> Bool {
+        servers.contains { $0.id == id || Self.isSame($0, server) }
+    }
+
     private static func isSame(_ lhs: HAServerConfiguration, _ rhs: HAServerConfiguration) -> Bool {
         guard let left = lhs.externalURL?.originString.lowercased() else { return false }
         return left == rhs.externalURL?.originString.lowercased()

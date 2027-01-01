@@ -1,11 +1,18 @@
+import HACore
 import SwiftUI
 
 /// Settings → Live-Aktivitäten: the optional push server that keeps activities current
 /// while the app is closed.
 struct LiveActivitySettingsView: View {
-    @AppStorage(PushServerClient.urlKey) private var pushServerURL = ""
+    let home: HAServerConfiguration
+    @AppStorage private var pushServerURL: String
     @State private var draft = ""
     @State private var check: Check = .idle
+
+    init(home: HAServerConfiguration) {
+        self.home = home
+        _pushServerURL = AppStorage(wrappedValue: "", PushServerClient.urlKey(home.id))
+    }
 
     enum Check: Equatable {
         case idle, running
@@ -28,6 +35,9 @@ struct LiveActivitySettingsView: View {
                 Text("Push-Server")
             } footer: {
                 Text("Mit einem Push-Server aktualisieren sich Live-Aktivitäten auch, wenn Hausmeister geschlossen ist. Leer lassen, um sie nur aus der App zu aktualisieren. Einrichtung: PushServer/README.md im Repository.")
+                if HAServerStore().homes().count > 1 {
+                    Text("Gilt für „\(home.name)“. Jedes Zuhause braucht einen eigenen Push-Server.")
+                }
             }
             switch check {
             case .idle:
@@ -57,7 +67,7 @@ struct LiveActivitySettingsView: View {
 
     private func runCheck() {
         save()
-        guard let url = PushServerClient.baseURL else {
+        guard let url = PushServerClient.baseURL(home.id) else {
             check = .failed(String(localized: "Keine gültige Adresse."))
             return
         }

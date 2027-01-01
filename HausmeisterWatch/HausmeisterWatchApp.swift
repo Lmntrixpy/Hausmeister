@@ -32,6 +32,11 @@ struct ContentView: View {
 
     private func open(_ url: URL) {
         if case .entity(let id) = HADeepLink(url: url), model.isSignedIn {
+            if let home = HADeepLink.home(of: url), home != model.server?.id {
+                // A complication of a home that is gone must not open another one's entity.
+                guard model.homes.contains(where: { $0.id == home }) else { return }
+                model.open(home: home)
+            }
             path = [.entity(id)]
         }
     }

@@ -26,6 +26,7 @@ log = logging.getLogger("hausmeister_push")
 ENTITY_ID = re.compile(r"^(?!_)[a-z0-9_]+(?<!_)\.[a-z0-9_]+$")
 PUSH_TOKEN = re.compile(r"^[0-9a-fA-F]{16,512}$")
 ACTIVITY_ID = re.compile(r"^[A-Za-z0-9-]{1,128}$")
+HOME_ID = re.compile(r"^[A-Za-z0-9-]{1,64}$")
 DEVICE_ID = re.compile(r"^[A-Za-z0-9-]{1,128}$")
 PROTECTED = ("/v1/live-activities", "/v1/devices")
 
@@ -157,7 +158,9 @@ def create_app(
             return error(404, "Unknown device, open Hausmeister to register again")
         if notifier is None:
             return error(503, "APNs is not configured")
-        payload, headers = apns_notification(body)
+        # The app registers `push_url?home=<id>`, so it knows which home a notification is from.
+        home = request.query.get("home", "")
+        payload, headers = apns_notification(body, home if HOME_ID.match(home) else None)
         result = await notifier.send_notification(device.apns_token, device.environment, payload, headers)
         if getattr(result, "ok", False):
             return web.json_response({"message": "Sent"}, status=201)

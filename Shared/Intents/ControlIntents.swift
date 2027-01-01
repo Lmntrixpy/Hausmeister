@@ -32,15 +32,16 @@ struct SwitchEntityIntent: nonisolated AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
+        let target = entity.target
         let call: HAServiceCall
         switch action {
-        case .on: call = IntentActions.turn(entity.id, on: true)
-        case .off: call = IntentActions.turn(entity.id, on: false)
+        case .on: call = IntentActions.turn(target.id, on: true)
+        case .off: call = IntentActions.turn(target.id, on: false)
         case .toggle:
-            let state = try await IntentBackend.state(entity.id)
-            call = IntentActions.toggle(entity.id, currentState: state.state)
+            let state = try await IntentBackend.state(target)
+            call = IntentActions.toggle(target.id, currentState: state.state)
         }
-        try await IntentBackend.call(call)
+        try await IntentBackend.call(call, for: target)
         return .result()
     }
 }
@@ -50,6 +51,7 @@ struct SetSwitchStateIntent: nonisolated SetValueIntent {
     static let title: LocalizedStringResource = "Gerät ein- oder ausschalten"
     static let isDiscoverable = false
 
+    /// `HAScopedID`: entity and home.
     @Parameter(title: "Entität") var entityID: String
     @Parameter(title: "Eingeschaltet") var value: Bool
 
@@ -60,7 +62,8 @@ struct SetSwitchStateIntent: nonisolated SetValueIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        try await IntentBackend.call(IntentActions.turn(entityID, on: value))
+        let target = HAScopedID(entityID)
+        try await IntentBackend.call(IntentActions.turn(target.id, on: value), for: target)
         return .result()
     }
 }
@@ -75,7 +78,7 @@ struct SetBrightnessIntent: nonisolated AppIntent {
     static var parameterSummary: some ParameterSummary { Summary("\(\.$light) auf \(\.$brightness) % setzen") }
 
     func perform() async throws -> some IntentResult {
-        try await IntentBackend.call(IntentActions.brightness(light.id, percent: brightness))
+        try await IntentBackend.call(IntentActions.brightness(light.target.id, percent: brightness), for: light.target)
         return .result()
     }
 }
@@ -90,7 +93,7 @@ struct SetTemperatureIntent: nonisolated AppIntent {
     static var parameterSummary: some ParameterSummary { Summary("\(\.$thermostat) auf \(\.$temperature)° setzen") }
 
     func perform() async throws -> some IntentResult {
-        try await IntentBackend.call(IntentActions.temperature(thermostat.id, value: temperature))
+        try await IntentBackend.call(IntentActions.temperature(thermostat.target.id, value: temperature), for: thermostat.target)
         return .result()
     }
 }
@@ -115,7 +118,7 @@ struct CoverIntent: nonisolated AppIntent {
 
     func perform() async throws -> some IntentResult {
         let mapped = IntentActions.CoverAction(rawValue: action.rawValue) ?? .stop
-        try await IntentBackend.call(IntentActions.cover(cover.id, mapped))
+        try await IntentBackend.call(IntentActions.cover(cover.target.id, mapped), for: cover.target)
         return .result()
     }
 }
@@ -140,7 +143,7 @@ struct LockIntent: nonisolated AppIntent {
 
     func perform() async throws -> some IntentResult {
         let mapped = IntentActions.LockAction(rawValue: action.rawValue) ?? .lock
-        try await IntentBackend.call(IntentActions.lock(lock.id, mapped))
+        try await IntentBackend.call(IntentActions.lock(lock.target.id, mapped), for: lock.target)
         return .result()
     }
 }
@@ -161,7 +164,7 @@ struct RunEntityIntent: nonisolated AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        try await IntentBackend.call(IntentActions.run(target.id))
+        try await IntentBackend.call(IntentActions.run(target.target.id), for: target.target)
         return .result()
     }
 }

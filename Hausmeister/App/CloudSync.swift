@@ -32,6 +32,7 @@ final class CloudSync {
     /// Applies pulled values to the running session.
     @ObservationIgnored var onPull: ((Set<String>) -> Void)?
 
+    @ObservationIgnored private var conflictKeys: Set<String> = []
     @ObservationIgnored private let engine = CloudSyncEngine()
     @ObservationIgnored private let keychain = CloudKeychainStore()
     @ObservationIgnored private let keyValue = CloudKeyValueStore()
@@ -58,11 +59,16 @@ final class CloudSync {
     func sync() -> Set<String> {
         guard !enabled.isEmpty, !servers.isDemoActive else { return [] }
         let report = engine.sync(items(for: enabled))
-        conflicts = Set(Scope.allCases.filter { scope in report.conflicts.contains { $0.hasSuffix(Self.secretSuffix(scope)) } })
+        setConflicts(report.conflicts)
         guard !report.pulled.isEmpty else { return [] }
         onPull?(report.pulled)
         NotificationCenter.default.post(name: .cloudSyncDidPull, object: nil)
         return report.pulled
+    }
+
+    private func setConflicts(_ keys: Set<String>) {
+        conflictKeys = keys
+        conflicts = Set(Scope.allCases.filter { scope in keys.contains { $0.hasSuffix(Self.secretSuffix(scope)) } })
     }
 
     /// An address the user just typed and reached beats the one in iCloud; an address left
@@ -96,11 +102,14 @@ final class CloudSync {
     }
 
     func resolve(_ scope: Scope, useCloud: Bool) throws {
-        guard let item = items(for: [scope]).first(where: { $0.key.hasSuffix(Self.secretSuffix(scope)) }) else { return }
-        try engine.resolve(item, useCloud: useCloud)
-        conflicts.remove(scope)
-        if useCloud {
-            onPull?([item.key])
+        // With several homes, the choice applies to all that differ.
+        let items = items(for: [scope]).filter { conflictKeys.contains($0.key) && $0.key.hasSuffix(Self.secretSuffix(scope)) }
+        for item in items {
+            try engine.resolve(item, useCloud: useCloud)
+            setConflicts(conflictKeys.subtracting([item.key]))
+        }
+        if useCloud, !items.isEmpty {
+            onPull?(Set(items.map(\.key)))
             NotificationCenter.default.post(name: .cloudSyncDidPull, object: nil)
         }
     }
@@ -115,14 +124,15 @@ final class CloudSync {
 
     // MARK: Homes in iCloud
 
-    /// Servers other devices saved, for the login screen.
+    /// Servers other devices saved, for the login screen. Without those already here.
     func homes() -> [CloudHome] {
         guard let keys = try? keychain.keys() else { return [] }
+        let here = servers.homes()
         return CloudHome.unique(keys.filter { $0.hasSuffix(".server") }.compactMap { key in
             guard let data = (try? keychain.load(key))?.value,
                   let server = try? JSONDecoder().decode(HAServerConfiguration.self, from: data) else { return nil }
             return CloudHome(server: server, hasLogin: login(of: server.id) != nil)
-        })
+        }).filter { !$0.isKnown(among: here) }
     }
 
     func login(of homeID: UUID) -> HACredentials? {
@@ -132,13 +142,20 @@ final class CloudSync {
     /// Joins a home from iCloud: switches on what the other devices saved for it.
     func join(_ home: CloudHome) {
         let keys = Set((try? keychain.keys()) ?? [])
-        let homeSettings = ["sidebar", "defaultDashboard", "quickActions", "watchFavorites"].map { Self.key(home.id, $0) }
+        let homeSettings = ["sidebar", "defaultDashboard", "quickActions", "watchFavorites", "pushServer"].map { Self.key(home.id, $0) }
         var scopes: Set<Scope> = []
         if home.hasLogin { scopes.insert(.login) }
         if keys.contains(Self.key(home.id, "ssh.secrets")) { scopes.insert(.ssh) }
         if !keys.isDisjoint(with: homeSettings) || !((try? keyValue.keys()) ?? []).isEmpty { scopes.insert(.settings) }
-        // Everything missing here comes from iCloud; nothing counts as deleted.
-        engine.forget()
+        // Everything missing here comes from iCloud; nothing counts as deleted. Homes already
+        // on this device stay in step, except for what is only now switched on.
+        if servers.homes().isEmpty {
+            engine.forget()
+        } else {
+            forget(homeID: home.id)
+            let keys = Set(items(for: scopes.subtracting(enabled)).map(\.key))
+            engine.forget { keys.contains($0) }
+        }
         for scope in scopes {
             enabled.insert(scope)
             UserDefaults.standard.set(true, forKey: scope.storageKey)
@@ -161,7 +178,8 @@ final class CloudSync {
     /// After signing out here: values deleted on this device are not deletions in iCloud.
     func signedOut(_ server: HAServerConfiguration) {
         forget(homeID: homeID(for: server))
-        conflicts = []
+        let prefix = key("", of: server)
+        setConflicts(conflictKeys.filter { !$0.hasPrefix(prefix) })
     }
 
     private func forget(homeID: UUID) {
@@ -169,6 +187,9 @@ final class CloudSync {
     }
 
     // MARK: Items
+
+    /// The name of a home's value in iCloud, as reported by `sync()`.
+    func key(_ name: String, of server: HAServerConfiguration) -> String { Self.key(homeID(for: server), name) }
 
     private static func key(_ homeID: UUID, _ name: String) -> String { "home.\(homeID.uuidString).\(name)" }
 
@@ -194,21 +215,26 @@ final class CloudSync {
                 AppearancePreference.storageKey, AccentSource.storageKey, AccentSource.customColorKey,
                 CustomCardPreference.storageKey, "entityListSort", "entityListSortDescending",
             ].map { plain($0, as: $0, in: keyValue) }
-            items.append(plain(PushServerClient.urlKey, as: "app.pushServer", in: keychain))
         }
         if !scopes.isDisjoint(with: [.settings, .ssh]) {
             items.append(plain(SSHKnownHosts.storageKey, as: "app.knownHosts", in: keychain))
         }
-        guard let server = servers.loadHome() else { return items }
+        for server in servers.homes() { items += homeItems(for: scopes, server: server) }
+        return items
+    }
+
+    /// Everything that belongs to one home. All homes of this device are compared.
+    private func homeItems(for scopes: Set<Scope>, server: HAServerConfiguration) -> [CloudSyncItem] {
         let homeID = homeID(for: server)
         // The address is needed for everything that belongs to a home.
-        items.append(serverItem(local: server.id, homeID: homeID))
+        var items = [serverItem(local: server.id, homeID: homeID)]
         if scopes.contains(.settings) {
             items += [
                 json(SidebarPreferences.storageKey(serverID: server.id), as: Self.key(homeID, "sidebar")),
                 json(HAQuickAction.storageKey(serverID: server.id), as: Self.key(homeID, "quickActions")),
                 plain(DefaultDashboardPreference.storageKey(serverID: server.id), as: Self.key(homeID, "defaultDashboard"), in: keychain),
                 plain(WatchSync.favoritesKey(server.id), as: Self.key(homeID, "watchFavorites"), in: keychain),
+                plain(PushServerClient.urlKey(server.id), as: Self.key(homeID, "pushServer"), in: keychain),
             ]
         }
         if !scopes.isDisjoint(with: [.settings, .ssh]) { items.append(sshProfileItem(server: server, homeID: homeID)) }
@@ -245,7 +271,7 @@ final class CloudSync {
     /// The server keeps its local id on this device; settings and registration hang on it.
     private func serverItem(local id: UUID, homeID: UUID) -> CloudSyncItem {
         CloudSyncItem(key: Self.key(homeID, "server"), store: keychain, propagatesDeletion: false, read: { [servers] in
-            guard var server = servers.loadHome() else { return nil }
+            guard var server = servers.home(id) else { return nil }
             server.id = homeID
             return try Self.encode(server)
         }, write: { [servers] data in

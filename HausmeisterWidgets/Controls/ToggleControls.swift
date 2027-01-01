@@ -22,10 +22,11 @@ nonisolated enum ToggleControlLoader {
         guard let entityID else {
             return ToggleControlValue(entityID: nil, name: fallbackName, isOn: false, symbolOn: onSymbol, symbolOff: offSymbol)
         }
-        let catalog = IntentBackend.catalog
-        let state = try? await IntentBackend.state(entityID)
-        let name = state?.friendlyName ?? catalog.entity(entityID)?.name ?? entityID
-        let icon = catalog.entity(entityID)?.icon
+        let target = HAScopedID(entityID)
+        let entry = IntentBackend.catalog(for: target).entity(target.id)
+        let state = try? await IntentBackend.state(target)
+        let name = state?.friendlyName ?? entry?.name ?? target.id
+        let icon = entry?.icon
         let symbol = icon.flatMap(EntityIcon.mdi)
         return ToggleControlValue(entityID: entityID, name: name, isOn: IntentActions.isOn(state),
                                   symbolOn: symbol ?? onSymbol, symbolOff: symbol ?? offSymbol)

@@ -87,25 +87,28 @@ public struct HASpotlightEntry: Equatable, Sendable {
         "input_number", "select", "input_select", "weather", "lawn_mower", "todo", "calendar",
     ]
 
-    public static func entries(from catalog: HAWidgetCatalog) -> [HASpotlightEntry] {
+    /// - Parameters:
+    ///   - home: the home the catalogue belongs to, for the links.
+    ///   - homeName: shown with each result; only needed when there are several homes.
+    public static func entries(from catalog: HAWidgetCatalog, home: UUID? = nil, homeName: String? = nil) -> [HASpotlightEntry] {
         let entities = catalog.entities
             .filter { indexedDomains.contains($0.domain) }
             .map { entity in
                 HASpotlightEntry(
-                    identifier: HADeepLink.entity(entity.id).url.absoluteString,
+                    identifier: HADeepLink.entity(entity.id).url(home: home).absoluteString,
                     domain: .entities,
                     title: entity.name,
-                    subtitle: [entity.area, entity.id].compactMap { $0 }.joined(separator: " · "),
-                    keywords: [entity.id, entity.domain, entity.area].compactMap { $0 },
+                    subtitle: [homeName, entity.area, entity.id].compactMap { $0 }.joined(separator: " · "),
+                    keywords: [entity.id, entity.domain, entity.area, homeName].compactMap { $0 },
                     symbol: EntityIcon.symbol(icon: entity.icon, state: nil, entityID: entity.id)
                 )
             }
         let dashboards = catalog.dashboards.map { dashboard in
             HASpotlightEntry(
-                identifier: HADeepLink.dashboard(dashboard.id, view: nil).url.absoluteString,
+                identifier: HADeepLink.dashboard(dashboard.id, view: nil).url(home: home).absoluteString,
                 domain: .dashboards,
                 title: dashboard.title,
-                subtitle: "Dashboard",
+                subtitle: ["Dashboard", homeName].compactMap { $0 }.joined(separator: " · "),
                 keywords: ["Dashboard", dashboard.id],
                 symbol: dashboard.icon.flatMap(EntityIcon.mdi) ?? "rectangle.grid.2x2"
             )

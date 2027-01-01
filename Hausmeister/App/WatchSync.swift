@@ -5,9 +5,9 @@ import Observation
 import os
 import WatchConnectivity
 
-/// Hands the Apple Watch app what it needs to talk to Home Assistant on its own: server,
-/// a copy of the sign-in (`HAWatchContext`), the favourites chosen here and the widget
-/// catalogue for names, icons and state texts. The watch never gets live states from the
+/// Hands the Apple Watch app what it needs to talk to Home Assistant on its own: the homes
+/// with a copy of each sign-in (`HAWatchContext`), the favourites chosen here and the widget
+/// catalogues for names, icons and state texts. The watch never gets live states from the
 /// iPhone; it fetches them itself.
 @MainActor
 @Observable
@@ -16,6 +16,7 @@ final class WatchSync: NSObject {
 
     private(set) var isPaired = false
     private(set) var isWatchAppInstalled = false
+    /// Favourites of the open home.
     private(set) var favorites: [String] = []
 
     @ObservationIgnored private var serverID: UUID?
@@ -27,7 +28,7 @@ final class WatchSync: NSObject {
     /// Encoded context for replies, which arrive on WatchConnectivity's queue.
     private nonisolated let replyContext = OSAllocatedUnfairLock<[String: Data]>(initialState: [:])
 
-    private static let catalogHashKey = "Hausmeister.watchCatalogHash"
+    private static func catalogHashKey(_ home: UUID) -> String { "Hausmeister.watchCatalogHash.\(home.uuidString)" }
     static func favoritesKey(_ serverID: UUID) -> String { "Hausmeister.watchFavorites.\(serverID.uuidString)" }
 
     func activate() {
@@ -38,46 +39,40 @@ final class WatchSync: NSObject {
 
     // MARK: Called by the app
 
-    /// Signed in (at launch or after a login): sends server, credentials and favourites.
-    func signedIn(server: HAServerConfiguration) {
+    /// Homes, sign-ins or favourites changed (launch, login, sign-out, another home opened):
+    /// sends them all. During the demo the watch only gets the demo.
+    func update() {
         activate()
-        if serverID != server.id {
-            serverID = server.id
-            favorites = UserDefaults.standard.stringArray(forKey: Self.favoritesKey(server.id))
-                ?? (server.isDemo ? DemoExamples.entities : [])
+        let store = HAServerStore()
+        let active = store.load()
+        serverID = active?.id
+        favorites = active.map(Self.storedFavorites) ?? []
+        let homes = (store.isDemoActive ? [.demo] : store.homes()).compactMap { server -> HAWatchContext.Home? in
+            guard let credentials = try? credentialStore.load(serverID: server.id) else { return nil }
+            return HAWatchContext.Home(server: server, credentials: credentials, favorites: Self.storedFavorites(server))
         }
-        let credentials = try? credentialStore.load(serverID: server.id)
-        context = HAWatchContext(server: server, credentials: credentials, favorites: favorites)
+        context = HAWatchContext(homes: homes, activeID: active?.id)
         sendContext()
     }
 
-    func signedOut() {
-        serverID = nil
-        favorites = []
-        context = .signedOut
-        UserDefaults.standard.removeObject(forKey: Self.catalogHashKey)
-        sendContext()
+    /// Signed out of a home.
+    func forget(home: UUID) {
+        UserDefaults.standard.removeObject(forKey: Self.catalogHashKey(home))
+    }
+
+    private static func storedFavorites(_ server: HAServerConfiguration) -> [String] {
+        UserDefaults.standard.stringArray(forKey: favoritesKey(server.id)) ?? (server.isDemo ? DemoExamples.entities : [])
     }
 
     func setFavorites(_ ids: [String]) {
         guard let serverID else { return }
-        favorites = ids
         UserDefaults.standard.set(ids, forKey: Self.favoritesKey(serverID))
-        context.favorites = ids
-        sendContext()
+        update()
     }
 
-    /// After the widget catalogue was written: sends it when the watch does not have it yet.
+    /// After a widget catalogue was written: sends it when the watch does not have it yet.
     func catalogChanged() {
-        sendCatalogIfNeeded()
-    }
-
-    /// The stored favourites were replaced from iCloud.
-    func favoritesPulled() {
-        guard let serverID else { return }
-        favorites = UserDefaults.standard.stringArray(forKey: Self.favoritesKey(serverID)) ?? []
-        context.favorites = favorites
-        sendContext()
+        sendCatalogsIfNeeded()
     }
 
     // MARK: Sending
@@ -96,22 +91,27 @@ final class WatchSync: NSObject {
         } catch {
             HALog.auth.error("Sending the watch context failed: \(error.localizedDescription, privacy: .public)")
         }
-        sendCatalogIfNeeded()
+        sendCatalogsIfNeeded()
     }
 
-    /// Transfers the catalogue file when its content differs from what was sent last.
-    private func sendCatalogIfNeeded(force: Bool = false) {
-        guard canSend, context.isSignedIn else { return }
-        let url = HAWidgetCatalogStore().url
+    private func sendCatalogsIfNeeded(force: Bool = false) {
+        guard canSend else { return }
+        for home in context.homes { sendCatalogIfNeeded(home: home.id, force: force) }
+    }
+
+    /// Transfers a home's catalogue file when its content differs from what was sent last.
+    private func sendCatalogIfNeeded(home: UUID, force: Bool) {
+        let url = HAWidgetCatalogStore(serverID: home).url
         guard let data = try? Data(contentsOf: url) else { return }
         let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        guard force || UserDefaults.standard.string(forKey: Self.catalogHashKey) != hash else { return }
+        guard force || UserDefaults.standard.string(forKey: Self.catalogHashKey(home)) != hash else { return }
         // A newer catalogue replaces transfers still waiting.
-        for transfer in WCSession.default.outstandingFileTransfers where transfer.file.metadata?[HAWatchMessage.catalogFile] != nil {
+        for transfer in WCSession.default.outstandingFileTransfers
+        where transfer.file.metadata?[HAWatchMessage.catalogFile] as? String == home.uuidString {
             transfer.cancel()
         }
-        WCSession.default.transferFile(url, metadata: [HAWatchMessage.catalogFile: true])
-        UserDefaults.standard.set(hash, forKey: Self.catalogHashKey)
+        WCSession.default.transferFile(url, metadata: [HAWatchMessage.catalogFile: home.uuidString])
+        UserDefaults.standard.set(hash, forKey: Self.catalogHashKey(home))
     }
 
     private func sessionStateChanged(paired: Bool, installed: Bool) {
@@ -120,7 +120,7 @@ final class WatchSync: NSObject {
         isWatchAppInstalled = installed
         if newlyInstalled {
             // A (re)installed watch app has nothing: send everything again.
-            UserDefaults.standard.removeObject(forKey: Self.catalogHashKey)
+            for home in context.homes { forget(home: home.id) }
             sendContext()
         }
     }
@@ -144,8 +144,8 @@ extension WatchSync: WCSessionDelegate {
         guard message[HAWatchMessage.requestContext] != nil else { return replyHandler([:]) }
         var reply: [String: Any] = replyContext.withLock { $0 }
         // The file transfer may be refused while the iPhone does not know the watch app yet.
-        if message[HAWatchMessage.catalogData] != nil, !reply.isEmpty,
-           let file = try? Data(contentsOf: HAWidgetCatalogStore().url),
+        if let home = (message[HAWatchMessage.catalogData] as? String).flatMap(UUID.init(uuidString:)), !reply.isEmpty,
+           let file = try? Data(contentsOf: HAWidgetCatalogStore(serverID: home).url),
            let compressed = HAWatchMessage.compressCatalog(file) {
             reply[HAWatchMessage.catalogData] = compressed
         }
@@ -153,19 +153,20 @@ extension WatchSync: WCSessionDelegate {
         let needsCatalog = message[HAWatchMessage.catalogData] != nil
         Task { @MainActor in
             self.watchAppAsked = true
-            self.sendCatalogIfNeeded(force: needsCatalog)
+            self.sendCatalogsIfNeeded(force: needsCatalog)
         }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         guard userInfo[HAWatchMessage.requestCatalog] != nil else { return }
-        Task { @MainActor in self.sendCatalogIfNeeded(force: true) }
+        Task { @MainActor in self.sendCatalogsIfNeeded(force: true) }
     }
 
     /// A failed transfer is retried with the next catalogue change or watch request.
     nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: (any Error)?) {
-        guard error != nil, fileTransfer.file.metadata?[HAWatchMessage.catalogFile] != nil else { return }
-        Task { @MainActor in UserDefaults.standard.removeObject(forKey: Self.catalogHashKey) }
+        guard error != nil, let home = (fileTransfer.file.metadata?[HAWatchMessage.catalogFile] as? String).flatMap(UUID.init(uuidString:))
+        else { return }
+        Task { @MainActor in self.forget(home: home) }
     }
 
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}

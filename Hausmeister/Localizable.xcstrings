@@ -7111,29 +7111,6 @@
         }
       }
     },
-    "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the watch."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app Apple Watch reçoit de l’app iPhone, via la connexion chiffrée entre l’iPhone et la montre, l’adresse du serveur, une copie des identifiants, vos favoris pour la montre ainsi que les noms et icônes de vos entités. Elle conserve les identifiants dans le trousseau de la montre et communique ensuite directement avec votre serveur. Se déconnecter sur l’iPhone supprime aussi les données sur la montre."
-          }
-        }
-      }
-    },
     "Die Datei konnte nicht gelesen werden." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22502,29 +22479,6 @@
         }
       }
     },
-    "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme l’app officielle, Hausmeister s’enregistre comme appareil dans ton Home Assistant (désactivable). L’app envoie alors des capteurs de l’appareil comme la batterie, le stockage, le type de connexion et le nom du Wi-Fi, et si tu le souhaites la position, l’activité et les pas, uniquement à ton propre serveur, qui les enregistre comme les données de toute intégration Home Assistant."
-          }
-        }
-      }
-    },
     "Wie die offizielle App: Dieses Gerät erscheint in Home Assistant unter „Mobile App“ mit Sensoren, Standort (Gerätetracker) und dem Benachrichtigungsdienst." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26075,6 +26029,328 @@
     "•" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
+    },
+    "Zuhause hinzufügen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhause hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une maison"
+          }
+        }
+      }
+    },
+    "Zuhause wechseln" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhause wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch home"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de maison"
+          }
+        }
+      }
+    },
+    "Andere Zuhause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Zuhause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other homes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres maisons"
+          }
+        }
+      }
+    },
+    "„%@“ entfernen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ »"
+          }
+        }
+      }
+    },
+    "Die Anmeldung bei „%@“ ist abgelaufen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung bei „%@“ ist abgelaufen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in to “%@” has expired."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion à « %@ » a expiré."
+          }
+        }
+      }
+    },
+    "Von „%@“ abmelden?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von „%@“ abmelden?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out of “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter de « %@ » ?"
+          }
+        }
+      }
+    },
+    "Melde dich bei weiteren Home-Assistant-Servern an und wechsle zwischen ihnen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich bei weiteren Home-Assistant-Servern an und wechsle zwischen ihnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to more Home Assistant servers and switch between them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecte-toi à d’autres serveurs Home Assistant et passe de l’un à l’autre."
+          }
+        }
+      }
+    },
+    "Tippe auf ein Zuhause, um es zu öffnen. Widgets, Kurzbefehle und Mitteilungen funktionieren für alle, auch wenn gerade ein anderes geöffnet ist. Dashboards, Seitenleiste, Schnellaktionen und Watch-Favoriten hat jedes für sich." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf ein Zuhause, um es zu öffnen. Widgets, Kurzbefehle und Mitteilungen funktionieren für alle, auch wenn gerade ein anderes geöffnet ist. Dashboards, Seitenleiste, Schnellaktionen und Watch-Favoriten hat jedes für sich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a home to open it. Widgets, Shortcuts and notifications work for all of them, even while another one is open. Each has its own dashboards, sidebar, quick actions and watch favourites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche une maison pour l’ouvrir. Les widgets, raccourcis et notifications fonctionnent pour toutes, même si une autre est ouverte. Chacune a ses propres tableaux de bord, barre latérale, actions rapides et favoris de la montre."
+          }
+        }
+      }
+    },
+    "Gilt für „%@“. Jedes Zuhause braucht einen eigenen Push-Server." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt für „%@“. Jedes Zuhause braucht einen eigenen Push-Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to “%@”. Each home needs its own push server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’applique à « %@ ». Chaque maison a besoin de son propre serveur push."
+          }
+        }
+      }
+    },
+    "Gilt für alle deine Zuhause: Jedes bekommt Sensoren und, falls eingeschaltet, den Standort. Status und Dienst beziehen sich auf „%@“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt für alle deine Zuhause: Jedes bekommt Sensoren und, falls eingeschaltet, den Standort. Status und Dienst beziehen sich auf „%@“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to all your homes: each one receives the sensors and, if switched on, the location. Status and service refer to “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’applique à toutes tes maisons : chacune reçoit les capteurs et, si activée, la position. Le statut et le service concernent « %@ »."
+          }
+        }
+      }
+    },
+    "Jedes Zuhause hat eigene Favoriten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Zuhause hat eigene Favoriten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each home has its own favourites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque maison a ses propres favoris."
+          }
+        }
+      }
+    },
+    "Ohne Auswahl gilt das in der App geöffnete Zuhause." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Auswahl gilt das in der App geöffnete Zuhause."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a choice, the home open in the app is used."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans choix, la maison ouverte dans l’app est utilisée."
+          }
+        }
+      }
+    },
+    "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the watch. This applies to every home you’re signed in to."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Apple Watch reçoit de l’app iPhone, via la connexion chiffrée entre l’iPhone et la montre, l’adresse du serveur, une copie des identifiants, vos favoris pour la montre ainsi que les noms et icônes de vos entités. Elle conserve les identifiants dans le trousseau de la montre et communique ensuite directement avec votre serveur. Se déconnecter sur l’iPhone supprime aussi les données sur la montre. Cela vaut pour chaque maison à laquelle tu es connecté."
+          }
+        }
+      }
+    },
+    "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data. If you’re signed in to several homes, each of them receives this data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’app officielle, Hausmeister s’enregistre comme appareil dans ton Home Assistant (désactivable). L’app envoie alors des capteurs de l’appareil comme la batterie, le stockage, le type de connexion et le nom du Wi-Fi, et si tu le souhaites la position, l’activité et les pas, uniquement à ton propre serveur, qui les enregistre comme les données de toute intégration Home Assistant. Si tu es connecté à plusieurs maisons, chacune reçoit ces données."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

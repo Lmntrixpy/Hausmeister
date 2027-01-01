@@ -67,6 +67,7 @@ your dashboard configuration; the controls are native iOS components, not a wrap
   the official app.
 - **Camera live streams, kiosk mode for wall tablets, app lock and an SSH shell.**
 - **Optional iCloud sync** for settings, sign-in and SSH keys.
+- **Several homes.** Sign in to more than one Home Assistant server and switch between them.
 - **Demo mode.** A simulated home that runs entirely on the device, so you can try the app without a server.
 
 The app is available in English, German and French. See [docs/FEATURES.md](docs/FEATURES.md) for the full list.

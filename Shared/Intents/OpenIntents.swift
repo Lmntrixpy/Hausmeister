@@ -20,7 +20,7 @@ struct OpenDashboardIntent: nonisolated AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        DeepLinkRouter.shared.open(.dashboard(dashboard.id, view: nil))
+        DeepLinkRouter.shared.open(.dashboard(dashboard.target.id, view: nil), home: IntentBackend.home(of: dashboard.target))
         return .result()
     }
 }
@@ -43,7 +43,7 @@ struct OpenEntityIntent: nonisolated AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        DeepLinkRouter.shared.open(.entity(entity.id))
+        DeepLinkRouter.shared.open(.entity(entity.target.id), home: IntentBackend.home(of: entity.target))
         return .result()
     }
 }

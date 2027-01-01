@@ -12,10 +12,17 @@ enum SpotlightIndexer {
         UserDefaults.standard.object(forKey: HASpotlightEntry.storageKey) as? Bool ?? true
     }
 
-    static func update(_ catalog: HAWidgetCatalog) {
+    /// Indexes all homes (during the demo only the demo). Runs after the previous update, so
+    /// two in a row cannot mix.
+    static func update() {
         guard isEnabled else { return }
-        let entries = HASpotlightEntry.entries(from: catalog)
-        Task.detached(priority: .utility) {
+        let homes = IntentBackend.homes
+        let previous = running
+        running = Task.detached(priority: .utility) {
+            await previous?.value
+            let entries = homes.flatMap { home in
+                HASpotlightEntry.entries(from: IntentBackend.catalog(home: home.id), home: home.id, homeName: homes.count > 1 ? home.name : nil)
+            }
             var thumbnails: [String: Data] = [:]
             let items = entries.map { entry -> CSSearchableItem in
                 let attributes = CSSearchableItemAttributeSet(contentType: .content)
@@ -35,6 +42,8 @@ enum SpotlightIndexer {
             }
         }
     }
+
+    private static var running: Task<Void, Never>?
 
     static func clear() {
         CSSearchableIndex.default().deleteAllSearchableItems { _ in }
@@ -66,7 +75,7 @@ struct SpotlightSettingsView: View {
         }
         .navigationTitle("Spotlight")
         .onChange(of: enabled) { _, on in
-            if on, let catalog = HAWidgetCatalogStore().load() { SpotlightIndexer.update(catalog) } else if !on { SpotlightIndexer.clear() }
+            if on { SpotlightIndexer.update() } else { SpotlightIndexer.clear() }
         }
     }
 }

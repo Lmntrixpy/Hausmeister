@@ -92,10 +92,12 @@ struct MainView: View {
             await session.dashboards.refreshDashboards()
         }
         .widgetCatalogSync(session)
-        .onChange(of: router.pending, initial: true) { _, link in
-            guard let link else { return }
-            router.pending = nil
-            handle(link)
+        .onChange(of: router.pending, initial: true) {
+            switch router.take(for: session.serverID) {
+            case .open(let link): handle(link)
+            case .run(let entityID): run(entityID)
+            case nil: break
+            }
         }
         .sheet(item: $linkedEntity) { target in
             EntityDetailsSheet(client: session.client, entityID: target.id)
@@ -105,11 +107,6 @@ struct MainView: View {
                 AssistView(chat: session.assist)
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fertig") { showsAssist = false } } }
             }
-        }
-        .onChange(of: router.pendingRun, initial: true) { _, entityID in
-            guard let entityID else { return }
-            router.pendingRun = nil
-            run(entityID)
         }
         .onChange(of: kiosk.isActive, initial: true) { _, active in
             columnVisibility = active ? .detailOnly : .automatic
@@ -251,6 +248,9 @@ private struct DashboardSidebar: View {
                             .accessibilityLabel("Demo beenden")
                     }
                 }
+            }
+            if !session.client.server.isDemo, app.homes.count > 1 {
+                Section { HomeSwitcher(current: session.serverID) }
             }
             Section("Dashboards") {
                 ForEach(repository.sidebar.visible) { dashboard in

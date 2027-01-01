@@ -41,6 +41,16 @@ struct HomeView: View {
                     Label("Alle Entitäten", systemImage: "magnifyingglass")
                 }
             }
+            if model.homes.count > 1, let server = model.server {
+                Section {
+                    Picker(selection: Binding(get: { server.id }, set: { model.open(home: $0) })) {
+                        ForEach(model.homes) { Text($0.name).tag($0.id) }
+                    } label: {
+                        Label("Zuhause", systemImage: "house")
+                    }
+                    .pickerStyle(.navigationLink)
+                }
+            }
         }
         .navigationTitle("Hausmeister")
         .liveStates(model.favorites)

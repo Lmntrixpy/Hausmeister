@@ -65,6 +65,10 @@ public struct HANotification: Sendable, Equatable {
     public var data: [String: JSONValue]
     /// Local push: confirm receipt so Home Assistant does not send it remotely as well.
     public var confirmID: String?
+    /// The home that sent it (`home`, added by the app or the push server).
+    public var home: UUID?
+
+    public static let homeKey = "home"
 
     public init(json: JSONValue) {
         let data = json["data"]?.objectValue ?? [:]
@@ -76,6 +80,7 @@ public struct HANotification: Sendable, Equatable {
         subtitle = data["subtitle"]?.stringCoerced
         url = (data["url"] ?? data["clickAction"])?.stringCoerced
         confirmID = json["hass_confirm_id"]?.stringCoerced
+        home = json[Self.homeKey]?.stringValue.flatMap(UUID.init(uuidString:))
         self.data = data
 
         // Sound: "default", a name, or {name, critical, volume}.

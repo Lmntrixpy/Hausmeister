@@ -28,6 +28,11 @@ def test_maps_alert_fields():
     assert set(payload["hausmeister"]) == {"message", "title", "data"}
 
 
+def test_names_the_home():
+    payload, _ = apns_notification({"message": "x"}, home="0A")
+    assert payload["hausmeister"]["home"] == "0A"
+
+
 def test_critical_sound():
     payload, _ = apns_notification({"message": "Rauch", "data": {"push": {"sound": {"name": "default", "critical": 1, "volume": 0.5}}}})
     assert payload["aps"]["sound"] == {"critical": 1, "name": "default", "volume": 0.5}

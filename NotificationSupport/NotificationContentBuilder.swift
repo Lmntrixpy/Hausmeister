@@ -97,7 +97,7 @@ nonisolated enum NotificationContentBuilder {
             if let url = URL(string: attachment.url), url.scheme != nil {
                 data = try await URLSession.shared.data(from: url).0
             } else {
-                let session = try await HAExtensionSession.current()
+                let session = try await HAExtensionSession.home(notification.home)
                 data = try await session.rest.download(path: attachment.url)
             }
         } catch {

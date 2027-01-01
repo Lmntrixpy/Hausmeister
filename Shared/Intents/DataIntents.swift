@@ -14,8 +14,8 @@ struct GetEntityStateIntent: nonisolated AppIntent {
     static var parameterSummary: some ParameterSummary { Summary("Zustand von \(\.$entity)") }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        let state = try await IntentBackend.state(entity.id)
-        let text = IntentBackend.displayState(state)
+        let state = try await IntentBackend.state(entity.target)
+        let text = IntentBackend.displayState(state, catalog: IntentBackend.catalog(for: entity.target))
         return .result(value: text, dialog: "\(state.friendlyName): \(text)")
     }
 }
@@ -26,9 +26,10 @@ struct RenderTemplateIntent: nonisolated AppIntent {
     static let description = IntentDescription("Wertet ein Home-Assistant-Template aus, z. B. {{ states('sensor.temperatur') }}.")
 
     @Parameter(title: "Template", inputOptions: .init(multiline: true)) var template: String
+    @Parameter(title: "Zuhause", description: "Ohne Auswahl gilt das in der App geöffnete Zuhause.") var home: HomeAppEntity?
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let session = try await IntentBackend.session()
+        let session = try await IntentBackend.session(home: home.flatMap { UUID(uuidString: $0.id) })
         let text = try await IntentBackend.mapErrors { try await session.rest.renderTemplate(template) }
         return .result(value: text)
     }
@@ -43,23 +44,40 @@ struct PerformActionIntent: nonisolated AppIntent {
     @Parameter(title: "Entitäten") var entities: [HAEntityAppEntity]?
     @Parameter(title: "Daten (JSON)", inputOptions: .init(multiline: true)) var data: String?
 
+    @Parameter(title: "Zuhause", description: "Ohne Auswahl gilt das in der App geöffnete Zuhause.") var home: HomeAppEntity?
+
     static var parameterSummary: some ParameterSummary {
         Summary("\(\.$action) ausführen") {
             \.$entities
             \.$data
+            \.$home
         }
     }
 
     func perform() async throws -> some IntentResult {
-        let call: HAServiceCall
+        // Entities name their home; entities of several homes need one call each.
+        let targets = (entities ?? []).map(\.target)
+        let chosen = home.flatMap { UUID(uuidString: $0.id) }
+        var calls: [(home: UUID?, call: HAServiceCall)] = []
         do {
-            call = try IntentActions.perform(action: action, json: data, entityIDs: (entities ?? []).map(\.id))
+            if targets.isEmpty {
+                calls = [(chosen, try IntentActions.perform(action: action, json: data, entityIDs: []))]
+            }
+            for (home, group) in Dictionary(grouping: targets, by: IntentBackend.home(of:)) {
+                // A removed home: never the one that happens to be open.
+                guard let home else { throw IntentError.notSignedIn }
+                calls.append((home, try IntentActions.perform(action: action, json: data, entityIDs: group.map(\.id))))
+            }
+        } catch let error as IntentError {
+            throw error
         } catch IntentActions.ParseError.invalidJSON {
             throw IntentError.invalidJSON
         } catch {
             throw IntentError.invalidAction(action)
         }
-        try await IntentBackend.call(call)
+        for (home, call) in calls {
+            try await IntentBackend.call(call, session: IntentBackend.session(home: home))
+        }
         return .result()
     }
 }
@@ -72,8 +90,13 @@ struct FireEventIntent: nonisolated AppIntent {
     @Parameter(title: "Ereignistyp") var eventType: String
     @Parameter(title: "Daten (JSON)", inputOptions: .init(multiline: true)) var data: String?
 
+    @Parameter(title: "Zuhause", description: "Ohne Auswahl gilt das in der App geöffnete Zuhause.") var home: HomeAppEntity?
+
     static var parameterSummary: some ParameterSummary {
-        Summary("Ereignis \(\.$eventType) auslösen") { \.$data }
+        Summary("Ereignis \(\.$eventType) auslösen") {
+            \.$data
+            \.$home
+        }
     }
 
     func perform() async throws -> some IntentResult {
@@ -81,7 +104,7 @@ struct FireEventIntent: nonisolated AppIntent {
         guard !trimmed.isEmpty, !trimmed.contains("/"), !trimmed.contains(" ") else { throw IntentError.invalidAction(eventType) }
         let payload: [String: JSONValue]
         do { payload = try IntentActions.object(from: data) } catch { throw IntentError.invalidJSON }
-        let session = try await IntentBackend.session()
+        let session = try await IntentBackend.session(home: home.flatMap { UUID(uuidString: $0.id) })
         try await IntentBackend.mapErrors { try await session.rest.fireEvent(trimmed, data: payload) }
         return .result()
     }
@@ -97,9 +120,9 @@ struct GetCameraSnapshotIntent: nonisolated AppIntent {
     static var parameterSummary: some ParameterSummary { Summary("Bild von \(\.$camera)") }
 
     func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
-        let session = try await IntentBackend.session()
-        let data = try await IntentBackend.mapErrors { try await session.rest.cameraImage(entityID: camera.id) }
-        let file = IntentFile(data: data, filename: "\(HAEntityID.objectID(of: camera.id)).jpg", type: .jpeg)
+        let session = try await IntentBackend.session(for: camera.target)
+        let data = try await IntentBackend.mapErrors { try await session.rest.cameraImage(entityID: camera.target.id) }
+        let file = IntentFile(data: data, filename: "\(HAEntityID.objectID(of: camera.target.id)).jpg", type: .jpeg)
         return .result(value: file)
     }
 }

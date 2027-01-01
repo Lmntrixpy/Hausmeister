@@ -26,6 +26,12 @@ public struct HAServerConfiguration: Codable, Sendable, Hashable, Identifiable {
         return result
     }
 
+    /// Host (and port) for telling homes apart; their names may be the same.
+    public var addressText: String? {
+        guard let url = externalURL ?? internalURL, let host = url.host() else { return nil }
+        return url.port.map { "\(host):\($0)" } ?? host
+    }
+
     /// Normalises user input such as `ha.local:8123` or `https://ha.example.com/lovelace/0`
     /// into a bare origin URL (`scheme://host[:port]`).
     public static func normalize(_ input: String) -> URL? {

@@ -5,13 +5,16 @@ struct OnboardingView: View {
     @Environment(AppModel.self) private var app
     @State private var model: OnboardingModel?
     let existingServer: HAServerConfiguration?
+    /// Shown as a sheet over the open home, to add another one.
+    var isAdding = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             GeometryReader { proxy in
                 Group {
                     if let model {
-                        OnboardingStepView(model: model)
+                        OnboardingStepView(model: model, existingServer: existingServer, isAdding: isAdding)
                     } else {
                         ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -20,7 +23,12 @@ struct OnboardingView: View {
                 // system margins.
                 .readableFormWidth(proxy.size.width)
             }
-            .navigationTitle(existingServer == nil ? "Verbinden" : "Erneut anmelden")
+            .navigationTitle(isAdding ? "Zuhause hinzufügen" : existingServer == nil ? "Verbinden" : "Erneut anmelden")
+            .toolbar {
+                if isAdding {
+                    ToolbarItem(placement: .topBarTrailing) { Button("Abbrechen") { dismiss() } }
+                }
+            }
         }
         .task {
             if model == nil {
@@ -33,6 +41,8 @@ struct OnboardingView: View {
 private struct OnboardingStepView: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: OnboardingModel
+    let existingServer: HAServerConfiguration?
+    let isAdding: Bool
     @Environment(\.scenePhase) private var scenePhase
     /// Loaded here: an empty section is not on screen and would never load anything itself.
     @State private var homes: [CloudHome] = []
@@ -41,8 +51,9 @@ private struct OnboardingStepView: View {
         Form {
             switch model.step {
             case .server:
-                CloudHomesSection(model: model, homes: homes)
-                ServerAddressSection(model: model)
+                if let existingServer, app.homes.count > 1 { OtherHomesSection(current: existingServer) }
+                if existingServer == nil { CloudHomesSection(model: model, homes: homes) }
+                ServerAddressSection(model: model, offersDemo: !isAdding)
             case .provider(let providers):
                 Section("Anmeldemethode") {
                     ForEach(providers) { provider in
@@ -100,6 +111,29 @@ private struct OnboardingStepView: View {
     }
 }
 
+/// The sign-in to one home expired: the others stay reachable, and it can be given up.
+private struct OtherHomesSection: View {
+    @Environment(AppModel.self) private var app
+    let current: HAServerConfiguration
+
+    var body: some View {
+        Section {
+            ForEach(app.homes.filter { $0.id != current.id }) { home in
+                Button { app.open(home: home.id) } label: {
+                    Label { HomeLabel(home: home) } icon: { Image(systemName: "house") }
+                }
+            }
+            Button("„\(current.name)“ entfernen", systemImage: "trash", role: .destructive) {
+                Task { await app.signOut(current, everywhere: false) }
+            }
+        } header: {
+            Text("Andere Zuhause")
+        } footer: {
+            Text("Die Anmeldung bei „\(current.name)“ ist abgelaufen.")
+        }
+    }
+}
+
 /// Homes other devices saved in iCloud; nothing is shown when there are none.
 private struct CloudHomesSection: View {
     @Environment(AppModel.self) private var app
@@ -147,6 +181,7 @@ private struct CloudHomesSection: View {
 private struct ServerAddressSection: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: OnboardingModel
+    let offersDemo: Bool
 
     var body: some View {
         Section {
@@ -180,12 +215,14 @@ private struct ServerAddressSection: View {
                           secondaryTitle: "Mit Long-Lived Access Token anmelden",
                           secondaryAction: { model.showLongLivedTokenEntry() })
 
-        Section {
-            Button { app.startDemo() } label: {
-                Label("Demo ohne Server ausprobieren", systemImage: "play.house")
+        if offersDemo {
+            Section {
+                Button { app.startDemo() } label: {
+                    Label("Demo ohne Server ausprobieren", systemImage: "play.house")
+                }
+            } footer: {
+                Text("Ein simuliertes Zuhause auf diesem Gerät, mit Dashboards, Geräten und Entitäten zum Ausprobieren.")
             }
-        } footer: {
-            Text("Ein simuliertes Zuhause auf diesem Gerät, mit Dashboards, Geräten und Entitäten zum Ausprobieren.")
         }
     }
 }

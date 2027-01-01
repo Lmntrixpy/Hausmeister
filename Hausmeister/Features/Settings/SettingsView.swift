@@ -9,8 +9,6 @@ struct SettingsView: View {
     let dashboards: DashboardRepository
     @Binding var defaultDashboard: String
     @State private var confirmSignOut = false
-    /// Other devices may use this sign-in through iCloud.
-    @State private var loginIsShared = false
     @AppStorage(AppearancePreference.storageKey) private var appearance: AppearancePreference = .system
     @AppStorage(CustomCardPreference.storageKey) private var originalCustomCards = false
     @AppStorage(AccentSource.storageKey) private var accentSource: AccentSource = .homeAssistant
@@ -20,6 +18,15 @@ struct SettingsView: View {
     var body: some View {
         Form {
             demoSection
+            if !client.server.isDemo {
+                Section {
+                    NavigationLink { HomesSettingsView() } label: {
+                        LabeledContent { Text("\(app.homes.count)") } label: { Label("Zuhause", systemImage: "house") }
+                    }
+                } footer: {
+                    Text("Melde dich bei weiteren Home-Assistant-Servern an und wechsle zwischen ihnen.")
+                }
+            }
             Section("Server") {
                 LabeledContent("Name", value: client.config?.locationName ?? client.server.name)
                 if let url = client.server.externalURL { LabeledContent("Extern", value: url.absoluteString) }
@@ -92,28 +99,12 @@ struct SettingsView: View {
             AboutSection()
             if !client.server.isDemo {
                 Section {
-                    Button("Abmelden", role: .destructive) {
-                        loginIsShared = CloudSync.shared.isLoginShared(client.server)
-                        confirmSignOut = true
-                    }
+                    Button("Abmelden", role: .destructive) { confirmSignOut = true }
                 }
             }
         }
         .navigationTitle("Einstellungen")
-        .confirmationDialog("Von Home Assistant abmelden?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            if loginIsShared {
-                Button("Nur auf diesem Gerät abmelden") { Task { await app.signOut(everywhere: false) } }
-                Button("Auf allen Geräten abmelden", role: .destructive) { Task { await app.signOut() } }
-            } else {
-                Button("Abmelden", role: .destructive) { Task { await app.signOut() } }
-            }
-        } message: {
-            if loginIsShared {
-                Text("Diese Anmeldung liegt in iCloud und wird eventuell von deinen anderen Geräten genutzt. „Auf allen Geräten“ widerruft den Zugriffstoken auf dem Server.")
-            } else {
-                Text("Der Zugriffstoken wird auf dem Server widerrufen.")
-            }
-        }
+        .signOutDialog(for: client.server, isPresented: $confirmSignOut)
     }
 
     private var cloudSection: some View {
@@ -329,14 +320,13 @@ private struct DeviceSettingsSection: View {
     @Environment(KioskController.self) private var kiosk
     @Environment(AppLockController.self) private var appLock
     @AppStorage(HASpotlightEntry.storageKey) private var spotlight = true
-    @AppStorage(PushServerClient.urlKey) private var pushServerURL = ""
     let client: HomeAssistantClient
     let dashboards: DashboardRepository
 
     var body: some View {
         Section("Dieses Gerät") {
             NavigationLink {
-                MobileAppSettingsView()
+                MobileAppSettingsView(home: client.server)
             } label: {
                 Label("Home-Assistant-App", systemImage: "iphone.radiowaves.left.and.right")
             }
@@ -360,9 +350,9 @@ private struct DeviceSettingsSection: View {
                 Label("Schnellaktionen", systemImage: "square.grid.2x2")
             }
             NavigationLink {
-                LiveActivitySettingsView()
+                LiveActivitySettingsView(home: client.server)
             } label: {
-                LabeledContent { Text(pushServerURL.isEmpty ? "Nur in der App" : "Push-Server") } label: {
+                LabeledContent { Text(!PushServerClient.isConfigured(client.server.id) ? "Nur in der App" : "Push-Server") } label: {
                     Label("Live-Aktivitäten", systemImage: "platter.filled.top.iphone")
                 }
             }

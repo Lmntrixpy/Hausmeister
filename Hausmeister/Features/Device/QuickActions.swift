@@ -7,9 +7,10 @@ import UIKit
 enum QuickActionManager {
     static let itemType = "hausmeister.quick-action"
 
-    /// Publishes the actions for the signed-in server.
-    static func apply(serverID: UUID, catalog: HAWidgetCatalog? = HAWidgetCatalogStore().load()) {
-        guard let catalog else { return }
+    /// Publishes the actions of the open home; iOS has room for four, so the others' are left out.
+    static func apply(serverID: UUID) {
+        // Without a catalogue yet: better none than those of another home.
+        guard let catalog = HAWidgetCatalogStore(serverID: serverID).load() else { return clear() }
         let actions = HAQuickAction.resolve(chosen: HAQuickAction.load(serverID: serverID), catalog: catalog)
         UIApplication.shared.shortcutItems = actions.map { action in
             UIApplicationShortcutItem(
@@ -17,7 +18,8 @@ enum QuickActionManager {
                 localizedTitle: action.title(in: catalog),
                 localizedSubtitle: action.kind == .run ? String(localized: "Ausführen") : nil,
                 icon: UIApplicationShortcutIcon(systemImageName: action.symbol(in: catalog)),
-                userInfo: ["kind": action.kind.rawValue as NSString, "target": action.target as NSString]
+                userInfo: ["kind": action.kind.rawValue as NSString, "target": action.target as NSString,
+                           "home": serverID.uuidString as NSString]
             )
         }
     }
@@ -32,9 +34,10 @@ enum QuickActionManager {
               let kind = (item.userInfo?["kind"] as? String).flatMap(HAQuickAction.Kind.init(rawValue:)),
               let target = item.userInfo?["target"] as? String
         else { return false }
+        let home = (item.userInfo?["home"] as? String).flatMap(UUID.init(uuidString:))
         switch kind {
-        case .dashboard: DeepLinkRouter.shared.open(.dashboard(target, view: nil))
-        case .run: DeepLinkRouter.shared.run(target)
+        case .dashboard: DeepLinkRouter.shared.open(.dashboard(target, view: nil), home: home)
+        case .run: DeepLinkRouter.shared.run(target, home: home)
         }
         return true
     }
@@ -51,7 +54,7 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
 struct QuickActionsSettingsView: View {
     let client: HomeAssistantClient
     @State private var chosen: [HAQuickAction]?
-    @State private var catalog = HAWidgetCatalogStore().load() ?? .empty
+    @State private var catalog = HAWidgetCatalogStore.active?.load() ?? .empty
 
     private var serverID: UUID { client.server.id }
     private var actions: [HAQuickAction] { HAQuickAction.resolve(chosen: chosen, catalog: catalog) }
@@ -129,6 +132,6 @@ struct QuickActionsSettingsView: View {
     private func save(_ list: [HAQuickAction]?) {
         chosen = list
         HAQuickAction.save(list, serverID: serverID)
-        QuickActionManager.apply(serverID: serverID, catalog: catalog)
+        QuickActionManager.apply(serverID: serverID)
     }
 }

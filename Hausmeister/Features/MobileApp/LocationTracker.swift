@@ -54,15 +54,16 @@ final class LocationTracker: NSObject {
     }
 
     /// Watches the zones (skipping passive ones), nearest first when there are too many.
-    func monitor(zones: [HAEntityState]) {
+    /// Every home has its own `zone.home`, so the region names the home as well.
+    func monitor(zones: [UUID: [HAEntityState]]) {
         guard enabled, CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else { return }
-        let regions: [CLCircularRegion] = zones.compactMap { zone in
+        let regions: [CLCircularRegion] = zones.flatMap { home, zones in zones.map { (home, $0) } }.compactMap { home, zone in
             guard zone.attributes["passive"]?.boolValue != true,
                   let latitude = zone.attributes["latitude"]?.doubleValue,
                   let longitude = zone.attributes["longitude"]?.doubleValue else { return nil }
             let radius = min(max(zone.attributes["radius"]?.doubleValue ?? 100, 100), manager.maximumRegionMonitoringDistance)
             let region = CLCircularRegion(center: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
-                                          radius: radius, identifier: zone.entityID)
+                                          radius: radius, identifier: HAScopedID(zone.entityID, serverID: home).text)
             region.notifyOnEntry = true
             region.notifyOnExit = true
             return region

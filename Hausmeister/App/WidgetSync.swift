@@ -22,12 +22,11 @@ enum WidgetSync {
         let serverID = client.server.id
         Task.detached(priority: .utility) {
             let catalog = HAWidgetCatalog.make(states: states, registry: registry, translations: translations, dashboards: dashboards)
-            guard HAWidgetCatalogStore().save(catalog) else { return }
+            // Signed out while this was being put together.
+            guard IntentBackend.homes.contains(where: { $0.id == serverID }),
+                  HAWidgetCatalogStore(serverID: serverID).save(catalog) else { return }
             await MainActor.run {
-                reloadExtensions()
-                HausmeisterShortcuts.updateAppShortcutParameters()
-                SpotlightIndexer.update(catalog)
-                QuickActionManager.apply(serverID: serverID, catalog: catalog)
+                homeChanged()
                 WatchSync.shared.catalogChanged()
             }
         }
@@ -40,12 +39,19 @@ enum WidgetSync {
         if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
     }
 
-    static func signedOut() {
-        HAWidgetCatalogStore().delete()
+    /// Another home is open, or the catalogue of one changed: everything outside the app that
+    /// shows entities or dashboards follows.
+    static func homeChanged() {
         reloadExtensions()
-        LiveActivityController.endAll()
-        SpotlightIndexer.clear()
-        QuickActionManager.clear()
+        HausmeisterShortcuts.updateAppShortcutParameters()
+        SpotlightIndexer.update()
+        if let server = HAServerStore().load() { QuickActionManager.apply(serverID: server.id) } else { QuickActionManager.clear() }
+    }
+
+    static func homeRemoved(_ id: UUID) {
+        HAWidgetCatalogStore(serverID: id).delete()
+        LiveActivityController.endAll(home: id)
+        homeChanged()
     }
 }
 

@@ -10,6 +10,9 @@ import os
 /// the device's webhook, and receives `notify.mobile_app_<device>` notifications (local
 /// push over the WebSocket, remote push through the push server).
 ///
+/// With several homes the device is registered in each of them: all know its sensors and
+/// location and can notify it, whichever home is open. During the demo only the demo is used.
+///
 /// Independent of the UI: it also runs when iOS launches the app in the background (a
 /// location event, a background refresh, a silent push). Everything it needs (server,
 /// token, registration) comes from storage.
@@ -26,23 +29,42 @@ final class MobileAppService {
         case failed(String)
     }
 
-    private(set) var status: Status = .notSignedIn
+    /// What belongs to the registration in one home.
+    private struct HomeState {
+        var status: Status = .notSignedIn
+        var lastUpdate: Date?
+        var registration: HAMobileAppRegistration?
+        var registeredSensorIDs: Set<String> = []
+        var lastSent: [String: JSONValue] = [:]
+    }
+
     /// The sensors as last sent (for the settings page).
     private(set) var sensors: [HAMobileAppSensor] = []
-    private(set) var lastUpdate: Date?
-    private(set) var registration: HAMobileAppRegistration?
+    private var states: [UUID: HomeState] = [:]
 
     @ObservationIgnored private let log = Logger(subsystem: "Hausmeister", category: "mobile-app")
     @ObservationIgnored private let transport = URLSessionHTTPTransport()
-    @ObservationIgnored private var resolver: (id: UUID, resolver: ServerURLResolver)?
-    @ObservationIgnored private var registeredSensorIDs: Set<String> = []
-    @ObservationIgnored private var lastSent: [String: JSONValue] = [:]
+    @ObservationIgnored private var resolvers: [UUID: (server: HAServerConfiguration, resolver: ServerURLResolver)] = [:]
     @ObservationIgnored private var localPushTask: Task<Void, Never>?
-    @ObservationIgnored private var registrationTask: Task<HAMobileAppRegistration?, Never>?
+    @ObservationIgnored private var registrationTasks: [UUID: Task<HAMobileAppRegistration?, Never>] = [:]
 
     private init() {}
 
+    /// The homes the device reports to.
+    private var homes: [HAServerConfiguration] { IntentBackend.homes }
+
+    /// Does something for all homes at once, so an unreachable one does not hold up the others.
+    private func forEachHome(_ work: @escaping @MainActor (HAServerConfiguration) async -> Void) async {
+        await withTaskGroup(of: Void.self) { group in
+            for server in homes { group.addTask { await work(server) } }
+        }
+    }
+
     // MARK: - Settings
+
+    func status(home: UUID) -> Status { isEnabled ? states[home]?.status ?? .notSignedIn : .disabled }
+
+    func lastUpdate(home: UUID) -> Date? { states[home]?.lastUpdate }
 
     var isEnabled: Bool { MobileAppPreferences.isEnabled }
 
@@ -64,13 +86,10 @@ final class MobileAppService {
         Task { await self.refresh(trigger: .launch) }
     }
 
-    /// Registers if needed, updates the registration and sends sensors.
+    /// Registers if needed, updates the registrations and sends sensors.
     func refresh(trigger: SensorTrigger) async {
-        guard isEnabled else {
-            status = .disabled
-            return
-        }
-        guard await ensureRegistered() != nil else { return }
+        guard isEnabled else { return }
+        await forEachHome { _ = await self.ensureRegistered($0) }
         await updateSensors(trigger: trigger)
         if trigger == .launch || trigger == .manual { await updateZones() }
     }
@@ -78,108 +97,116 @@ final class MobileAppService {
     /// Settings changed (switched on/off, device name, location).
     func settingsChanged() {
         LocationTracker.shared.apply(enabled: MobileAppPreferences.locationEnabled && isEnabled)
-        lastSent = [:]
+        for home in states.keys { states[home]?.lastSent = [:] }
         Task { await refresh(trigger: .manual) }
     }
 
-    /// A new login: the old registration belongs to another server or user.
-    func signedIn() {
-        registration = nil
-        lastSent = [:]
-        registeredSensorIDs = []
+    /// A new login or another set of homes (demo): the registration may belong to another user.
+    func signedIn(home: UUID) {
+        states[home] = nil
+        LocationTracker.shared.apply(enabled: MobileAppPreferences.locationEnabled && isEnabled)
         Task { await refresh(trigger: .launch) }
     }
 
-    func signedOut() {
-        if let serverID = MobileAppStorage.lastServerID { MobileAppStorage.delete(serverID: serverID) }
-        registration = nil
-        sensors = []
-        lastSent = [:]
-        registeredSensorIDs = []
+    func signedOut(home: UUID) {
+        MobileAppStorage.delete(serverID: home)
+        MobileAppPreferences.forget(home: home)
+        states[home] = nil
+        resolvers[home] = nil
+        if HAServerStore().homes().isEmpty {
+            sensors = []
+            LocationTracker.shared.apply(enabled: false)
+        } else {
+            Task { await updateZones() }
+        }
+    }
+
+    /// The session ended: no more notifications over its connection.
+    func detach() {
         localPushTask?.cancel()
         localPushTask = nil
-        LocationTracker.shared.apply(enabled: false)
-        status = .notSignedIn
     }
 
     /// Register again from scratch (settings: "Neu registrieren").
-    func reregister() async {
-        if let server = HAServerStore().load() { MobileAppStorage.delete(serverID: server.id) }
-        registration = nil
-        lastSent = [:]
-        registeredSensorIDs = []
+    func reregister(home: UUID) async {
+        MobileAppStorage.delete(serverID: home)
+        states[home] = nil
         await refresh(trigger: .manual)
     }
 
     // MARK: - Registration
 
-    private func ensureRegistered() async -> HAMobileAppRegistration? {
-        if let registrationTask { return await registrationTask.value }
-        let task = Task { await self.performRegistration() }
-        registrationTask = task
-        defer { registrationTask = nil }
+    private func ensureRegistered(_ server: HAServerConfiguration) async -> HAMobileAppRegistration? {
+        if let task = registrationTasks[server.id] { return await task.value }
+        let task = Task { await self.performRegistration(server) }
+        registrationTasks[server.id] = task
+        defer { registrationTasks[server.id] = nil }
         return await task.value
     }
 
-    private func performRegistration() async -> HAMobileAppRegistration? {
-        guard let server = HAServerStore().load(), let session = try? await HAExtensionSession.current() else {
-            status = .notSignedIn
+    private func performRegistration(_ server: HAServerConfiguration) async -> HAMobileAppRegistration? {
+        var state: HomeState {
+            get { states[server.id] ?? HomeState() }
+            set { states[server.id] = newValue }
+        }
+        guard let session = try? await HAExtensionSession.home(server.id) else {
+            state.status = .notSignedIn
             return nil
         }
-        let device = await MobileAppDeviceInfo.current()
+        let device = await MobileAppDeviceInfo.current(home: server.id)
         do {
-            if var existing = registration ?? MobileAppStorage.load(serverID: server.id) {
-                registration = existing
+            if var existing = state.registration ?? MobileAppStorage.load(serverID: server.id) {
+                state.registration = existing
                 if existing.registeredDevice != device.fingerprint {
                     try await webhook(existing, server: server).updateRegistration(device)
                     existing.registeredDevice = device.fingerprint
                     MobileAppStorage.save(existing, serverID: server.id)
-                    registration = existing
+                    state.registration = existing
                 }
-                status = .registered
+                state.status = .registered
                 return existing
             }
-            status = .registering
+            state.status = .registering
             let registration = try await session.rest.registerMobileApp(device)
+            // Signed out in the meantime: do not bring the home back.
+            guard homes.contains(where: { $0.id == server.id }) else { return nil }
             MobileAppStorage.save(registration, serverID: server.id)
-            self.registration = registration
-            registeredSensorIDs = []
-            status = .registered
+            state.registration = registration
+            state.registeredSensorIDs = []
+            state.status = .registered
             log.info("Registered with Home Assistant as \(device.deviceName, privacy: .public)")
             NotificationHandler.shared.requestAuthorizationOnce()
             return registration
         } catch HAMobileAppError.registrationRemoved {
             // Deleted in Home Assistant: register again on the next refresh.
             MobileAppStorage.delete(serverID: server.id)
-            registration = nil
-            status = .failed(HAMobileAppError.registrationRemoved.localizedDescription)
+            state.registration = nil
+            state.status = .failed(HAMobileAppError.registrationRemoved.localizedDescription)
             return nil
         } catch {
-            status = .failed(error.localizedDescription)
+            state.status = .failed(error.localizedDescription)
             log.error("Registration failed: \(error.localizedDescription, privacy: .public)")
-            return registration
+            return state.registration
         }
     }
 
     func webhook(_ registration: HAMobileAppRegistration, server: HAServerConfiguration) -> HAMobileAppWebhook {
-        if resolver?.id != server.id {
-            resolver = (server.id, ServerURLResolver(candidates: server.candidateURLs, transport: transport))
+        if resolvers[server.id]?.server.candidateURLs != server.candidateURLs {
+            resolvers[server.id] = (server, ServerURLResolver(candidates: server.candidateURLs, transport: transport))
         }
-        let resolver = resolver!.resolver
+        let resolver = resolvers[server.id]!.resolver
         return HAMobileAppWebhook(registration: registration, transport: transport) { try await resolver.activeURL() }
     }
 
     /// Runs a webhook call; re-registers once when Home Assistant no longer knows the device.
-    private func withWebhook<T>(_ work: (HAMobileAppWebhook) async throws -> T) async -> T? {
-        guard let server = HAServerStore().load(), let registration = await ensureRegistered() else { return nil }
+    private func withWebhook<T>(_ server: HAServerConfiguration, _ work: (HAMobileAppWebhook) async throws -> T) async -> T? {
+        guard let registration = await ensureRegistered(server) else { return nil }
         do {
             return try await work(webhook(registration, server: server))
         } catch HAMobileAppError.registrationRemoved {
             MobileAppStorage.delete(serverID: server.id)
-            self.registration = nil
-            registeredSensorIDs = []
-            lastSent = [:]
-            guard let fresh = await ensureRegistered() else { return nil }
+            states[server.id] = nil
+            guard let fresh = await ensureRegistered(server) else { return nil }
             return try? await work(webhook(fresh, server: server))
         } catch {
             log.error("Webhook failed: \(error.localizedDescription, privacy: .public)")
@@ -192,13 +219,17 @@ final class MobileAppService {
     func updateSensors(trigger: SensorTrigger, location: CLLocation? = nil) async {
         let current = await DeviceSensors.collect(trigger: trigger, location: location ?? LocationTracker.shared.lastLocation)
         sensors = current
+        await forEachHome { await self.send(current, to: $0) }
+    }
+
+    private func send(_ current: [HAMobileAppSensor], to server: HAServerConfiguration) async {
         // Only what changed (the trigger sensor always changes with a new trigger).
-        let changed = current.filter { lastSent[$0.uniqueID] != $0.updateData }
+        let changed = current.filter { states[server.id]?.lastSent[$0.uniqueID] != $0.updateData }
         guard !changed.isEmpty else { return }
-        let ok: Bool? = await withWebhook { webhook in
-            for sensor in changed where !self.registeredSensorIDs.contains(sensor.uniqueID) {
+        let ok: Bool? = await withWebhook(server) { webhook in
+            for sensor in changed where self.states[server.id]?.registeredSensorIDs.contains(sensor.uniqueID) != true {
                 try await webhook.registerSensor(sensor)
-                self.registeredSensorIDs.insert(sensor.uniqueID)
+                self.states[server.id]?.registeredSensorIDs.insert(sensor.uniqueID)
             }
             let unknown = try await webhook.updateSensors(changed)
             for id in unknown {
@@ -208,8 +239,8 @@ final class MobileAppService {
             return true
         }
         if ok == true {
-            for sensor in changed { lastSent[sensor.uniqueID] = sensor.updateData }
-            lastUpdate = .now
+            for sensor in changed { states[server.id]?.lastSent[sensor.uniqueID] = sensor.updateData }
+            states[server.id]?.lastUpdate = .now
         }
     }
 
@@ -228,7 +259,7 @@ final class MobileAppService {
             verticalAccuracy: location.verticalAccuracy, speed: location.speed, course: location.course,
             battery: battery >= 0 ? Int((battery * 100).rounded()) : nil
         )
-        _ = await withWebhook { try await $0.updateLocation(data) }
+        await forEachHome { server in _ = await self.withWebhook(server) { try await $0.updateLocation(data) } }
         await updateSensors(trigger: trigger, location: location)
     }
 
@@ -244,9 +275,10 @@ final class MobileAppService {
     /// Zones to watch (entering / leaving updates the location at once).
     private func updateZones() async {
         guard MobileAppPreferences.locationEnabled else { return }
-        if let zones = await withWebhook({ try await $0.zones() }) {
-            LocationTracker.shared.monitor(zones: zones)
-        }
+        var zones: [UUID: [HAEntityState]] = [:]
+        await forEachHome { server in zones[server.id] = await self.withWebhook(server) { try await $0.zones() } }
+        // Nobody answered: keep the regions monitored so far.
+        if !zones.isEmpty { LocationTracker.shared.monitor(zones: zones) }
     }
 
     // MARK: - Notifications
@@ -255,31 +287,38 @@ final class MobileAppService {
     /// `notify_token` and `push_url` go into the registration's `app_data`.
     func didReceiveDeviceToken(_ token: Data) {
         Task {
-            guard PushServerClient.isConfigured else { return }
-            do {
-                let device = try await PushServerClient.registerDevice(deviceID: MobileAppPreferences.deviceID, token: token)
-                MobileAppPreferences.pushURL = device.pushURL
-                MobileAppPreferences.notifyToken = device.notifyToken
-                await refresh(trigger: .manual)
-            } catch {
-                log.error("Push server device registration failed: \(error.localizedDescription, privacy: .public)")
+            let configured = HAServerStore().homes().map(\.id).filter(PushServerClient.isConfigured)
+            guard !configured.isEmpty else { return }
+            for home in configured {
+                do {
+                    let device = try await PushServerClient.registerDevice(home: home, deviceID: MobileAppPreferences.deviceID, token: token)
+                    MobileAppPreferences.setPush(url: device.pushURL, token: device.notifyToken, home: home)
+                } catch {
+                    log.error("Push server device registration failed: \(error.localizedDescription, privacy: .public)")
+                }
             }
+            await refresh(trigger: .manual)
         }
     }
 
     /// Local push: while connected, Home Assistant delivers notifications over the
     /// WebSocket (and only falls back to remote push when we do not confirm).
-    func attach(_ connection: HAWebSocketConnection) {
+    /// Only the open home has a connection; the others use the push server.
+    func attach(_ connection: HAWebSocketConnection, server: HAServerConfiguration) {
         localPushTask?.cancel()
         localPushTask = Task { [weak self] in
-            guard let registration = await self?.ensureRegistered() else { return }
+            guard let registration = await self?.ensureRegistered(server) else { return }
             let stream = await connection.subscribe([
                 "type": "mobile_app/push_notification_channel",
                 "webhook_id": .string(registration.webhookID),
                 "support_confirm": true,
             ])
             do {
-                for try await event in stream {
+                for try await message in stream {
+                    // Taps, actions and attachments need to know which home it came from.
+                    var fields = message.objectValue ?? [:]
+                    fields[HANotification.homeKey] = .string(server.id.uuidString)
+                    let event = JSONValue.object(fields)
                     let notification = HANotification(json: event)
                     if let confirmID = notification.confirmID {
                         _ = try? await connection.send([
@@ -297,8 +336,10 @@ final class MobileAppService {
     }
 
     /// `mobile_app_notification_action`, as the official app fires it.
-    func fireActionEvent(_ data: [String: JSONValue]) async {
-        _ = await withWebhook { try await $0.fireEvent("mobile_app_notification_action", data: data) }
+    /// Goes to the home that sent the notification.
+    func fireActionEvent(_ data: [String: JSONValue], home: UUID?) async {
+        guard let server = HAServerStore().server(for: home) else { return }
+        _ = await withWebhook(server) { try await $0.fireEvent("mobile_app_notification_action", data: data) }
     }
 }
 
@@ -328,22 +369,42 @@ enum MobileAppPreferences {
         return id
     }
 
-    static var pushURL: String? {
-        get { defaults.string(forKey: "mobileApp.pushURL") }
-        set { defaults.set(newValue, forKey: "mobileApp.pushURL") }
+    // Remote notifications: what the home's push server answered.
+    private static func pushURLKey(_ home: UUID) -> String { "mobileApp.pushURL.\(home.uuidString)" }
+    private static func notifyTokenKey(_ home: UUID) -> String { "mobileApp.notifyToken.\(home.uuidString)" }
+
+    /// `push_url` and `push_token`. The URL names the home, so the push server can tell the
+    /// app where a notification comes from.
+    static func push(home: UUID) -> (url: String, token: String)? {
+        guard let url = defaults.string(forKey: pushURLKey(home)).flatMap(URL.init(string:)),
+              let token = defaults.string(forKey: notifyTokenKey(home)) else { return nil }
+        return (url.appending(queryItems: [URLQueryItem(name: HANotification.homeKey, value: home.uuidString)]).absoluteString, token)
     }
 
-    static var notifyToken: String? {
-        get { defaults.string(forKey: "mobileApp.notifyToken") }
-        set { defaults.set(newValue, forKey: "mobileApp.notifyToken") }
+    static func setPush(url: String, token: String, home: UUID) {
+        defaults.set(url, forKey: pushURLKey(home))
+        defaults.set(token, forKey: notifyTokenKey(home))
+    }
+
+    static func forget(home: UUID) {
+        defaults.removeObject(forKey: pushURLKey(home))
+        defaults.removeObject(forKey: notifyTokenKey(home))
+    }
+
+    /// Up to version 2.6 there was one push server for the only home.
+    static func adoptSingleHomeValues(home: UUID) {
+        for (old, new) in [("mobileApp.pushURL", pushURLKey(home)), ("mobileApp.notifyToken", notifyTokenKey(home)),
+                           ("pushServerURL", PushServerClient.urlKey(home))] {
+            guard let value = defaults.string(forKey: old) else { continue }
+            if defaults.string(forKey: new) == nil { defaults.set(value, forKey: new) }
+            defaults.removeObject(forKey: old)
+        }
     }
 }
 
 /// The registration per server, in the Keychain (the webhook id lets anyone send data).
 enum MobileAppStorage {
     private static let store = KeychainStore(service: "Hausmeister.mobileapp", accessGroup: nil)
-
-    static var lastServerID: UUID? { HAServerStore().load()?.id }
 
     static func load(serverID: UUID) -> HAMobileAppRegistration? {
         guard let data = try? store.load(account: serverID.uuidString) else { return nil }
@@ -362,14 +423,14 @@ enum MobileAppStorage {
 
 /// This device as Home Assistant sees it.
 enum MobileAppDeviceInfo {
-    static func current() async -> HAMobileAppDevice {
+    static func current(home: UUID) async -> HAMobileAppDevice {
         let bundle = Bundle.main
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let build = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
         var appData: [String: JSONValue] = ["push_websocket_channel": true]
-        if let url = MobileAppPreferences.pushURL, let token = MobileAppPreferences.notifyToken, PushServerClient.isConfigured {
-            appData["push_url"] = .string(url)
-            appData["push_token"] = .string(token)
+        if let push = MobileAppPreferences.push(home: home), PushServerClient.isConfigured(home) {
+            appData["push_url"] = .string(push.url)
+            appData["push_token"] = .string(push.token)
         }
         return HAMobileAppDevice(
             deviceID: MobileAppPreferences.deviceID,

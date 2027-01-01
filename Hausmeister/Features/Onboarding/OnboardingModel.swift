@@ -32,7 +32,12 @@ final class OnboardingModel {
     private var loginClient: LoginFlowClient?
     private var pkce: PKCE?
 
-    init(existingServer: HAServerConfiguration?, transport: any HTTPTransport) {
+    /// The id of a server that is, or was, signed in on this device.
+    private let knownID: (HAServerConfiguration) -> UUID?
+
+    init(existingServer: HAServerConfiguration?, transport: any HTTPTransport,
+         knownID: @escaping (HAServerConfiguration) -> UUID? = { HAServerStore().knownID(for: $0) }) {
+        self.knownID = knownID
         self.existingServer = existingServer
         self.transport = transport
         externalURLText = existingServer?.externalURL?.absoluteString ?? ""
@@ -167,7 +172,9 @@ final class OnboardingModel {
         let name = (externalURL ?? internalURL)?.host ?? "Home Assistant"
         // Another address typed after all: that is not the home from iCloud.
         let cloudID = cloudServer.flatMap { ($0.externalURL ?? $0.internalURL) == (externalURL ?? internalURL) ? $0.id : nil }
-        return HAServerConfiguration(id: cloudID ?? existingServer?.id ?? UUID(), name: name, internalURL: internalURL, externalURL: externalURL)
+        var server = HAServerConfiguration(name: name, internalURL: internalURL, externalURL: externalURL)
+        if let id = cloudID ?? existingServer?.id ?? knownID(server) { server.id = id }
+        return server
     }
 
     private func reachableURL(for server: HAServerConfiguration) async throws -> URL {

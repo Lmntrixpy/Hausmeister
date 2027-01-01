@@ -158,26 +158,6 @@ struct DemoServerTests {
         #expect(try await states(widget)["lock.front_door"]?.state == "locked")
     }
 
-    @Test("The own server's widget catalogue survives the demo")
-    func catalogue() throws {
-        let directory = FileManager.default.temporaryDirectory.appending(path: "demo-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        func catalog(_ title: String) -> HAWidgetCatalog {
-            .make(states: [], registry: .empty, translations: .empty, dashboards: [.init(id: "d", title: title, icon: nil)])
-        }
-        let store = HAWidgetCatalogStore(directory: directory)
-        store.save(catalog("Own"))
-        store.setAside()
-        #expect(store.load() == nil)
-        store.save(catalog("Demo"))
-        store.restore()
-        #expect(store.load() == catalog("Own"))
-        // Without an own server nothing is left of the demo.
-        store.restore()
-        #expect(store.load() == nil)
-    }
-
     @Test("Widgets show examples instead of nothing or of the own home's entities")
     func examples() {
         for list in [DemoExamples.entities, DemoExamples.sensors, DemoExamples.actions, DemoExamples.gauge] {
