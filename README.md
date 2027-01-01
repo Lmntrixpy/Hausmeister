@@ -39,6 +39,12 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
 - **Detailansicht:** Ein Tipp auf eine Karte öffnet wie in Home Assistant die Details der Entität mit
   Verlauf (1 Std. bis 30 Tage, Statistiken mit Min/Max-Band für Sensoren mit `state_class`, Werte beim
   Berühren des Graphen). Verlaufs- und Statistik-Graphen öffnen eine große Ansicht aller ihrer Entitäten.
+  Texte, Datum und Uhrzeit (`text`, `input_text`, `date`, `time`, `datetime`, `input_datetime`) lassen sich dort
+  direkt ändern.
+- **Benachrichtigungen aus Home Assistant:** Die dauerhaften Benachrichtigungen als Liste in der Seitenleiste und,
+  solange welche da sind, über die Glocke im Dashboard. Einzeln oder alle verwerfen.
+- **Assist:** Chat mit den Assistenten aus Home Assistant, per Text. Antworten erscheinen, während sie entstehen;
+  die Karten-Aktion `assist` öffnet den Chat.
 - **Live-Updates:** `state_changed` aktualisiert nur die betroffene Karte. Die Verbindung wird nach
   Unterbrechungen automatisch wiederhergestellt.
 - **Andere Custom Cards:** Laufen in einer isolierten WebView mit der offiziellen Frontend-Runtime und dem
@@ -230,6 +236,7 @@ Packages/HausmeisterKit/
   HATerminal/             SSH-Shell: Verbindung, Schlüssel, Hostschlüssel, Themes, Terminal-Ansicht, Tastenleiste
   CBcryptPBKDF/           bcrypt_pbkdf aus OpenBSD, für Schlüssel mit Passphrase
 docs/ARCHITECTURE.md      Architekturentscheidungen (ADRs)
+TODO.md                   Ideen für spätere Versionen
 ```
 
 Warum ein eigener WebSocket-Client statt HAKit, wie das Raster des Frontends nachgebildet ist und wie Custom
@@ -243,8 +250,9 @@ Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md
   `areas` (Bereiche), das Home-Panel mit Bereichs-Unteransichten, die Panels Beleuchtung, Raumklima,
   Sicherheit, Wartung und Energie sowie die Abschnitts-Strategien `common-controls`, `device` und `entities`.
   Strategien aus Erweiterungen (`custom:…`) zeigen einen Hinweis.
-- Energie: Gruppierung nach Etagen im Sankey und die Kombinieren-Option der Zeitraumauswahl fehlen; das
-  Verteilungsdiagramm ist vereinfacht.
+- Energie: „Quellen zusammenfassen“ in der Zeitraumauswahl wirkt auf Quellen-Tabelle, Solar-, Gas- und
+  Wassergraph. Verbrauchsgraph und Sankey fassen Quellen immer zusammen; das Verteilungsdiagramm ist vereinfacht.
+- Assist versteht nur Text, keine Sprache.
 - Live-Aktivitäten aktualisiert die App, solange sie verbunden ist. Ist sie geschlossen, braucht es den
   eigenen Push-Server ([`PushServer/`](PushServer/README.md), mit eigenem APNs-Schlüssel); ohne ihn bleibt
   der letzte Stand stehen, bis die App läuft oder der Aktualisieren-Knopf gedrückt wird.

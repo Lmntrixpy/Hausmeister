@@ -635,6 +635,98 @@
       "extractionState" : "manual",
       "shouldTranslate" : false
     },
+    "%@ – Bezug" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – Bezug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – imported"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – soutirage"
+          }
+        }
+      }
+    },
+    "%@ – Einspeisung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – Einspeisung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – returned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – injection"
+          }
+        }
+      }
+    },
+    "%@ – Entladen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – Entladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – discharged"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – décharge"
+          }
+        }
+      }
+    },
+    "%@ – Laden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – Laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – charged"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – charge"
+          }
+        }
+      }
+    },
     "%@%@" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
@@ -708,6 +800,29 @@
     "%lld %@" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
+    },
+    "%lld Benachrichtigungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Benachrichtigungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld notifications"
+          }
+        }
+      }
     },
     "%lld Geräte zum Hinzufügen" : {
       "extractionState" : "manual",
@@ -866,6 +981,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld allumés"
+          }
+        }
+      }
+    },
+    "%lld bis %lld Zeichen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bis %lld Zeichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to %lld characters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld à %lld caractères"
           }
         }
       }
@@ -2208,6 +2346,29 @@
         }
       }
     },
+    "Alle Benachrichtigungen verwerfen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Benachrichtigungen verwerfen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss all notifications?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer toutes les notifications ?"
+          }
+        }
+      }
+    },
     "Alle Entitäten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2296,6 +2457,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout arrêter"
+          }
+        }
+      }
+    },
+    "Alle verwerfen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle verwerfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss all"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ignorer"
           }
         }
       }
@@ -3381,6 +3565,75 @@
         }
       }
     },
+    "Assist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist"
+          }
+        }
+      }
+    },
+    "Assist antwortet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist antwortet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist is answering"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist répond"
+          }
+        }
+      }
+    },
+    "Assistent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
     "Attribute" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4159,6 +4412,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tableau de bord généré automatiquement"
+          }
+        }
+      }
+    },
+    "Autorisierungscode fehlt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisierungscode fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorization code is missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code d’autorisation manquant"
           }
         }
       }
@@ -5014,6 +5290,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode de fonctionnement"
+          }
+        }
+      }
+    },
+    "Bett" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plateau"
           }
         }
       }
@@ -5957,6 +6256,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        }
+      }
+    },
+    "Datum und Uhrzeit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum und Uhrzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date and time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date et heure"
           }
         }
       }
@@ -7314,6 +7636,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sombre"
+          }
+        }
+      }
+    },
+    "Düse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nozzle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buse"
           }
         }
       }
@@ -9135,6 +9480,29 @@
         }
       }
     },
+    "Frontend konnte nicht geladen werden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frontend konnte nicht geladen werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The frontend could not be loaded"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger le frontend"
+          }
+        }
+      }
+    },
     "Früher" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10078,6 +10446,29 @@
         }
       }
     },
+    "HTTP-Fehler %lld." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-Fehler %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP error %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur HTTP %lld."
+          }
+        }
+      }
+    },
     "Halte das App-Symbol auf dem Home-Bildschirm gedrückt, um bis zu vier Dashboards, Skripte oder Szenen direkt zu öffnen oder auszuführen." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10465,6 +10856,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Énergie du jour"
+          }
+        }
+      }
+    },
+    "Hier erscheinen die Benachrichtigungen aus Home Assistant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier erscheinen die Benachrichtigungen aus Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications from Home Assistant appear here."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications de Home Assistant apparaissent ici."
           }
         }
       }
@@ -11849,6 +12263,29 @@
         }
       }
     },
+    "Keine Antwort erhalten." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Antwort erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer received."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réponse reçue."
+          }
+        }
+      }
+    },
     "Keine Apple Watch gekoppelt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11914,6 +12351,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune automatisation"
+          }
+        }
+      }
+    },
+    "Keine Benachrichtigungen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Benachrichtigungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune notification"
           }
         }
       }
@@ -12098,6 +12558,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun appareil à ajouter"
+          }
+        }
+      }
+    },
+    "Keine HTTP-Antwort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine HTTP-Antwort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No HTTP response"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réponse HTTP"
           }
         }
       }
@@ -14471,6 +14954,29 @@
         }
       }
     },
+    "Nachricht an Assist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht an Assist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message Assist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message à Assist"
+          }
+        }
+      }
+    },
     "Nacht" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14789,6 +15295,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Générer une nouvelle clé"
+          }
+        }
+      }
+    },
+    "Neuer Chat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Chat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle discussion"
           }
         }
       }
@@ -16472,6 +17001,29 @@
         }
       }
     },
+    "Quellen zusammenfassen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellen zusammenfassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combine sources"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper les sources"
+          }
+        }
+      }
+    },
     "Raumklima" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17557,6 +18109,52 @@
         }
       }
     },
+    "Server nicht erreichbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server nicht erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server unreachable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur injoignable"
+          }
+        }
+      }
+    },
+    "Setzen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir"
+          }
+        }
+      }
+    },
     "Shell" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17714,6 +18312,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistre le jeton d’accès à Home Assistant : un nouvel appareil se connecte alors sans mot de passe. Tous les appareils partagent une même connexion dans Home Assistant."
+          }
+        }
+      }
+    },
+    "Sie verschwinden auch in Home Assistant, für alle Benutzer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie verschwinden auch in Home Assistant, für alle Benutzer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They also disappear in Home Assistant, for all users."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles disparaissent aussi dans Home Assistant, pour tous les utilisateurs."
           }
         }
       }
@@ -18546,6 +19167,29 @@
         }
       }
     },
+    "Stell eine Frage oder gib einen Befehl, zum Beispiel „Schalte das Licht in der Küche ein“." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stell eine Frage oder gib einen Befehl, zum Beispiel „Schalte das Licht in der Küche ein“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question or give a command, for example “Turn on the kitchen light”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posez une question ou donnez un ordre, par exemple « Allume la lumière de la cuisine »."
+          }
+        }
+      }
+    },
     "Stellt die Helligkeit eines Lichts ein. 0 % schaltet es aus." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19236,6 +19880,29 @@
         }
       }
     },
+    "Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte"
+          }
+        }
+      }
+    },
     "Theme" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19347,6 +20014,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeton"
+          }
+        }
+      }
+    },
+    "Token-Antwort unvollständig" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token-Antwort unvollständig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete token response"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponse de jeton incomplète"
           }
         }
       }
@@ -19535,6 +20225,29 @@
         }
       }
     },
+    "Uhrzeit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure"
+          }
+        }
+      }
+    },
     "Um %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19673,6 +20386,29 @@
         }
       }
     },
+    "Unbekannter Login-Flow-Typ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter Login-Flow-Typ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown login flow type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de connexion inconnu"
+          }
+        }
+      }
+    },
     "Unbekannter Server" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19692,6 +20428,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveur inconnu"
+          }
+        }
+      }
+    },
+    "Unbekannter WebSocket-Nachrichtentyp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannter WebSocket-Nachrichtentyp"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown WebSocket message type"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de message WebSocket inconnu"
           }
         }
       }
@@ -19784,6 +20543,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appareil sans nom"
+          }
+        }
+      }
+    },
+    "Unerwartete Antwort im Auth-Handshake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unerwartete Antwort im Auth-Handshake"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unexpected response during authentication"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponse inattendue lors de l’authentification"
           }
         }
       }
@@ -20658,6 +21440,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administration"
+          }
+        }
+      }
+    },
+    "Verwerfen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwerfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer"
+          }
+        }
+      }
+    },
+    "Verwerfen fehlgeschlagen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwerfen fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not dismiss"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l’opération"
           }
         }
       }
@@ -23077,6 +23905,29 @@
         }
       }
     },
+    "access_token fehlt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "access_token fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "access_token is missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "access_token manquant"
+          }
+        }
+      }
+    },
     "ausschalten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23096,6 +23947,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "éteindre"
+          }
+        }
+      }
+    },
+    "auth_required erwartet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auth_required erwartet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auth_required expected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auth_required attendu"
           }
         }
       }
@@ -23395,6 +24269,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "choisir la première option"
+          }
+        }
+      }
+    },
+    "flow_id fehlt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flow_id fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flow_id is missing"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flow_id manquant"
           }
         }
       }
@@ -24941,6 +25838,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "« %@ » n’est pas une action valide. Format attendu : « domaine.action », p. ex. light.turn_on."
+          }
+        }
+      }
+    },
+    "„%@“ umschalten?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ umschalten?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basculer « %@ » ?"
           }
         }
       }

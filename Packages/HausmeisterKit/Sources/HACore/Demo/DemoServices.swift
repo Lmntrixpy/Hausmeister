@@ -26,6 +26,9 @@ enum DemoServices {
         "input_number": ["set_value", "increment", "decrement"],
         "input_select": ["select_option", "select_next", "select_previous", "select_first", "select_last"],
         "input_button": ["press"],
+        "input_text": ["set_value"],
+        "input_datetime": ["set_datetime"],
+        "persistent_notification": ["create", "dismiss", "dismiss_all"],
         "timer": ["start", "pause", "cancel", "finish", "change"],
         "todo": ["add_item", "update_item", "remove_item", "remove_completed_items"],
         "update": ["install", "skip", "clear_skipped"],
@@ -154,6 +157,10 @@ enum DemoServices {
             guard let new else { return nil }
             let clamped = max(a["min"]?.doubleValue ?? new, min(a["max"]?.doubleValue ?? new, new))
             state = JSONValue.number(clamped).stringCoerced ?? state
+        case "input_text":
+            state = text("value") ?? state
+        case "input_datetime":
+            state = text("time") ?? state
         case "input_select":
             let options = (a["options"]?.arrayValue ?? []).compactMap(\.stringValue)
             guard !options.isEmpty else { return nil }

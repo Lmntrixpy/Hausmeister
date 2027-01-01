@@ -10,7 +10,10 @@ struct DashboardScreen: View {
     /// View requested by a `navigate` action (path or index), consumed once applied.
     @Binding var requestedView: String?
     let navigate: (DashboardNavigationRequest) -> Void
+    /// Opens Assist with the assistant of an `assist` action.
+    let openAssist: (String?) -> Void
 
+    @State private var showsNotifications = false
     @State private var selectedViewID: StableID?
     /// The views a subview was opened from, for its back button.
     @State private var viewHistory: [StableID] = []
@@ -37,6 +40,18 @@ struct DashboardScreen: View {
                         Button("Zurück", systemImage: "chevron.backward") { goBack(views) }
                     }
                 }
+                // Only while there is something to read; the list itself is in the sidebar.
+                if !session.client.notifications.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("\(session.client.notifications.count) Benachrichtigungen", systemImage: "bell.badge") { showsNotifications = true }
+                    }
+                }
+            }
+            .sheet(isPresented: $showsNotifications) {
+                NavigationStack {
+                    NotificationListView(client: session.client)
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fertig") { showsNotifications = false } } }
+                }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 if views.count > 1 {
@@ -50,6 +65,7 @@ struct DashboardScreen: View {
                 if context == nil {
                     let context = DashboardContext(client: session.client, dashboardPath: urlPath)
                     context.navigate = navigate
+                    context.openAssist = openAssist
                     // Pages of the demo server exist only as API answers, not in a browser.
                     context.openURL = { if !$0.isDemoServer { openURL($0) } }
                     context.prefersOriginalCustomCards = originalCustomCards && !session.client.server.isDemo

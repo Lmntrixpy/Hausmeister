@@ -113,6 +113,9 @@ struct MoreInfoContent: View {
                     .padding(.vertical, 4)
             }
         }
+        if let state, !state.isUnavailable, ValueInput.domains.contains(domain) {
+            Section { ValueInput(entityID: entityID, domain: domain, state: state) }
+        }
         if let accessory, state != nil {
             accessory.content(entityID)
         }
@@ -267,7 +270,6 @@ struct MoreInfoContent: View {
         case "counter": ["counter-actions"]
         case "timer": ["timer-actions"]
         case "update": ["update-actions"]
-        case "date", "datetime", "input_datetime": ["date-set"]
         case "weather": ["temperature-forecast"]
         default: []
         }

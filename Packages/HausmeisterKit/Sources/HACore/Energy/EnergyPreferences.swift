@@ -71,6 +71,8 @@ public struct EnergyPreferences: Sendable, Equatable {
     }
 
     public func sources(_ type: SourceType) -> [Source] { sources.filter { $0.type == type } }
+    /// Several sources of one type, which cards can show as one (`hasCombinableEnergySources`).
+    public func hasCombinableSources(_ types: Set<SourceType>) -> Bool { types.contains { sources($0).count > 1 } }
     public var hasBattery: Bool { sources.contains { $0.type == .battery } }
 
     private static func parseSources(_ item: JSONValue) -> [Source] {

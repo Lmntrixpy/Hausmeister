@@ -113,13 +113,12 @@ struct SankeyView: View {
                         }
                     }
                 }
-                ForEach(graph.nodes.filter { layout.frames[$0.id] != nil }) { node in
+                let centers = labelCenters(layout, bounds: proxy.size)
+                let maxColumn = graph.nodes.map(\.column).max() ?? 0
+                ForEach(graph.nodes.filter { centers[$0.id] != nil }) { node in
                     let frame = layout.frames[node.id]!
-                    let maxColumn = graph.nodes.map(\.column).max() ?? 0
                     let trailing = !vertical && node.column == maxColumn && maxColumn > 0
-                    // Labels get a fixed width and are kept inside the view, so nodes at the
-                    // edges (small devices, export) are not cut off.
-                    let width: CGFloat = vertical ? min(max(frame.width, 76), 150) : 88
+                    let width = labelWidth(frame)
                     VStack(alignment: vertical ? .center : trailing ? .trailing : .leading, spacing: 0) {
                         Text(node.label).font(.caption.weight(.medium)).lineLimit(vertical ? 2 : 1)
                             .multilineTextAlignment(vertical ? .center : .leading)
@@ -129,7 +128,7 @@ struct SankeyView: View {
                     .frame(width: width - 8, alignment: vertical ? .center : trailing ? .trailing : .leading)
                     .padding(.horizontal, 4)
                     .background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
-                    .position(labelPosition(frame, trailing: trailing, width: width, bounds: proxy.size))
+                    .position(labelPosition(frame, center: centers[node.id]!, trailing: trailing, width: width, bounds: proxy.size))
                     .onTapGesture {
                         if let entity = node.entityID { context.perform(CardAction(kind: .moreInfo(entity: nil)), entity: entity) }
                     }
@@ -140,15 +139,119 @@ struct SankeyView: View {
         .accessibilityLabel(graph.nodes.filter { $0.value > 0 }.map { "\($0.label) \(format($0.value))" }.joined(separator: ", "))
     }
 
-    private func labelPosition(_ frame: CGRect, trailing: Bool, width: CGFloat, bounds: CGSize) -> CGPoint {
-        let clamp = { (x: CGFloat) in min(max(x, width / 2), bounds.width - width / 2) }
-        if vertical { return CGPoint(x: clamp(frame.midX), y: frame.maxY + 18) }
+    private func labelWidth(_ frame: CGRect) -> CGFloat { vertical ? min(max(frame.width, 76), 150) : 88 }
+
+    /// Position of every label along its column, without overlaps.
+    private func labelCenters(_ layout: SankeyGraph.Layout, bounds: CGSize) -> [String: CGFloat] {
+        var result: [String: CGFloat] = [:]
+        for column in Dictionary(grouping: graph.nodes.filter { layout.frames[$0.id] != nil }, by: \.column).values {
+            let labels = column.map { node in
+                let frame = layout.frames[node.id]!
+                return SankeyLabel(id: node.id, center: vertical ? frame.midX : frame.midY, size: vertical ? labelWidth(frame) : 30, value: node.value)
+            }
+            result.merge(SankeyLabel.spread(labels, length: vertical ? bounds.width : bounds.height)) { a, _ in a }
+        }
+        return result
+    }
+
+    private func labelPosition(_ frame: CGRect, center: CGFloat, trailing: Bool, width: CGFloat, bounds: CGSize) -> CGPoint {
+        if vertical { return CGPoint(x: center, y: frame.maxY + 18) }
         let x = trailing ? frame.minX - width / 2 - 2 : frame.maxX + width / 2 + 2
-        return CGPoint(x: clamp(x), y: frame.midY)
+        return CGPoint(x: min(max(x, width / 2), bounds.width - width / 2), y: center)
+    }
+}
+
+/// A label on the line of its column.
+struct SankeyLabel {
+    let id: String
+    let center: CGFloat
+    let size: CGFloat
+    let value: Double
+
+    /// Moves labels apart and into `length`, in the order of their nodes. If there is no room
+    /// for all, the ones with the smallest values are left out.
+    static func spread(_ labels: [SankeyLabel], length: CGFloat) -> [String: CGFloat] {
+        var shown = labels
+        while shown.count > 1, shown.reduce(0, { $0 + $1.size }) > length, let smallest = shown.indices.min(by: { shown[$0].value < shown[$1].value }) {
+            shown.remove(at: smallest)
+        }
+        shown.sort { $0.center < $1.center }
+        // Distance of every label from the first one if they touch. Without it, the positions only
+        // have to ascend: neighbours out of order share their mean, which moves both the least.
+        var offsets: [CGFloat] = []
+        for (index, label) in shown.enumerated() {
+            offsets.append(index == 0 ? 0 : offsets[index - 1] + (shown[index - 1].size + label.size) / 2)
+        }
+        var groups: [(mean: CGFloat, count: Int)] = []
+        for (label, offset) in zip(shown, offsets) {
+            groups.append((label.center - offset, 1))
+            while groups.count > 1, groups[groups.count - 2].mean > groups[groups.count - 1].mean {
+                let last = groups.removeLast(), previous = groups.removeLast()
+                let count = last.count + previous.count
+                groups.append(((last.mean * CGFloat(last.count) + previous.mean * CGFloat(previous.count)) / CGFloat(count), count))
+            }
+        }
+        let lowest = (shown.first?.size ?? 0) / 2
+        let highest = max(lowest, length - (offsets.last ?? 0) - (shown.last?.size ?? 0) / 2)
+        let centers = zip(groups.flatMap { Array(repeating: $0.mean, count: $0.count) }, offsets).map { min(max($0, lowest), highest) + $1 }
+        return Dictionary(zip(shown.map(\.id), centers)) { a, _ in a }
     }
 }
 
 // MARK: - Graph builders
+
+/// Floors and areas between the home and its devices (`groupSankeyDevicesByFloorAndArea`).
+struct SankeyGrouping {
+    struct Group: Equatable {
+        let id: String
+        let name: String
+        var value: Double
+        /// The floor of an area; nil is the home.
+        let parent: String?
+        /// Column after the home: 0 or 1.
+        let level: Int
+    }
+
+    private(set) var groups: [Group] = []
+    /// The group a device hangs on; devices without one hang on the home.
+    private(set) var parents: [String: String] = [:]
+    /// Device ids next to the other devices of their group, so ribbons don't cross.
+    private(set) var order: [String] = []
+    /// Number of columns the groups take.
+    var levels: Int { (groups.map(\.level).max() ?? -1) + 1 }
+
+    init(_ devices: [(id: String, entityID: String, value: Double)], registry: HARegistry, byFloor: Bool, byArea: Bool) {
+        let areas = Dictionary(devices.compactMap { device in registry.areaID(of: device.entityID).map { (device.id, $0) } }) { a, _ in a }
+        func floor(_ device: String) -> String? {
+            guard byFloor, let id = areas[device].flatMap({ registry.areaDetails[$0]?.floorID }) else { return nil }
+            return registry.floors.contains { $0.id == id } ? id : nil
+        }
+        // Top floor first; without a floor last.
+        let floors: [HARegistry.Floor?] = registry.floors.filter { item in devices.contains { floor($0.id) == item.id } }
+            .sorted { ($0.level ?? .min) > ($1.level ?? .min) } + [nil]
+        let areaLevel = floors.count > 1 ? 1 : 0
+        for item in floors {
+            let onFloor = devices.filter { floor($0.id) == item?.id }
+            let floorID = item.map { "floor:\($0.id)" }
+            if let item, let floorID {
+                groups.append(Group(id: floorID, name: item.name, value: onFloor.reduce(0) { $0 + $1.value }, parent: nil, level: 0))
+            }
+            var totals: [String: Double] = [:]
+            if byArea { for device in onFloor { if let area = areas[device.id] { totals[area, default: 0] += device.value } } }
+            for (area, value) in totals.sorted(by: { ($0.value, $1.key) > ($1.value, $0.key) }) {
+                groups.append(Group(id: "area:\(area)", name: registry.areas[area] ?? area, value: value, parent: floorID, level: areaLevel))
+                for device in onFloor where areas[device.id] == area {
+                    parents[device.id] = "area:\(area)"
+                    order.append(device.id)
+                }
+            }
+            for device in onFloor where parents[device.id] == nil {
+                parents[device.id] = floorID
+                order.append(device.id)
+            }
+        }
+    }
+}
 
 @MainActor
 enum EnergySankeyBuilder {
@@ -194,7 +297,7 @@ enum EnergySankeyBuilder {
         return graph
     }
 
-    /// Devices (and their children via `included_in_stat`), optionally grouped by area, with
+    /// Devices (and their children via `included_in_stat`), grouped by floor and area, with
     /// untracked consumption; small devices below 0.1 % and beyond `max_devices` merge into
     /// "Weitere".
     static func addDevices(_ graph: inout SankeyGraph, root: String, rootValue: Double, devices: [(EnergyPreferences.Device, Double)],
@@ -207,28 +310,18 @@ enum EnergySankeyBuilder {
         }.sorted { $0.1 > $1.1 }
         let shown = Array(topLevel.prefix(maxDevices))
         let other = topLevel.dropFirst(maxDevices).reduce(0) { $0 + $1.1 }
-        let groupByArea = card["group_by_area"]?.boolValue ?? false
-        var column = baseColumn
-        var parentOf: [String: String] = [:]
-        if groupByArea {
-            var areaTotals: [String: Double] = [:]
-            for (device, value) in shown {
-                if let area = context.client.registry.areaID(of: device.statRate ?? device.statConsumption) {
-                    areaTotals[area, default: 0] += value
-                    parentOf[device.id] = "area:\(area)"
-                }
-            }
-            for (area, value) in areaTotals.sorted(by: { $0.value > $1.value }) {
-                graph.nodes.append(SankeyNode(id: "area:\(area)", label: context.client.registry.areas[area] ?? area, value: value, color: color.opacity(0.75), column: column))
-                graph.links.append(SankeyLink(source: root, target: "area:\(area)", value: value))
-            }
-            if !areaTotals.isEmpty { column += 1 }
+        let grouping = SankeyGrouping(shown.map { ($0.0.id, $0.0.statRate ?? $0.0.statConsumption, $0.1) }, registry: context.client.registry,
+                                      byFloor: card["group_by_floor"]?.boolValue ?? true, byArea: card["group_by_area"]?.boolValue ?? true)
+        for group in grouping.groups {
+            graph.nodes.append(SankeyNode(id: group.id, label: group.name, value: group.value, color: color.opacity(0.75), column: baseColumn + group.level))
+            graph.links.append(SankeyLink(source: group.parent ?? root, target: group.id, value: group.value))
         }
-        for (index, (device, value)) in shown.enumerated() {
-            let parent = parentOf[device.id] ?? root
+        let column = baseColumn + grouping.levels
+        let position = Dictionary(grouping.order.enumerated().map { ($0.element, $0.offset) }) { a, _ in a }
+        for (index, (device, value)) in shown.enumerated().sorted(by: { position[$0.element.0.id] ?? 0 < position[$1.element.0.id] ?? 0 }) {
             graph.nodes.append(SankeyNode(id: device.id, label: device.label(context), value: value,
                                           color: GraphPalette.color(index + 1, custom: nil, context: context), column: column, entityID: device.statRate ?? device.statConsumption))
-            graph.links.append(SankeyLink(source: parent, target: device.id, value: value))
+            graph.links.append(SankeyLink(source: grouping.parents[device.id] ?? root, target: device.id, value: value))
         }
         // Children of shown devices.
         let shownIDs = Set(shown.map { $0.0.id })

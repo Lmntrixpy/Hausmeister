@@ -23,6 +23,7 @@ public actor DemoServer {
         case events(String?)
         case template(String)
         case notifications
+        case persistentNotifications
     }
 
     private struct TodoItem { var uid: String, summary: String, completed: Bool }
@@ -36,6 +37,7 @@ public actor DemoServer {
     private var log: [String: [HAHistoryPoint]] = [:]
     private var remembered: [String: [String: JSONValue]] = [:]
     private var todo: [TodoItem] = []
+    private var persistentNotifications: [String: JSONValue]
     /// Entities changed by the user, i.e. what is persisted.
     private var changed: Set<String> = []
     private var lastSync: Date?
@@ -49,6 +51,7 @@ public actor DemoServer {
         fixedLanguage = language
         home = DemoHome(language: language ?? .current)
         states = [:]
+        persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
     }
 
@@ -60,6 +63,7 @@ public actor DemoServer {
         runs = [:]
         if let storage { try? FileManager.default.removeItem(at: storage) }
         home = DemoHome(language: fixedLanguage ?? .current)
+        persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
         log = [:]
         remembered = [:]
@@ -137,6 +141,12 @@ public actor DemoServer {
             event(["result": .string(render(template)), "listeners": [:]])
         case "mobile_app/push_notification_channel":
             connections[transport.id]?.subscriptions[id] = .notifications
+        case "persistent_notification/subscribe":
+            connections[transport.id]?.subscriptions[id] = .persistentNotifications
+            event(["type": "current", "notifications": .object(persistentNotifications)])
+        case "assist_pipeline/run":
+            event(["type": "intent-end", "data": ["intent_output": answer(message["input"]?["text"]?.stringValue ?? "")]])
+            event(["type": "run-end", "data": nil])
         case "weather/subscribe_forecast":
             let kind = message["forecast_type"]?.stringValue ?? "daily"
             event(["type": .string(kind), "forecast": .array(forecast(hourly: kind == "hourly"))])
@@ -161,8 +171,11 @@ public actor DemoServer {
         switch type {
         case "supported_features", "subscribe_events", "unsubscribe_events", "render_template", "weather/subscribe_forecast",
              "frontend/subscribe_user_data", "frontend/subscribe_system_data", "config_entries/flow/subscribe",
-             "mobile_app/push_notification_channel", "mobile_app/push_notification_confirm":
+             "mobile_app/push_notification_channel", "mobile_app/push_notification_confirm",
+             "persistent_notification/subscribe", "assist_pipeline/run":
             return nil
+        case "assist_pipeline/pipeline/list":
+            return ["pipelines": [["id": "demo", "name": "Home Assistant"]], "preferred_pipeline": "demo"]
         case "get_config": return config
         case "auth/current_user":
             return ["id": "demo", "name": "Demo", "is_owner": true, "is_admin": true, "credentials": [], "mfa_modules": []]
@@ -328,6 +341,7 @@ public actor DemoServer {
     @discardableResult
     func callService(_ domain: String, _ service: String, data: [String: JSONValue], live: Bool) throws -> [String] {
         if domain == "notify" { notify(data); return [] }
+        if domain == "persistent_notification" { editNotifications(service, data: data); return [] }
         guard let known = DemoServices.catalog[domain] else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
         if domain == "script", home.scripts["script.\(service)"] != nil { return try run("script.\(service)", live: live) }
         guard known.contains(service) else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
@@ -556,6 +570,55 @@ public actor DemoServer {
         }
     }
 
+    private static func initialNotifications(_ home: DemoHome) -> [String: JSONValue] {
+        ["demo_welcome": [
+            "notification_id": "demo_welcome", "title": .string(home.language.resolve("‹Filter change due|Filterwechsel fällig|Filtre à remplacer›")),
+            "message": .string(home.language.resolve("‹The filter of the **heat pump** has run for 180 days.|Der Filter der **Wärmepumpe** läuft seit 180 Tagen.|Le filtre de la **pompe à chaleur** fonctionne depuis 180 jours.›")),
+            "created_at": .string(HADate.format(Date().addingTimeInterval(-7200))),
+        ]]
+    }
+
+    private func editNotifications(_ service: String, data: [String: JSONValue]) {
+        let changed: [String: JSONValue]
+        if service == "create" {
+            let id = data["notification_id"]?.stringValue ?? UUID().uuidString
+            changed = [id: ["notification_id": .string(id), "title": data["title"] ?? nil, "message": data["message"] ?? "",
+                            "created_at": .string(HADate.format(Date()))]]
+            persistentNotifications.merge(changed) { _, new in new }
+        } else {
+            let id = data["notification_id"]?.stringValue
+            changed = service == "dismiss_all" ? persistentNotifications : persistentNotifications.filter { $0.key == id }
+            for key in changed.keys { persistentNotifications[key] = nil }
+        }
+        for connection in connections.values {
+            for (id, subscription) in connection.subscriptions {
+                guard case .persistentNotifications = subscription else { continue }
+                deliver(["type": service == "create" ? "added" : "removed", "notifications": .object(changed)], id: id, to: connection)
+            }
+        }
+    }
+
+    /// A very small Assist: switches the device named in the sentence or tells its state.
+    private func answer(_ text: String) -> JSONValue {
+        func reply(_ speech: String, type: String = "action_done") -> JSONValue {
+            ["conversation_id": "demo", "continue_conversation": false,
+             "response": ["response_type": .string(type), "language": .string(home.language.code), "speech": ["plain": ["speech": .string(home.language.resolve(speech))]]]]
+        }
+        let sentence = text.lowercased()
+        let words = Set(sentence.split { !$0.isLetter }.map(String.init))
+        let known = states.values.filter { ["light", "switch", "fan", "input_boolean"].contains($0.domain) && sentence.contains($0.friendlyName.lowercased()) }
+        guard let entity = known.max(by: { $0.friendlyName.count < $1.friendlyName.count }) else {
+            return reply("‹In the demo I know lights and switches by name, e.g. “Turn on the kitchen light”.|In der Demo kenne ich Lampen und Schalter beim Namen, z. B. „Küchenlampe einschalten“.|Dans la démo, je connais les lampes et interrupteurs par leur nom, p. ex. « Allume Lumière de cuisine ».›", type: "error")
+        }
+        let name = entity.friendlyName
+        let off = !words.isDisjoint(with: ["off", "aus", "ausschalten", "éteins", "éteindre"])
+        if !off, words.isDisjoint(with: ["on", "ein", "an", "einschalten", "anschalten", "allume", "allumer"]) {
+            return reply(entity.state == "on" ? "‹\(name) is on.|\(name) ist eingeschaltet.|\(name) : allumé.›" : "‹\(name) is off.|\(name) ist ausgeschaltet.|\(name) : éteint.›", type: "query_answer")
+        }
+        _ = try? callService(entity.domain, off ? "turn_off" : "turn_on", data: ["entity_id": .string(entity.entityID)], live: true)
+        return reply(off ? "‹Turned off \(name).|\(name) ausgeschaltet.|\(name) éteint.›" : "‹Turned on \(name).|\(name) eingeschaltet.|\(name) allumé.›")
+    }
+
     // MARK: - State
 
     /// Sets a new state and tells every subscriber.
@@ -696,7 +759,7 @@ public actor DemoServer {
     // MARK: - Answers
 
     private var config: JSONValue {
-        let domains = Set(states.values.map(\.domain)).union(["energy", "history", "logbook", "recorder", "mobile_app", "usage_prediction", "lovelace", "frontend", "demo"])
+        let domains = Set(states.values.map(\.domain)).union(["energy", "history", "logbook", "recorder", "mobile_app", "usage_prediction", "lovelace", "frontend", "conversation", "assist_pipeline", "demo"])
         return [
             "version": .string(Self.version), "location_name": .string(home.language.resolve("‹Demo Home|Demo-Zuhause|Maison démo›")),
             "time_zone": .string(TimeZone.current.identifier), "language": .string(home.language.code), "currency": "EUR", "country": "DE", "state": "RUNNING",
@@ -727,7 +790,7 @@ public actor DemoServer {
                 ["type": "gas", "stat_energy_from": "sensor.gas_consumption"],
                 ["type": "water", "stat_energy_from": "sensor.water_consumption"],
             ],
-            "device_consumption": .array(["heat_pump", "fridge", "washer", "dishwasher"].map { id in
+            "device_consumption": .array(["heat_pump", "fridge", "washer", "dishwasher"].map { (id: String) in
                 ["stat_consumption": .string("sensor.\(id)_energy"), "stat_rate": .string("sensor.\(id)_power"),
                  "name": home.devices.first { $0["id"]?.stringValue == id }?["name"] ?? nil]
             }),

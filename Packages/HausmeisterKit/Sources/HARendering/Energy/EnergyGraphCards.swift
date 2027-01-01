@@ -9,6 +9,12 @@ struct EnergyBar: Identifiable {
     let date: Date
     let value: Double
     var id: String { "\(series)|\(date.timeIntervalSince1970)" }
+
+    /// The bars of all series added up per period, as one series.
+    static func combined(_ bars: [EnergyBar], as series: String) -> [EnergyBar] {
+        Dictionary(grouping: bars, by: \.date).sorted { $0.key < $1.key }
+            .map { EnergyBar(series: series, date: $0.key, value: $0.value.reduce(0) { $0 + $1.value }) }
+    }
 }
 
 extension EnergyData {
@@ -124,18 +130,20 @@ struct EnergySolarGraphCardView: View {
     @State private var forecasts: [String: [Date: Double]] = [:]
 
     var body: some View {
-        EnergyCardShell(card: card) { _, data in
+        EnergyCardShell(card: card) { collection, data in
             let sources = data.prefs.sources(.solar)
-            let bars = sources.enumerated().flatMap { index, source in
+            let combine = collection.combines(card) && sources.count > 1
+            let separate = sources.enumerated().flatMap { index, source in
                 (data.stats[source.statEnergyFrom ?? ""] ?? []).compactMap { row in
                     row.change.map { EnergyBar(series: Self.name(source, index: index, context: context), date: row.start, value: $0) }
                 }
             }
+            let bars = combine ? EnergyBar.combined(separate, as: String(localized: "Solar")) : separate
             let forecastLine = card["show_forecast"]?.boolValue == false ? [] : Self.forecast(sources, forecasts: forecasts, data: data)
             let total = bars.reduce(0) { $0 + $1.value }
             EnergyTotalsHeader(items: [(String(localized: "Produktion"), total, EnergyColors.solar(context))]
                                + (forecastLine.isEmpty ? [] : [(String(localized: "Prognose"), forecastLine.reduce(0) { $0 + $1.value }, Color.secondary)]))
-            let names = sources.enumerated().map { Self.name($0.element, index: $0.offset, context: context) }
+            let names = combine ? [String(localized: "Solar")] : sources.enumerated().map { Self.name($0.element, index: $0.offset, context: context) }
             EnergyBarChart(bars: bars, colors: names.enumerated().map { ($0.element, EnergyColors.solar(context).opacity(1 - Double($0.offset) * 0.2)) },
                            unit: "kWh", data: data, line: forecastLine, lineColor: EnergyColors.solar(context).opacity(0.7))
         }
@@ -174,18 +182,22 @@ struct EnergyMeterGraphCardView: View {
     let type: EnergyPreferences.SourceType
 
     var body: some View {
-        EnergyCardShell(card: card) { _, data in
+        EnergyCardShell(card: card) { collection, data in
             let sources = data.prefs.sources(type)
+            let combine = collection.combines(card) && sources.count > 1
+            let typeName = type == .gas ? String(localized: "Gas") : String(localized: "Wasser")
             let unit = type == .gas ? data.gasUnit : data.waterUnit
             let base = type == .gas ? EnergyColors.gas(context) : EnergyColors.water(context)
-            let names = sources.enumerated().map { index, source in
-                source.name ?? source.statEnergyFrom.flatMap { context.entities.state($0)?.friendlyName } ?? "\(type == .gas ? "Gas" : "Wasser") \(index + 1)"
+            let sourceNames = sources.enumerated().map { index, source in
+                source.name ?? source.statEnergyFrom.flatMap { context.entities.state($0)?.friendlyName } ?? "\(typeName) \(index + 1)"
             }
-            let bars = sources.enumerated().flatMap { index, source in
+            let separate = sources.enumerated().flatMap { index, source in
                 (data.stats[source.statEnergyFrom ?? ""] ?? []).compactMap { row in
-                    row.change.map { EnergyBar(series: names[index], date: row.start, value: $0) }
+                    row.change.map { EnergyBar(series: sourceNames[index], date: row.start, value: $0) }
                 }
             }
+            let names = combine ? [typeName] : sourceNames
+            let bars = combine ? EnergyBar.combined(separate, as: typeName) : separate
             if sources.isEmpty {
                 EnergyMessage(text: type == .gas ? String(localized: "Kein Gaszähler eingerichtet.") : String(localized: "Kein Wasserzähler eingerichtet."), symbol: type == .gas ? "flame" : "drop")
             } else {

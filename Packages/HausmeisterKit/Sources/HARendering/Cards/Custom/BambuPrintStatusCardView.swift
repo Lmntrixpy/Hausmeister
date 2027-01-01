@@ -59,8 +59,8 @@ struct BambuPrintStatusCardView: View {
             }
 
             HStack(spacing: 8) {
-                metric("Düse", "flame", current: printer.nozzleTemp, target: printer.targetNozzleTemp)
-                metric("Bett", "square.3.layers.3d.down.right", current: printer.bedTemp, target: printer.targetBedTemp)
+                metric(String(localized: "Düse"), "flame", current: printer.nozzleTemp, target: printer.targetNozzleTemp)
+                metric(String(localized: "Bett"), "square.3.layers.3d.down.right", current: printer.bedTemp, target: printer.targetBedTemp)
             }
             let custom = [("custom_temperature", "thermometer.medium"), ("custom_humidity", "humidity")].compactMap { key, symbol in
                 card[key]?.stringValue.map { ($0, symbol) }

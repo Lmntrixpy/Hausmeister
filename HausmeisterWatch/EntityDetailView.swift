@@ -179,13 +179,13 @@ struct EntityDetailView: View {
     /// VoiceOver names of the media buttons.
     private static func mediaLabel(_ service: String) -> String {
         switch service {
-        case "turn_on": "Einschalten"
-        case "turn_off": "Ausschalten"
-        case "media_previous_track": "Vorheriger Titel"
-        case "media_next_track": "Nächster Titel"
-        case "media_stop": "Stopp"
-        case "shuffle_set": "Zufallswiedergabe"
-        default: "Wiedergabe/Pause"
+        case "turn_on": String(localized: "Einschalten")
+        case "turn_off": String(localized: "Ausschalten")
+        case "media_previous_track": String(localized: "Vorheriger Titel")
+        case "media_next_track": String(localized: "Nächster Titel")
+        case "media_stop": String(localized: "Stopp")
+        case "shuffle_set": String(localized: "Zufallswiedergabe")
+        default: String(localized: "Wiedergabe/Pause")
         }
     }
 

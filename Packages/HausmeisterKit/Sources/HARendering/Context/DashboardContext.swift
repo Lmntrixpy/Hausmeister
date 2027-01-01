@@ -78,6 +78,8 @@ public final class DashboardContext {
 
     @ObservationIgnored public var navigate: (DashboardNavigationRequest) -> Void = { _ in }
     @ObservationIgnored public var openURL: (URL) -> Void = { _ in }
+    /// Opens the Assist chat with the assistant of an `assist` action.
+    @ObservationIgnored public var openAssist: (String?) -> Void = { _ in }
 
     public struct MoreInfoTarget: Identifiable, Equatable {
         public let entityID: String
@@ -204,8 +206,10 @@ public final class DashboardContext {
 
     private func execute(_ action: CardAction, entity: String?) {
         switch action.kind {
-        case .none, .assist, .unsupported:
+        case .none, .unsupported:
             return
+        case .assist(let pipeline):
+            openAssist(pipeline)
         case .moreInfo(let target):
             if let id = target ?? entity { moreInfoEntity = MoreInfoTarget(entityID: id) }
         case .navigate(let path):
@@ -273,7 +277,7 @@ public final class DashboardContext {
     private func confirmationText(for action: CardAction, entity: String?) -> String {
         let name = entity.flatMap { entities.state($0)?.friendlyName } ?? entity ?? ""
         switch action.kind {
-        case .toggle: return "„\(name)“ umschalten?"
+        case .toggle: return String(localized: "„\(name)“ umschalten?")
         case .performAction(let domain, let service, _, _): return String(localized: "Aktion \(domain).\(service) ausführen?")
         default: return String(localized: "Aktion ausführen?")
         }

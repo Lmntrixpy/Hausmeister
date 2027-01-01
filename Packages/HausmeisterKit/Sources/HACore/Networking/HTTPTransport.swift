@@ -17,7 +17,7 @@ public struct URLSessionHTTPTransport: HTTPTransport {
         if request.url?.isDemoServer == true { return await DemoServer.shared.respond(to: request) }
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else {
-            throw HAError.invalidResponse("Keine HTTP-Antwort")
+            throw HAError.invalidResponse(String(localized: "Keine HTTP-Antwort"))
         }
         return (data, http)
     }

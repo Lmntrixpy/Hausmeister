@@ -38,6 +38,11 @@ final class EnergyCollection {
     var compare: EnergyCompareMode = .none {
         didSet { if compare != oldValue { scheduleReload() } }
     }
+    /// "Quellen zusammenfassen": several sources of one type as one. Only changes the display;
+    /// nil until the user decided. Stored per collection, like the frontend does.
+    var combineSources: Bool? {
+        didSet { if let combineSources { UserDefaults.standard.set(combineSources, forKey: storageKey) } }
+    }
     private(set) var data: EnergyData?
     private(set) var prefs: EnergyPreferences?
     private(set) var error: String?
@@ -51,9 +56,12 @@ final class EnergyCollection {
     @ObservationIgnored private var users = 0
     @ObservationIgnored private var loadedEpoch = -1
     @ObservationIgnored let calendar: Calendar
+    @ObservationIgnored private let storageKey: String
 
-    init(client: HomeAssistantClient, now: Date = Date()) {
+    init(client: HomeAssistantClient, key: String = "", now: Date = Date()) {
         self.client = client
+        storageKey = "energy-combine-sources-\(client.server.id)-\(key)"
+        combineSources = UserDefaults.standard.object(forKey: storageKey) as? Bool
         var calendar = Calendar.current
         if let zone = client.config?.timeZone.flatMap(TimeZone.init(identifier:)) { calendar.timeZone = zone }
         self.calendar = calendar
@@ -69,6 +77,11 @@ final class EnergyCollection {
     nonisolated static func interval(_ range: Range, containing date: Date, calendar: Calendar) -> (start: Date, end: Date) {
         let interval = calendar.dateInterval(of: range.component, for: date) ?? DateInterval(start: date, duration: 86400)
         return (interval.start, interval.end.addingTimeInterval(-0.001))
+    }
+
+    /// Whether a card merges its sources: its own `combine_sources` wins over the menu.
+    func combines(_ card: CardConfig) -> Bool {
+        card["combine_sources"]?.boolValue ?? combineSources ?? false
     }
 
     var isCurrentPeriod: Bool { end >= Date() }
@@ -205,7 +218,7 @@ extension DashboardContext {
     /// A named collection; `today` fixes it to the current day (home summary).
     func energyCollection(key: String, today: Bool = false) -> EnergyCollection {
         if let existing = energyCollections[key] { return existing }
-        let collection = EnergyCollection(client: client)
+        let collection = EnergyCollection(client: client, key: key)
         if today { collection.showNow() }
         energyCollections[key] = collection
         return collection

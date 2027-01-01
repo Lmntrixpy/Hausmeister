@@ -33,7 +33,7 @@ public final class URLSessionWebSocketTransport: WebSocketTransport, @unchecked 
         switch try await task.receive() {
         case .string(let text): return text
         case .data(let data): return String(decoding: data, as: UTF8.self)
-        @unknown default: throw HAError.invalidResponse("Unbekannter WebSocket-Nachrichtentyp")
+        @unknown default: throw HAError.invalidResponse(String(localized: "Unbekannter WebSocket-Nachrichtentyp"))
         }
     }
 

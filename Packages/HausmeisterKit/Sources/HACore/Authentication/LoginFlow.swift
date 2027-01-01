@@ -116,7 +116,7 @@ public struct LoginFlowClient: Sendable {
     static func parseStep(_ json: JSONValue) throws -> LoginFlowStep {
         switch json["type"]?.stringValue {
         case "form":
-            guard let flowID = json["flow_id"]?.stringValue else { throw HAError.invalidResponse("flow_id fehlt") }
+            guard let flowID = json["flow_id"]?.stringValue else { throw HAError.invalidResponse(String(localized: "flow_id fehlt")) }
             let fields = (json["data_schema"]?.arrayValue ?? []).compactMap(parseField)
             var errors: [String: String] = [:]
             for (key, value) in json["errors"]?.objectValue ?? [:] {
@@ -124,12 +124,12 @@ public struct LoginFlowClient: Sendable {
             }
             return .form(flowID: flowID, stepID: json["step_id"]?.stringValue ?? "init", fields: fields, errors: errors)
         case "create_entry":
-            guard let code = json["result"]?.stringValue else { throw HAError.invalidResponse("Autorisierungscode fehlt") }
+            guard let code = json["result"]?.stringValue else { throw HAError.invalidResponse(String(localized: "Autorisierungscode fehlt")) }
             return .success(code: code)
         case "abort":
             return .aborted(reason: json["reason"]?.stringValue ?? "unknown")
         default:
-            throw HAError.invalidResponse("Unbekannter Login-Flow-Typ")
+            throw HAError.invalidResponse(String(localized: "Unbekannter Login-Flow-Typ"))
         }
     }
 

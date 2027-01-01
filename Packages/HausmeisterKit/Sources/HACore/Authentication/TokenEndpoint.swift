@@ -19,7 +19,7 @@ public struct TokenEndpoint: Sendable {
         ])
         guard let access = json["access_token"]?.stringValue,
               let refresh = json["refresh_token"]?.stringValue
-        else { throw HAError.invalidResponse("Token-Antwort unvollständig") }
+        else { throw HAError.invalidResponse(String(localized: "Token-Antwort unvollständig")) }
         return HAOAuthTokens(
             accessToken: access,
             refreshToken: refresh,
@@ -43,7 +43,7 @@ public struct TokenEndpoint: Sendable {
             throw HAError.reauthenticationRequired
         }
         guard let access = json["access_token"]?.stringValue else {
-            throw HAError.invalidResponse("access_token fehlt")
+            throw HAError.invalidResponse(String(localized: "access_token fehlt"))
         }
         var updated = tokens
         updated.accessToken = access

@@ -78,3 +78,55 @@ struct DetailedHistoryTests {
         #expect(!MoreInfoContent.hasHistory("scene"))
     }
 }
+
+@Suite("Energy sources and groups")
+struct EnergyGroupingTests {
+    @Test func combinesSourcesOfOneKind() {
+        typealias Row = EnergySourcesTableCardView.Row
+        func row(_ id: String, _ kind: Row.Kind, _ energy: Double?, cost: Double? = nil) -> Row {
+            Row(id: id, kind: kind, name: id, color: .red, energy: energy, compareEnergy: nil, unit: "kWh", cost: cost)
+        }
+        let rows = EnergySourcesTableCardView.combined([row("roof", .solar, 3), row("garage", .solar, 2), row("day", .gridImport, 1, cost: 0.3),
+                                                        row("night", .gridImport, nil, cost: 0.2), row("export", .gridExport, 4)])
+        #expect(rows.map(\.energy) == [5, 1, 4])
+        #expect(abs((rows[1].cost ?? 0) - 0.5) < 0.0001 && rows[0].cost == nil)
+        #expect(rows[2].name == "export")
+        let t = Date(timeIntervalSince1970: 0)
+        let bars = EnergyBar.combined([EnergyBar(series: "a", date: t, value: 1), EnergyBar(series: "b", date: t, value: 2),
+                                       EnergyBar(series: "b", date: t + 3600, value: 4)], as: "Solar")
+        #expect(bars.map(\.value) == [3, 4])
+    }
+
+    @Test func groupsDevicesByFloorAndArea() {
+        let registry = HARegistry(
+            entitiesForDisplay: ["entities": [["ei": "sensor.oven", "ai": "kitchen"], ["ei": "sensor.tv", "ai": "living"],
+                                              ["ei": "sensor.pc", "ai": "office"], ["ei": "sensor.pump", "ai": "garden"]]],
+            devices: [],
+            areas: [["area_id": "kitchen", "name": "Kitchen", "floor_id": "ground"], ["area_id": "living", "name": "Living", "floor_id": "ground"],
+                    ["area_id": "office", "name": "Office", "floor_id": "upper"], ["area_id": "garden", "name": "Garden"]],
+            floors: [["floor_id": "ground", "name": "Ground", "level": 0], ["floor_id": "upper", "name": "Upper", "level": 1]])
+        let devices = ["oven", "tv", "pc", "pump", "loose"].enumerated().map { (id: $0.element, entityID: "sensor.\($0.element)", value: Double($0.offset + 1)) }
+        let full = SankeyGrouping(devices, registry: registry, byFloor: true, byArea: true)
+        #expect(full.groups.map(\.id) == ["floor:upper", "area:office", "floor:ground", "area:living", "area:kitchen", "area:garden"])
+        #expect(full.groups.first { $0.id == "floor:ground" }?.value == 3)
+        #expect(full.groups.last?.parent == nil && full.levels == 2)
+        #expect(full.parents["tv"] == "area:living" && full.parents["loose"] == nil)
+        #expect(full.order == ["pc", "tv", "oven", "pump", "loose"])
+        let floors = SankeyGrouping(devices, registry: registry, byFloor: true, byArea: false)
+        #expect(floors.parents["tv"] == "floor:ground" && floors.parents["pump"] == nil && floors.levels == 1)
+        #expect(SankeyGrouping(devices, registry: registry, byFloor: false, byArea: false).levels == 0)
+        #expect(SankeyGrouping(devices, registry: registry, byFloor: false, byArea: true).groups.allSatisfy { $0.level == 0 && $0.parent == nil })
+    }
+
+    @Test func labelsDoNotOverlap() {
+        func label(_ id: String, _ center: CGFloat, _ value: Double) -> SankeyLabel { SankeyLabel(id: id, center: center, size: 80, value: value) }
+        #expect(SankeyLabel.spread([label("a", 40, 1), label("b", 200, 1)], length: 360) == ["a": 40, "b": 200])
+        #expect(SankeyLabel.spread([label("a", 170, 1), label("b", 180, 1), label("c", 350, 1)], length: 360) == ["a": 135, "b": 215, "c": 320])
+        #expect(SankeyLabel.spread([label("a", 10, 5), label("b", 20, 1), label("c", 30, 3)], length: 170) == ["a": 40, "c": 120])
+    }
+
+    @Test func limitsTextLength() {
+        let limits = TextLimits(HAEntityState(entityID: "input_text.note", state: "", attributes: ["min": 2, "max": 4], lastChanged: nil, lastUpdated: nil))
+        #expect(!limits.allow("a") && limits.allow("ab") && !limits.allow("abcde"))
+    }
+}

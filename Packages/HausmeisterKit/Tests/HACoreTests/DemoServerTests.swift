@@ -84,6 +84,14 @@ struct DemoServerTests {
         await #expect(throws: DemoServer.DemoError.self) { try await server.callService("shell_command", "reboot", data: [:], live: false) }
     }
 
+    @Test("The energy devices exist")
+    func energyDevices() async throws {
+        let prefs = EnergyPreferences(json: try await server().command("energy/get_prefs", [:]))
+        let home = DemoHome(language: .en)
+        #expect(prefs.devices.count == 4)
+        for device in prefs.devices { #expect(home.states[device.statConsumption] != nil, "\(device.statConsumption)") }
+    }
+
     @Test("Energy adds up: production and consumption balance")
     func energy() {
         let curves = DemoCurves()

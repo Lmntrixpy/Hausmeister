@@ -456,6 +456,17 @@ Frontend selbst.
 - **Status:** „Aktiv“ folgt `stateActive` des Frontends, ohne Domains, die nie „aus“ sind (Sensoren, Auswahl, …).
 - **Details:** `EntityDetailsPage` zeigt `MoreInfoContent` als Seite statt als Sheet.
 
+### Assist und Benachrichtigungen
+
+- **Assist** läuft über `assist_pipeline/run` (Start- und Endstufe `intent`), ohne Pipelines über
+  `conversation/process`. `HAAssistReply` setzt die Ereignisse zu einer Antwort zusammen; `AssistChat` hält das
+  Gespräch für die Sitzung.
+- **Kein Wiederholen nach Verbindungsabbruch:** Abonnements sendet die WebSocket-Verbindung nach einem Abbruch
+  erneut. Bei Assist hieße das, einen Befehl doppelt auszuführen. Dafür gibt es `runOnce`: Der Stream endet mit
+  einem Fehler und wird nie erneut gesendet.
+- **Benachrichtigungen** kommen über `persistent_notification/subscribe`. Nach jedem (Wieder-)Verbinden liefert
+  Home Assistant den ganzen Stand (`current`). Verwerfen ist ein Dienst und gilt für alle Benutzer.
+
 ### Demo-Modus (`HACore/Demo`)
 
 - `DemoServer` ist ein Home Assistant im Prozess. `URLSessionHTTPTransport` und die WebSocket-Factory leiten den

@@ -61,8 +61,8 @@ public enum EnergyStrategy {
         ["type": "grid", "column_span": .number(Double(span)), "cards": .array(cards)]
     }
 
-    private static func view(_ title: String, path: String, icon: String, sections: [JSONValue], key: String = collectionKey) -> JSONValue {
-        let selector: [JSONValue] = key == collectionKey ? [section([card("energy-date-selection", key: key), card("energy-compare", key: key)], span: 3)] : []
+    private static func view(_ title: String, path: String, icon: String, sections: [JSONValue], key: String = collectionKey, combinable: Bool = false) -> JSONValue {
+        let selector: [JSONValue] = key == collectionKey ? [section([card("energy-date-selection", key: key, extra: combinable ? ["show_combine_sources": true] : [:]), card("energy-compare", key: key)], span: 3)] : []
         return ["title": .string(title), "path": .string(path), "icon": .string(icon), "type": "sections",
                 "max_columns": 3, "dense_section_placement": true, "sections": .array(selector + sections)]
     }
@@ -74,10 +74,10 @@ public enum EnergyStrategy {
         if hasPowerSources(p) { sections.append(section([card("power-sources-graph", title: String(localized: "Leistung"), extra: ["show_legend": false])])) }
         if hasGrid(p) || hasBattery(p) || hasHome(p) { sections.append(section([card("energy-usage-graph", title: String(localized: "Energieverbrauch"))])) }
         if hasGas(p) || !p.gasDevices.isEmpty {
-            sections.append(section([hasGas(p) ? card("energy-gas-graph", title: String(localized: "Gasverbrauch")) : card("gas-sankey", title: String(localized: "Gasfluss"))]))
+            sections.append(section([hasGas(p) ? card("energy-gas-graph", title: String(localized: "Gasverbrauch"), extra: ["combine_sources": true]) : card("gas-sankey", title: String(localized: "Gasfluss"))]))
         }
         if hasWater(p) || !p.waterDevices.isEmpty {
-            sections.append(section([hasWater(p) ? card("energy-water-graph", title: String(localized: "Wasserverbrauch")) : card("water-sankey", title: String(localized: "Wasserfluss"))]))
+            sections.append(section([hasWater(p) ? card("energy-water-graph", title: String(localized: "Wasserverbrauch"), extra: ["combine_sources": true]) : card("water-sankey", title: String(localized: "Wasserfluss"))]))
         }
         return view(String(localized: "Übersicht"), path: "overview", icon: "mdi:view-dashboard", sections: sections)
     }
@@ -109,7 +109,7 @@ public enum EnergyStrategy {
             main.append(card("energy-sankey", title: String(localized: "Energiefluss")))
         }
         if !main.isEmpty { sections.append(section(main, span: 3)) }
-        return view(String(localized: "Strom"), path: "electricity", icon: "mdi:lightning-bolt", sections: sections)
+        return view(String(localized: "Strom"), path: "electricity", icon: "mdi:lightning-bolt", sections: sections, combinable: p.hasCombinableSources([.grid, .solar, .battery]))
     }
 
     static func meterView(_ p: EnergyPreferences, type: EnergyPreferences.SourceType) -> JSONValue {
@@ -122,7 +122,8 @@ public enum EnergyStrategy {
         if !(isGas ? p.gasDevices : p.waterDevices).isEmpty {
             cards.append(card(isGas ? "gas-sankey" : "water-sankey", title: isGas ? String(localized: "Gasfluss") : String(localized: "Wasserfluss")))
         }
-        return view(isGas ? String(localized: "Gas") : String(localized: "Wasser"), path: type.rawValue, icon: isGas ? "mdi:fire" : "mdi:water", sections: [section(cards, span: 3)])
+        return view(isGas ? String(localized: "Gas") : String(localized: "Wasser"), path: type.rawValue, icon: isGas ? "mdi:fire" : "mdi:water", sections: [section(cards, span: 3)],
+                    combinable: p.hasCombinableSources([type]))
     }
 
     static func now(_ p: EnergyPreferences) -> JSONValue {

@@ -121,7 +121,7 @@ public enum HAMobileAppError: Error, Equatable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .registrationRemoved: String(localized: "Das Gerät wurde in Home Assistant entfernt.")
-        case .http(let status): "HTTP-Fehler \(status)."
+        case .http(let status): String(localized: "HTTP-Fehler \(status).")
         }
     }
 }

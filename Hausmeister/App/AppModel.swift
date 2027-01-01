@@ -17,6 +17,8 @@ final class AppModel {
         let liveActivities: LiveActivityController
         /// SSH shell; kept for the session, so leaving the screen keeps the connection.
         let terminal = TerminalController()
+        /// Conversation with Assist; kept for the session.
+        let assist: AssistChat
 
         nonisolated var id: UUID { serverID }
         let serverID: UUID
@@ -30,6 +32,7 @@ final class AppModel {
             )
             dashboards.localSidebar = SidebarPreferences.load(serverID: server.id)
             liveActivities = LiveActivityController(client: client)
+            assist = AssistChat(client: client)
         }
 
         func start() {

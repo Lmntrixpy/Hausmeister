@@ -71,7 +71,7 @@ struct DemoHome: Sendable {
             if let own { entry["en"] = .string(own) }
         } else {
             name = item["n"]?.stringValue ?? id
-            if ["scene", "script", "automation", "zone", "sun", "person", "input_boolean", "input_number", "input_select", "timer", "todo", "calendar"].contains(domain) {
+            if ["scene", "script", "automation", "zone", "sun", "person", "input_boolean", "input_number", "input_select", "input_text", "input_datetime", "timer", "todo", "calendar"].contains(domain) {
                 entry["en"] = .string(name)
                 if let area = item["ar"], area != .null { entry["ai"] = area }
             } else {
@@ -255,6 +255,8 @@ extension DemoHome {
       {"id":"input_number.evening_brightness","s":"40","n":"‹Evening brightness|Abendhelligkeit|Luminosité du soir›","a":{"min":0,"max":100,"step":5,"mode":"slider","unit_of_measurement":"%","icon":"mdi:brightness-6"}},
       {"id":"input_select.house_mode","s":"‹Day|Tag|Jour›","n":"‹House mode|Hausmodus|Mode de la maison›","a":{"options":["‹Day|Tag|Jour›","‹Evening|Abend|Soir›","‹Night|Nacht|Nuit›"],"icon":"mdi:home-clock"}},
       {"id":"input_button.doorbell","s":"unknown","n":"‹Doorbell|Türklingel|Sonnette›","ar":"hallway","a":{"icon":"mdi:doorbell"}},
+      {"id":"input_text.door_note","s":"‹Back at six|Um sechs zurück|De retour à six heures›","n":"‹Note at the door|Notiz an der Tür|Mot sur la porte›","a":{"min":0,"max":100,"mode":"text","icon":"mdi:message"}},
+      {"id":"input_datetime.wake_up","s":"06:45:00","n":"‹Wake-up time|Weckzeit|Heure du réveil›","a":{"has_date":false,"has_time":true,"icon":"mdi:alarm"}},
       {"id":"timer.kitchen","s":"idle","n":"‹Kitchen timer|Küchentimer|Minuteur›","ar":"kitchen","a":{"duration":"0:10:00","editable":true}},
       {"id":"calendar.family","s":"off","n":"‹Family|Familie|Famille›"},
       {"id":"todo.shopping_list","s":"4","n":"‹Shopping list|Einkaufsliste|Liste de courses›","a":{"supported_features":127}},

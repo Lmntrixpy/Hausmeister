@@ -42,6 +42,8 @@ public actor HAWebSocketConnection {
         let command: [String: JSONValue]
         let continuation: AsyncThrowingStream<JSONValue, Error>.Continuation
         var activeID: Int?
+        /// Ends with the connection instead of being replayed on the next one.
+        var runsOnce = false
     }
 
     private let baseURL: @Sendable () async throws -> URL
@@ -189,6 +191,21 @@ public actor HAWebSocketConnection {
         return stream
     }
 
+    /// Starts a command that answers with a stream of events but must not run twice, such as
+    /// `assist_pipeline/run`. Waits for the connection; if it drops, the stream fails.
+    public func runOnce(_ command: [String: JSONValue]) async throws -> AsyncThrowingStream<JSONValue, Error> {
+        try await waitUntilConnected(timeout: configuration.requestTimeout)
+        guard state.isConnected, transport != nil else { throw HAError.notConnected }
+        let key = UUID()
+        let (stream, continuation) = AsyncThrowingStream<JSONValue, Error>.makeStream(bufferingPolicy: .unbounded)
+        subscriptions[key] = Subscription(command: command, continuation: continuation, activeID: nil, runsOnce: true)
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.unsubscribe(key) }
+        }
+        activate(key)
+        return stream
+    }
+
     /// `subscribe_events` for one event type (or all events when nil).
     public func subscribeEvents(_ eventType: String?) -> AsyncThrowingStream<HAEvent, Error> {
         var command: [String: JSONValue] = ["type": "subscribe_events"]
@@ -272,7 +289,7 @@ public actor HAWebSocketConnection {
 
         var message = try JSONValue.parse(try await socket.receive())
         guard message["type"]?.stringValue == "auth_required" else {
-            throw HAError.invalidResponse("auth_required erwartet")
+            throw HAError.invalidResponse(String(localized: "auth_required erwartet"))
         }
         state = .authenticating
         let token = try await accessToken(forceTokenRefresh)
@@ -284,7 +301,7 @@ public actor HAWebSocketConnection {
         case "auth_invalid":
             throw HAError.authenticationRejected(message["message"]?.stringValue ?? "auth_invalid")
         default:
-            throw HAError.invalidResponse("Unerwartete Antwort im Auth-Handshake")
+            throw HAError.invalidResponse(String(localized: "Unerwartete Antwort im Auth-Handshake"))
         }
         watchdog.cancel()
         guard gen == generation, !Task.isCancelled else { throw CancellationError() }
@@ -357,6 +374,10 @@ public actor HAWebSocketConnection {
         timeouts.removeAll()
         for continuation in failed.values { continuation.resume(throwing: error) }
         subscriptionByMessageID.removeAll()
+        for (key, subscription) in subscriptions where subscription.runsOnce {
+            subscriptions[key] = nil
+            subscription.continuation.finish(throwing: error)
+        }
         for key in subscriptions.keys { subscriptions[key]?.activeID = nil }
     }
 

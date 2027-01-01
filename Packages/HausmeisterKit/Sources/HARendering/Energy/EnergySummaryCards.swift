@@ -75,6 +75,13 @@ struct EnergyDateSelectionCardView: View {
                         set: { collection.compare = $0 ? .previous : .none }
                     ))
                 }
+                if card["show_combine_sources"]?.boolValue == true,
+                   collection.prefs?.hasCombinableSources([.grid, .solar, .battery, .gas, .water]) == true {
+                    Toggle("Quellen zusammenfassen", isOn: Binding(
+                        get: { collection.combineSources ?? false },
+                        set: { collection.combineSources = $0 }
+                    ))
+                }
             } label: {
                 VStack(spacing: 0) {
                     Text(collection.title).font(.headline).lineLimit(1)
@@ -309,7 +316,11 @@ struct EnergySourcesTableCardView: View {
     let card: CardConfig
 
     struct Row: Identifiable {
+        /// Rows of one kind can be combined.
+        enum Kind { case solar, batteryOut, batteryIn, gridImport, gridExport, gas, water }
+
         let id: String
+        let kind: Kind
         let name: String
         let color: Color
         let energy: Double?
@@ -319,8 +330,9 @@ struct EnergySourcesTableCardView: View {
     }
 
     var body: some View {
-        EnergyCardShell(card: card) { _, data in
-            let rows = Self.rows(data, context: context)
+        EnergyCardShell(card: card) { collection, data in
+            let all = Self.rows(data, context: context)
+            let rows = collection.combines(card) || card["show_only_totals"]?.boolValue == true ? Self.combined(all) : all
             let currency = context.client.config?.currency ?? "EUR"
             let compare = data.statsCompare != nil
             VStack(spacing: 0) {
@@ -369,6 +381,22 @@ struct EnergySourcesTableCardView: View {
         unit == "kWh" ? EnergyFormat.energy(value) : "\(value.formatted(.number.precision(.fractionLength(0...2)))) \(unit)"
     }
 
+    /// One row with the sums for every kind that has several sources.
+    nonisolated static func combined(_ rows: [Row]) -> [Row] {
+        func sum(_ values: [Double?]) -> Double? {
+            let known = values.compactMap { $0 }
+            return known.isEmpty ? nil : known.reduce(0, +)
+        }
+        var seen: Set<Row.Kind> = []
+        return rows.compactMap { row in
+            let same = rows.filter { $0.kind == row.kind }
+            guard same.count > 1 else { return row }
+            guard seen.insert(row.kind).inserted else { return nil }
+            return Row(id: row.id, kind: row.kind, name: row.kind.name, color: row.color, energy: sum(same.map(\.energy)),
+                       compareEnergy: sum(same.map(\.compareEnergy)), unit: row.unit, cost: sum(same.map(\.cost)))
+        }
+    }
+
     @MainActor
     static func rows(_ data: EnergyData, context: DashboardContext) -> [Row] {
         var rows: [Row] = []
@@ -381,34 +409,48 @@ struct EnergySourcesTableCardView: View {
             return data.total(stat).map { $0 * sign }
         }
         for (index, source) in prefs.sources(.solar).enumerated() {
-            rows.append(Row(id: "solar\(index)", name: label(source.statEnergyFrom, String(localized: "Solar"), name: source.name), color: EnergyColors.solar(context),
+            rows.append(Row(id: "solar\(index)", kind: .solar, name: label(source.statEnergyFrom, String(localized: "Solar"), name: source.name), color: EnergyColors.solar(context),
                             energy: data.total(source.statEnergyFrom), compareEnergy: data.total(source.statEnergyFrom, compare: true), unit: "kWh", cost: nil))
         }
         for (index, source) in prefs.sources(.battery).enumerated() {
             let stats = source.batteryEnergyStats
             let out = stats.discharge.compactMap { data.total($0) }.reduce(0, +)
             let into = stats.charge.compactMap { data.total($0) }.reduce(0, +)
-            rows.append(Row(id: "battery-out\(index)", name: "\(source.name ?? "Batterie") – Entladen", color: EnergyColors.batteryOut(context), energy: out, compareEnergy: nil, unit: "kWh", cost: nil))
-            rows.append(Row(id: "battery-in\(index)", name: "\(source.name ?? "Batterie") – Laden", color: EnergyColors.batteryIn(context), energy: into, compareEnergy: nil, unit: "kWh", cost: nil))
+            rows.append(Row(id: "battery-out\(index)", kind: .batteryOut, name: String(localized: "\(source.name ?? String(localized: "Batterie")) – Entladen"), color: EnergyColors.batteryOut(context), energy: out, compareEnergy: nil, unit: "kWh", cost: nil))
+            rows.append(Row(id: "battery-in\(index)", kind: .batteryIn, name: String(localized: "\(source.name ?? String(localized: "Batterie")) – Laden"), color: EnergyColors.batteryIn(context), energy: into, compareEnergy: nil, unit: "kWh", cost: nil))
         }
         for (index, source) in prefs.sources(.grid).enumerated() {
             if let from = source.statEnergyFrom {
-                rows.append(Row(id: "grid-from\(index)", name: label(from, String(localized: "Netzbezug"), name: source.name.map { "\($0) – Bezug" }), color: EnergyColors.gridImport(context),
+                rows.append(Row(id: "grid-from\(index)", kind: .gridImport, name: label(from, String(localized: "Netzbezug"), name: source.name.map { String(localized: "\($0) – Bezug") }), color: EnergyColors.gridImport(context),
                                 energy: data.total(from), compareEnergy: data.total(from, compare: true), unit: "kWh", cost: cost(from, source.statCost, sign: 1)))
             }
             if let to = source.statEnergyTo {
-                rows.append(Row(id: "grid-to\(index)", name: label(to, String(localized: "Einspeisung"), name: source.name.map { "\($0) – Einspeisung" }), color: EnergyColors.gridExport(context),
+                rows.append(Row(id: "grid-to\(index)", kind: .gridExport, name: label(to, String(localized: "Einspeisung"), name: source.name.map { String(localized: "\($0) – Einspeisung") }), color: EnergyColors.gridExport(context),
                                 energy: data.total(to), compareEnergy: data.total(to, compare: true), unit: "kWh", cost: cost(to, source.statCompensation, sign: -1)))
             }
         }
         for (index, source) in prefs.sources(.gas).enumerated() {
-            rows.append(Row(id: "gas\(index)", name: label(source.statEnergyFrom, String(localized: "Gas"), name: source.name), color: EnergyColors.gas(context),
+            rows.append(Row(id: "gas\(index)", kind: .gas, name: label(source.statEnergyFrom, String(localized: "Gas"), name: source.name), color: EnergyColors.gas(context),
                             energy: data.total(source.statEnergyFrom), compareEnergy: data.total(source.statEnergyFrom, compare: true), unit: data.gasUnit, cost: cost(source.statEnergyFrom, source.statCost, sign: 1)))
         }
         for (index, source) in prefs.sources(.water).enumerated() {
-            rows.append(Row(id: "water\(index)", name: label(source.statEnergyFrom, String(localized: "Wasser"), name: source.name), color: EnergyColors.water(context),
+            rows.append(Row(id: "water\(index)", kind: .water, name: label(source.statEnergyFrom, String(localized: "Wasser"), name: source.name), color: EnergyColors.water(context),
                             energy: data.total(source.statEnergyFrom), compareEnergy: data.total(source.statEnergyFrom, compare: true), unit: data.waterUnit, cost: cost(source.statEnergyFrom, source.statCost, sign: 1)))
         }
         return rows
+    }
+}
+
+private extension EnergySourcesTableCardView.Row.Kind {
+    var name: String {
+        switch self {
+        case .solar: String(localized: "Solar")
+        case .batteryOut: String(localized: "\(String(localized: "Batterie")) – Entladen")
+        case .batteryIn: String(localized: "\(String(localized: "Batterie")) – Laden")
+        case .gridImport: String(localized: "Netzbezug")
+        case .gridExport: String(localized: "Einspeisung")
+        case .gas: String(localized: "Gas")
+        case .water: String(localized: "Wasser")
+        }
     }
 }

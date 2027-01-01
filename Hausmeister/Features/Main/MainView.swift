@@ -12,6 +12,8 @@ struct MainView: View {
     @State private var linkedEntity: LinkedEntity?
     private let router = DeepLinkRouter.shared
     @Environment(KioskController.self) private var kiosk
+    /// Assist opened by a card's `assist` action.
+    @State private var showsAssist = false
     /// Result of a quick action ("Gute Nacht ausgeführt"), shown briefly.
     @State private var runFeedback: RunFeedback?
 
@@ -39,6 +41,8 @@ struct MainView: View {
         case runnables(HARunnableKind)
         case terminal
         case settings
+        case assist
+        case notifications
     }
 
     var body: some View {
@@ -50,7 +54,10 @@ struct MainView: View {
                 Group {
                     switch selection {
                     case .dashboard(let urlPath):
-                        DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate)
+                        DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate) { pipeline in
+                            session.assist.open(pipeline: pipeline)
+                            showsAssist = true
+                        }
                             // Kiosk "back to start" rebuilds the screen: first view, popups closed.
                             .id("\(urlPath)#\(kiosk.homeToken)")
                     case .entities:
@@ -65,6 +72,10 @@ struct MainView: View {
                         } else {
                             TerminalScreen(session: session)
                         }
+                    case .assist:
+                        AssistView(chat: session.assist)
+                    case .notifications:
+                        NotificationListView(client: session.client)
                     case .settings:
                         SettingsView(client: session.client, dashboards: session.dashboards, defaultDashboard: $defaultDashboard)
                     case nil:
@@ -88,6 +99,12 @@ struct MainView: View {
         }
         .sheet(item: $linkedEntity) { target in
             EntityDetailsSheet(client: session.client, entityID: target.id)
+        }
+        .sheet(isPresented: $showsAssist) {
+            NavigationStack {
+                AssistView(chat: session.assist)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fertig") { showsAssist = false } } }
+            }
         }
         .onChange(of: router.pendingRun, initial: true) { _, entityID in
             guard let entityID else { return }
@@ -157,6 +174,7 @@ extension MainView {
     /// Kiosk: start dashboard, no open details (on idle and when kiosk mode is switched on).
     func goHome() {
         linkedEntity = nil
+        showsAssist = false
         requestedView = nil
         let preferred = kiosk.settings.dashboard ?? (defaultDashboard.isEmpty ? nil : defaultDashboard)
         if let start = session.dashboards.startDashboard(preferred: preferred) {
@@ -276,6 +294,15 @@ private struct DashboardSidebar: View {
                 }
             }
             Section {
+                NavigationLink(value: MainView.SidebarItem.notifications) {
+                    Label("Benachrichtigungen", systemImage: "bell")
+                        .badge(session.client.notifications.count)
+                }
+                if session.client.hasAssist {
+                    NavigationLink(value: MainView.SidebarItem.assist) {
+                        Label("Assist", systemImage: "bubble.left.and.text.bubble.right")
+                    }
+                }
                 NavigationLink(value: MainView.SidebarItem.entities) {
                     Label("Entitäten", systemImage: "list.bullet")
                 }

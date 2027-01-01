@@ -370,13 +370,18 @@ struct DateTimeRowControl: View {
     let state: HAEntityState
 
     var body: some View {
-        let hasDate = domain == "date" || domain == "datetime" || (domain == "input_datetime" && state.attributes["has_date"]?.boolValue == true)
-        let hasTime = domain == "time" || domain == "datetime" || (domain == "input_datetime" && state.attributes["has_time"]?.boolValue == true)
+        let (hasDate, hasTime) = Self.parts(domain: domain, state: state)
         let components: DatePickerComponents = hasDate && hasTime ? [.date, .hourAndMinute] : hasDate ? .date : .hourAndMinute
         DatePicker(context.name(nil, entityID: entityID), selection: Binding(get: { current() ?? .now }, set: { send($0, hasDate: hasDate, hasTime: hasTime) }),
                    displayedComponents: components)
             .labelsHidden()
             .disabled(state.isUnavailable)
+    }
+
+    /// What the entity stores: a date, a time of day or both.
+    static func parts(domain: String, state: HAEntityState) -> (date: Bool, time: Bool) {
+        (date: domain == "date" || domain == "datetime" || (domain == "input_datetime" && state.attributes["has_date"]?.boolValue == true),
+         time: domain == "time" || domain == "datetime" || (domain == "input_datetime" && state.attributes["has_time"]?.boolValue == true))
     }
 
     private static let posix = Locale(identifier: "en_US_POSIX")

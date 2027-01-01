@@ -81,7 +81,7 @@ final class CustomCardWebHost {
                 self.baseURL = base
                 webView.load(URLRequest(url: base.appending(path: ExternalAuthProtocol.hostPath)))
             } catch {
-                self?.phase = .failed("Server nicht erreichbar")
+                self?.phase = .failed(String(localized: "Server nicht erreichbar"))
             }
         }
     }
@@ -123,7 +123,7 @@ final class CustomCardWebHost {
 
     fileprivate func pageDidFail(_ error: Error) {
         Self.log.error("Custom card page failed: \(error.localizedDescription, privacy: .public)")
-        phase = .failed("Frontend konnte nicht geladen werden")
+        phase = .failed(String(localized: "Frontend konnte nicht geladen werden"))
     }
 
     fileprivate func contentProcessTerminated() {

@@ -136,7 +136,7 @@ enum DemoDashboards {
     private static let cardsJSON = """
     {"views":[
       {"title":"‹Controls|Bedienung|Commandes›","path":"controls","icon":"mdi:gesture-tap","cards":[
-        {"type":"entities","title":"‹Entities|Entitäten|Entités›","show_header_toggle":true,"entities":["light.living_room_ceiling","light.floor_lamp","switch.fountain","cover.bedroom_shutter","input_boolean.guest_mode","input_number.evening_brightness","input_select.house_mode","climate.living_room","media_player.kitchen","lock.front_door","timer.kitchen","script.make_coffee"]},
+        {"type":"entities","title":"‹Entities|Entitäten|Entités›","show_header_toggle":true,"entities":["light.living_room_ceiling","light.floor_lamp","switch.fountain","cover.bedroom_shutter","input_boolean.guest_mode","input_number.evening_brightness","input_select.house_mode","input_text.door_note","input_datetime.wake_up","climate.living_room","media_player.kitchen","lock.front_door","timer.kitchen","script.make_coffee"]},
         {"type":"light","entity":"light.floor_lamp"},
         {"type":"glance","title":"‹At a glance|Auf einen Blick|En un coup d'œil›","entities":["sensor.living_room_temperature","sensor.living_room_humidity","binary_sensor.bedroom_window","person.alex","light.desk"]},
         {"type":"horizontal-stack","cards":[

@@ -25,7 +25,7 @@ public enum HAError: Error, Sendable, Equatable, LocalizedError {
         case .reauthenticationRequired: String(localized: "Die Sitzung ist abgelaufen. Bitte erneut anmelden.")
         case .authenticationRejected(let m): String(localized: "Anmeldung abgelehnt: \(m)")
         case .server(let code, let message): String(localized: "Home Assistant meldet einen Fehler (\(code)): \(message)")
-        case .http(let status, _): "HTTP-Fehler \(status)."
+        case .http(let status, _): String(localized: "HTTP-Fehler \(status).")
         case .invalidURL(let url): String(localized: "Ungültige Adresse: \(url)")
         case .invalidResponse(let detail): String(localized: "Unerwartete Antwort von Home Assistant: \(detail)")
         case .notConnected: String(localized: "Keine Verbindung zu Home Assistant.")

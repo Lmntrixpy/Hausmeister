@@ -50,6 +50,8 @@ public final class HomeAssistantClient {
     public private(set) var themes: HAThemes = .empty
     /// The user's theme choice (frontend user data `theme`), live.
     public private(set) var themeSettings: HAThemeSettings?
+    /// Home Assistant's persistent notifications, newest first, live.
+    public private(set) var notifications: [HAPersistentNotification] = []
 
     @ObservationIgnored public let auth: AuthenticationManager
     @ObservationIgnored public let connection: HAWebSocketConnection
@@ -89,6 +91,7 @@ public final class HomeAssistantClient {
         tasks.append(Task { [weak self] in await self?.observeAuthEvents() })
         tasks.append(Task { [weak self] in await self?.observeStateChanges() })
         tasks.append(Task { [weak self] in await self?.observeThemes() })
+        tasks.append(Task { [weak self] in await self?.observeNotifications() })
         Task { await connection.start() }
     }
 
@@ -284,6 +287,17 @@ public final class HomeAssistantClient {
                     }
                 } catch {}
             }
+        }
+    }
+
+    private func observeNotifications() async {
+        do {
+            for try await message in await connection.subscribe(["type": "persistent_notification/subscribe"]) {
+                let updated = HAPersistentNotification.apply(message, to: notifications)
+                if updated != notifications { notifications = updated }
+            }
+        } catch {
+            HALog.entities.error("Notification subscription ended: \(error.localizedDescription, privacy: .public)")
         }
     }
 
