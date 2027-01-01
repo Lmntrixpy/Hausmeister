@@ -1,663 +1,722 @@
-# Hausmeister – Architektur
+# Architecture
 
-## Struktur
+How Hausmeister is built, and why. The first part gives an overview; the architecture decision records (ADRs) explain
+individual decisions in the order they were made. Later ADRs sometimes extend earlier ones; this is noted where it
+matters.
+
+- [Overview](#overview)
+- [Decisions](#decisions)
+  - [Foundations (ADR-1 to ADR-10)](#foundations)
+  - [Cards, themes and layouts (ADR-11 to ADR-26)](#cards-themes-and-layouts)
+  - [App, strategies and system integration (ADR-27 to ADR-38)](#app-strategies-and-system-integration)
+  - [Live Activities, mobile app and Apple Watch (ADR-39 to ADR-41)](#live-activities-mobile-app-and-apple-watch)
+- [Subsystems](#subsystems)
+- [Xcode project](#xcode-project)
+- [Tests](#tests)
+
+## Overview
 
 ```
-Hausmeister/                     App-Target (nur UI + Komposition)
-  App/                        HausmeisterApp, AppModel (DI / Composition Root), RootView, NetworkMonitor
-  Persistence/                ServerStore (nicht-geheime Serverkonfiguration, UserDefaults)
-  Features/                   Onboarding, Main, Dashboard, Entities, Settings
-Config/Info.plist             ATS-Ausnahmen (HTTP im LAN)
-Packages/HausmeisterKit/         lokales Swift-6-Package, per `swift test` testbar
-  HACore/                     JSON, Authentication, Networking, API (REST), WebSocket, Models, Entities, Session
-  HADashboard/                Models, Parser, Repository, Synchronization,
-                              LayoutEngine (CardSizing, GridAutoPlacement, SectionsViewMetrics, Masonry),
-                              Conditions (Sichtbarkeit), Actions (tap/hold/toggle-Auflösung)
-  HARendering/                SwiftUI: Context, Registry, Layout (GridTrackLayout), Views, Cards,
-                              MoreInfo, DesignSystem
-  HATerminal/                 SSH-Shell: Profil, Schlüssel, Known Hosts, Themes, SSHShellSession,
-                              TerminalController + Tastenleiste (iOS)
-  CBcryptPBKDF/               bcrypt_pbkdf (OpenBSD) für Schlüssel mit Passphrase
+Hausmeister/                     App target (UI and composition only)
+  App/                           HausmeisterApp, AppModel (DI / composition root), RootView, NetworkMonitor
+  Persistence/                   Stores for the app's settings
+  Features/                      Onboarding, Main, Dashboard, Entities, Settings, Terminal, …
+Config/                          Info.plists (ATS exceptions for HTTP on the LAN), entitlements, signing
+Packages/HausmeisterKit/         Local Swift 6 package, testable with `swift test`
+  HACore/                        JSON, Authentication, Networking, API (REST), WebSocket, Models, Entities, Session, …
+  HADashboard/                   Models, Parser, Repository, Synchronization, Strategies,
+                                 LayoutEngine (CardSizing, GridAutoPlacement, SectionsViewMetrics, Masonry),
+                                 Conditions (visibility), Actions (tap/hold/toggle resolution)
+  HARendering/                   SwiftUI: Context, Registry, Layout (GridTrackLayout), Views, Cards,
+                                 MoreInfo, DesignSystem, …
+  HATerminal/                    SSH shell: profile, keys, known hosts, themes, SSHShellSession,
+                                 TerminalController and key bar (iOS)
+  CBcryptPBKDF/                  bcrypt_pbkdf (OpenBSD) for keys with a passphrase
 ```
 
-HADashboard enthält die gesamte Layout- und Aktionslogik ohne SwiftUI. Sie ist auf macOS per `swift test`
-prüfbar. HARendering setzt sie nur in Views um.
+HADashboard contains all layout and action logic without SwiftUI, so it can be tested on macOS with `swift test`.
+HARendering only turns it into views. The [README](../README.md#project-structure) lists the other targets.
 
-## Entscheidungen
+## Decisions
 
-**ADR-1 – Eigener WebSocket-Client statt HAKit.** HAKit 0.4.19 arbeitet mit Callbacks und PromiseKit,
-hat weder `Sendable` noch async/await und zieht PromiseKit in den Package-Graph. Unter Swift 6 (strict
-concurrency) bräuchte es `@preconcurrency`/`@unchecked`-Wrapper. Der eigene `HAWebSocketConnection`-Actor
-(~400 Zeilen, `URLSessionWebSocketTask`) ist vollständig getestet und deckt ab: Auth-Handshake, ID-Korrelation,
-`coalesce_messages`, Subscriptions mit Replay nach Reconnect, Backoff, Heartbeat, Timeouts.
+### Foundations
 
-**ADR-2 – Nativer OAuth-Login-Flow.** Statt einer Weboberfläche läuft der Login-Flow von HA
-(`/auth/providers`, `/auth/login_flow`, PKCE S256) nativ, danach `/auth/token` (Code → Access/Refresh Token).
-Die `client_id` liegt auf dem Origin des Servers (`<origin>/hausmeister-ios/`). HA akzeptiert das laut
-`indieauth.verify_redirect_uri`, ohne eine externe Seite abzurufen, weil die `redirect_uri` denselben Host
-hat. Das Web-Frontend macht es genauso. MFA-Schritte und andere Provider werden über das generische
-`data_schema` gerendert. Alternativ wird ein Long-Lived Access Token unterstützt.
-Tokens liegen im Keychain (`AfterFirstUnlockThisDeviceOnly`). Refreshes werden zusammengefasst; `invalid_grant`
-löscht die Credentials und löst die erneute Anmeldung aus. Netzwerkfehler melden den Nutzer nicht ab.
+#### ADR-1: Own WebSocket client instead of HAKit
 
-**ADR-3 – Lokale/externe Adresse.** `ServerURLResolver` prüft `/api/` (200/401 = HA erreichbar) mit kurzem
-Timeout, bevorzugt die lokale Adresse und cacht die Wahl. Bei Verbindungsfehlern, Netzwerkwechsel und App-Aktivierung wird neu geprüft.
+HAKit 0.4.19 works with callbacks and PromiseKit, has neither `Sendable` nor async/await, and pulls PromiseKit into the
+package graph. Under Swift 6 (strict concurrency) it would need `@preconcurrency`/`@unchecked` wrappers. Our own
+`HAWebSocketConnection` actor (~400 lines, `URLSessionWebSocketTask`) is fully tested and covers the auth handshake, ID
+correlation, `coalesce_messages`, subscriptions with replay after a reconnect, backoff, heartbeat and timeouts.
 
-**ADR-4 – Entity Store mit Beobachtung pro Entity.** Jede Entity ist ein eigenes `@Observable`-Objekt.
-`state_changed` invalidiert nur Views, die genau diese Entity lesen. Ein Snapshot (`get_states`) nach dem
-Reconnect weist nur geänderte Zustände zu. Zustände werden nie lokal simuliert.
+#### ADR-2: Native OAuth login flow
 
-**ADR-5 – Dashboard-Erkennung wie im Frontend.** Dashboards = `get_panels` mit `component_name == "lovelace"`
-und gesetztem `config.mode`, ergänzt um `lovelace/dashboards/list`. `url_path` wird unverändert an
-`lovelace/config` übergeben. Fallbacks für `config_not_found` beim Standard-Dashboard: erst `url_path: null`, dann
-die Strategie `original-states`.
+Instead of a web interface, HA's login flow (`/auth/providers`, `/auth/login_flow`, PKCE S256) runs natively, followed by
+`/auth/token` (code → access/refresh token). The `client_id` is on the server's own origin (`<origin>/hausmeister-ios/`).
+According to `indieauth.verify_redirect_uri`, HA accepts this without fetching an external page, because the
+`redirect_uri` has the same host. The web frontend does the same. MFA steps and other providers are rendered from the
+generic `data_schema`. A long-lived access token is supported as an alternative.
 
-**ADR-6 – Toleranter Parser, stabile IDs.** Rohes JSON bleibt in jedem Modell erhalten (`raw`), unbekannte
-Properties gehen nicht verloren, fehlerhafte Elemente werden übersprungen. Regeln aus dem Frontend:
-`getViewType`, `ensureBadgeConfig`, `layout_options` → `grid_options` (×3). IDs: Views über `path` (sonst Index),
-Sections über ihre Position, Cards/Badges über einen Content-Hash (FNV-1a) plus Vorkommenszähler.
+Tokens are stored in the keychain (`AfterFirstUnlockThisDeviceOnly`). Refreshes are coalesced; `invalid_grant` deletes
+the credentials and triggers a new sign-in. Network errors don't sign the user out.
 
-**ADR-7 – Dashboard-Sync.** `lovelace_updated` (gefiltert nach `url_path`, 300 ms Debounce) lädt nur geöffnete
-Dashboards neu. `panels_updated` aktualisiert die Liste, ein Reconnect beides. Geparst wird außerhalb des
-MainActors; ist die Konfiguration identisch, ändert sich kein Observable-State (kein Flackern). Die letzte
-Konfiguration wird für den Offline-Start gecacht.
+#### ADR-3: Local and external address
 
-**ADR-8 – Layout Engine portiert die CSS-Regeln des Frontends.** Sections-View: Spaltenzahl
-`floor((Breite − Gap) / (320 + Gap))`, begrenzt auf `max_columns` und die Summe der `column_span`, Gap 32 bzw.
-8 pt ≤ 600 pt. Grid-Section: 12 × `column_span` Spalten, Zeilenhöhe 56, Gap 8. Kartengrößen = `getGridOptions`
-des Kartentyps, schlüsselweise überschrieben durch `grid_options` und auf min/max geklemmt. Die Platzierung
-bildet CSS-Grid-Auto-Placement nach (sparse oder `dense`) und rendert über ein eigenes `Layout`
-(`GridTrackLayout`): feste Zeilen haben feste Höhe, `auto`-Zeilen messen ihren Inhalt. Masonry verteilt wie
-`hui-masonry-view` (erste Spalte mit Größe < 5, sonst die kleinste).
+`ServerURLResolver` checks `/api/` (200/401 = HA is reachable) with a short timeout, prefers the local address and caches
+the choice. It checks again after connection errors, network changes and when the app becomes active.
 
-**ADR-9 – Card Registry + Kontext.** `CardRegistry` ordnet `type` einer View zu. Unbekannte Typen und Custom
-Cards bekommen eine native Fallback-Karte. Jede Karte liest über `EntityStore.entry(id)` nur ihre eigene
-Entity. `DashboardContext` führt Aktionen aus: Bestätigung, toggle wie `toggleEntity` (bevorzugt
-`<domain>.toggle`, wenn `get_services` ihn meldet), navigate, url, perform-action, more-info. Ein Toggle wird
-bis zum `state_changed` höchstens 4 s als „ausstehend“ angezeigt. Das ist nur eine optische Rückmeldung, kein
-simulierter Zustand.
+#### ADR-4: Entity store with per-entity observation
 
-**ADR-10 – Texte vom Server.** Zustände werden mit `frontend/get_translations` (`entity_component`) übersetzt,
-Markdown-Templates live über die `render_template`-Subscription gerendert, mit den Variablen `config` und `user`
-wie im Frontend. Sichtbarkeitsbedingungen (state, numeric_state, screen, user, view_columns, time, and/or/not)
-werden nativ ausgewertet. Unbekannte Bedingungen gelten wie im Frontend als erfüllt.
+Every entity is its own `@Observable` object. `state_changed` only invalidates views that read exactly this entity. A
+snapshot (`get_states`) after a reconnect only assigns states that changed. States are never simulated locally.
 
-**ADR-11 – Mushroom und Bubble Card nativ.** Beide Custom-Card-Familien sind so verbreitet, dass sie nativ
-gerendert werden statt in der WebView aus Phase 5. Ihre Regeln stehen testbar in HADashboard:
-- Grid-Größen nach `getGridOptions` der Originale (`CustomCardSizing`).
-- Media-Steuerung nach Mushrooms `computeMediaControls` (`MediaPlayerControls`).
-- Slider-Zuordnung von Bubble Card, also Entity-Wert ↔ Prozent ↔ Service Call (`BubbleSliderModel`).
+#### ADR-5: Dashboard discovery like the frontend
+
+Dashboards are the `get_panels` entries with `component_name == "lovelace"` and a `config.mode`, supplemented by
+`lovelace/dashboards/list`. `url_path` is passed to `lovelace/config` unchanged. Fallbacks for `config_not_found` on the
+default dashboard: first `url_path: null`, then the `original-states` strategy.
+
+#### ADR-6: Lenient parser, stable IDs
+
+The raw JSON is kept in every model (`raw`), unknown properties aren't lost, and invalid elements are skipped. Rules taken
+from the frontend: `getViewType`, `ensureBadgeConfig`, `layout_options` → `grid_options` (×3). IDs: views by `path`
+(otherwise index), sections by position, cards and badges by a content hash (FNV-1a) plus an occurrence counter.
+
+#### ADR-7: Dashboard sync
+
+`lovelace_updated` (filtered by `url_path`, 300 ms debounce) only reloads open dashboards. `panels_updated` updates the
+list, a reconnect does both. Parsing happens off the main actor; if the configuration is identical, no observable state
+changes, so nothing flickers. The last configuration is cached for the offline start.
+
+#### ADR-8: The layout engine ports the frontend's CSS rules
+
+- **Sections view:** the number of columns is `floor((width − gap) / (320 + gap))`, limited by `max_columns` and the sum
+  of all `column_span`s. The gap is 32 pt, or 8 pt at widths ≤ 600 pt.
+- **Grid section:** 12 × `column_span` columns, row height 56, gap 8. Card sizes are the card type's `getGridOptions`,
+  overridden key by key by `grid_options` and clamped to min/max.
+- **Placement:** reproduces CSS grid auto-placement (sparse or `dense`) and renders through a custom `Layout`
+  (`GridTrackLayout`): fixed rows have a fixed height, `auto` rows measure their content.
+- **Masonry:** distributes cards like `hui-masonry-view` (the first column with a size < 5, otherwise the smallest).
+
+#### ADR-9: Card registry and context
+
+`CardRegistry` maps a `type` to a view. Unknown types and custom cards get a native fallback card (custom cards: see
+ADR-11 and ADR-16). Each card reads only its own entity through `EntityStore.entry(id)`.
+
+`DashboardContext` performs actions: confirmation, toggle like `toggleEntity` (preferring `<domain>.toggle` if
+`get_services` reports it), navigate, url, perform-action, more-info. A toggle is shown as “pending” until the
+`state_changed` arrives, for 4 s at most. This is only visual feedback, not a simulated state.
+
+#### ADR-10: Texts from the server
+
+States are translated with `frontend/get_translations` (`entity_component`). Markdown templates are rendered live through
+the `render_template` subscription, with the variables `config` and `user` as in the frontend. Visibility conditions
+(state, numeric_state, screen, user, view_columns, time, and/or/not) are evaluated natively. Unknown conditions count as
+met, as in the frontend.
+
+### Cards, themes and layouts
+
+#### ADR-11: Native Mushroom and Bubble Card
+
+Both custom card families are so common that they are rendered natively instead of in the web view (ADR-16). Their rules
+are testable in HADashboard:
+
+- Grid sizes follow `getGridOptions` of the originals (`CustomCardSizing`).
+- Media controls follow Mushroom's `computeMediaControls` (`MediaPlayerControls`).
+- Bubble Card's slider mapping, i.e. entity value ↔ percentage ↔ service call (`BubbleSliderModel`).
 - Pop-ups (`BubblePopups`).
 
-Auch die Standardaktionen entsprechen den Originalen: Mushroom Light/Fan/Cover/Climate tap = toggle, Bubble
-`switch` = toggle auf dem Hintergrund und more-info auf dem Icon. Bubble-Pop-ups werden nicht inline gezeigt,
-sondern bei `navigate` auf `#hash` als natives Sheet geöffnet. Mushroom-Templates (Template, Title, Chips)
-rendert HA über `render_template`. Unbekannte `custom:`-Karten bleiben beim Fallback.
+The default actions match the originals too: for Mushroom Light/Fan/Cover/Climate, tap = toggle; for a Bubble `switch`,
+toggle on the background and more-info on the icon. Bubble pop-ups aren't shown inline but open as a native sheet on
+`navigate` to `#hash`. Mushroom templates (Template, Title, Chips) are rendered by HA through `render_template`.
 
-**ADR-12 – Geordnete WebSocket-Writes.** HA verlangt pro Verbindung streng steigende Message-IDs und lehnt
-sonst mit `id_reuse` ab. Ausgehende Nachrichten laufen deshalb über eine Write-Kette pro Verbindung: Jede
-Nachricht wartet auf die vorherige. Ein Regressionstest mit verzögertem Mock-Socket deckt das ab.
+#### ADR-12: Ordered WebSocket writes
 
-**ADR-13 – Erscheinungsbild.** Alle Farben sind semantische Systemfarben, Light und Dark Mode funktionieren
-also automatisch. In den Einstellungen lässt sich zusätzlich System, Hell oder Dunkel wählen
-(`AppearancePreference`, `@AppStorage`). Die Wahl gilt über `preferredColorScheme` für das ganze Fenster,
-Sheets eingeschlossen.
+HA requires strictly increasing message IDs per connection and otherwise rejects messages with `id_reuse`. Outgoing
+messages therefore go through one write chain per connection, where each message waits for the previous one. A regression
+test with a delayed mock socket covers this.
 
-**ADR-14 – Registries und Kartendaten.** Beim Resync lädt der Client zusätzlich
-`config/entity_registry/list_for_display`, `config/device_registry/list` und `config/area_registry/list`
-(alle ohne Admin-Rechte nutzbar, am echten Server geprüft) in `HARegistry`. Damit funktionieren:
-- **Namenslisten:** `name: [{type: text}, {type: device}]` (`EntityNaming`), in allen Karten.
-- **Anzeigegenauigkeit:** `dp` aus der Registry wird wie im Frontend auf numerische Zustände angewendet.
-- **Geräte-Karten:** Die Bambu-Karte findet die Druckerentitäten über Geräte-ID und `translation_key`.
+#### ADR-13: Appearance
 
-Weitere Daten laden die Karten selbst und nur, solange sie sichtbar sind:
-- **Sensor-Graph:** `history/history_during_period` (komprimiertes Format), alle 5 Minuten neu; der letzte
-  Punkt folgt dem Live-Zustand.
-- **Wetter:** Abo `weather/subscribe_forecast`.
-- **Kalender:** REST `/api/calendars/<id>` (es gibt dafür keinen WebSocket-Befehl), alle 15 Minuten.
-- **Bilder:** `entity_picture` enthält ein Zugriffstoken in der URL (`/api/camera_proxy/…?token=`), wird
-  daher ohne Header geladen; Kameras alle 10 s wie im Frontend.
+All colours are semantic system colours, so light and dark mode work automatically. The settings also offer System, Light
+or Dark (`AppearancePreference`, `@AppStorage`). The choice applies to the whole window, including sheets, through
+`preferredColorScheme`.
 
-**ADR-15 – Weitere Karten nativ.** Gauge (Schweregrade alt/neu, Nadel), Thermostat (Ring mit Ziehen,
-±-Tasten mit Verzögerung, Modus-Menü), Sensor/Entity, Wetter, Uhr, Kalender (Agenda statt Monatsraster),
-Picture und Picture-Entity sind nativ. Für `custom:firemote-card` gibt es eine native Fernbedienung: Tasten
-gehen über `androidtv.adb_command` mit den Tastennamen der Integration (Firemotes „strong“-Modus, ohne
-gerätespezifische Eingabepfade), Ein/Aus und Play/Pause über `media_player`. `custom:ha-bambulab-print_status-card`
-ist eine native Statuskarte (Fortschritt, Restzeit, Schichten, Temperaturen, Licht, Strom), keine Nachbildung
-der Druckergrafik.
+#### ADR-14: Registries and card data
 
-**ADR-16 – Custom Cards über die offizielle Frontend-Runtime.** Custom Cards ohne native Version (und auf
-Wunsch alle, Einstellung „Original-Darstellung“) laufen in je einer `WKWebView`, die das echte Frontend des
-Servers lädt (`/profile/general`: für alle Nutzer erreichbar, rendert kein Dashboard). Wir bauen kein eigenes
-`hass` nach:
-- **Anmeldung:** über das External-Auth-Protokoll der offiziellen Apps (`webkit.messageHandlers.getExternalAuth`
-  → `window.externalAuthSetToken(true, {access_token, expires_in})`). Die WebView bekommt nur Access-Tokens,
-  nie das Refresh-Token; `revokeExternalAuth` wird abgelehnt. Antworten nur an den Hauptframe des Servers.
-- **Karte:** Ein Skript (`CustomCardRuntimeScript`) blendet `<home-assistant>` aus, lädt `lovelace/resources`
-  wie `loadLovelaceResources`, erzeugt die Karte mit `loadCardHelpers().createCardElement` und gibt jedes neue
-  `hass`-Objekt weiter. Service Calls der Karte laufen über die eigene Verbindung des Frontends.
-- **Bridge zu Swift:** Größe, `getGridOptions()` (fließt in die Section-Layout-Engine), `hass-more-info`
-  (native Detailansicht), `hass-action` (nativ ausgeführt nach der Regel von `handle-action.ts`) und
-  `navigate()` (`location-changed`, wird vor dem Frontend-Router abgefangen). Links auf andere Seiten werden
-  nativ navigiert oder im Browser geöffnet.
-- **Ressourcen:** Jede WebView ist ein komplettes Frontend mit eigener WebSocket-Verbindung.
-  `CustomCardRuntimePool` begrenzt die Zahl (6); ausgeblendete Karten geben ihre WebView zuerst ab. Bei
-  Absturz des Web-Prozesses wird neu geladen.
-- **Grenzen:** Dialoge, die eine Karte über `show-dialog` öffnet (außer More-Info), werden nicht angezeigt,
-  weil die Frontend-Oberfläche ausgeblendet ist.
+On resync, the client also loads `config/entity_registry/list_for_display`, `config/device_registry/list` and
+`config/area_registry/list` into `HARegistry`. All three work without admin rights (checked against a real server). They
+enable:
 
-**ADR-17 – Themes.** Der Client lädt `frontend/get_themes` (neu bei `themes_updated`) und abonniert die
-Theme-Wahl des Nutzers (`frontend/subscribe_user_data`, Key `theme`). `HAResolvedTheme.resolve` übernimmt die
-Regeln aus `themes-mixin.ts` und `apply_themes_on_element.ts`:
-- **Auswahl:** gewähltes Theme, sonst `default_dark_theme` im Dunkelmodus, sonst `default_theme`.
-- **Modus:** Themes mit nur einem Modus erzwingen ihn.
-- **Variablen:** Mode-Variablen überschreiben die Basis. Primär- und Akzentfarbe des Nutzers gelten nur, wenn
-  das Theme sie nicht selbst setzt.
-- **Pro View:** `theme:` der View tauscht nur die Variablen, der Modus bleibt der des Haupt-Themes.
+- **Name lists:** `name: [{type: text}, {type: device}]` (`EntityNaming`), in all cards.
+- **Display precision:** `dp` from the registry is applied to numeric states, as in the frontend.
+- **Device cards:** the Bambu card finds the printer's entities by device ID and `translation_key`.
 
-Hell/Dunkel bestimmt die Darstellungseinstellung der App (statt „auto“ im Frontend). `ThemePalette` übersetzt
-die Variablen (mit `var()`-Auflösung und CSS-Farben) in native Werte: Tint (`primary-color`), Hintergrund,
-Kartenfarbe und -radius, Textfarben, `--<name>-color` für `color:`-Optionen, `--state-<domain>-…-color` für
-Zustände und `success/warning/error/info-color` für Gauges. Was ein Theme nicht setzt, bleibt nativ. Das
-Standard-Theme sieht also aus wie eine normale iOS-App. Custom Cards in der WebView bekommen das Theme vom
-Frontend selbst.
+Cards load further data themselves, and only while they are visible:
 
-**ADR-18 – Erweiterte Layouts.**
-- **Hintergründe:** `background` von View oder Dashboard (CSS-String oder Objekt) und
-  `--lovelace-background` werden nativ gezeichnet (Bild mit Größe, Ausrichtung und Deckkraft, oder Farbe).
-- **Panel-View:** nutzt die volle Bildschirmhöhe.
-- **iframe:** Die Strategie `iframe` wird wie im Frontend im Parser zu einer Panel-View mit `iframe`-Karte
-  erweitert (Dashboard- und View-Ebene). Die `iframe`-Karte ist neben Custom Cards die einzige WebView: Ihr
-  Inhalt ist eine fremde Webseite, nativ gibt es dort nichts zu rendern. Nur http(s), `aspect_ratio` wie im
-  Frontend, neue Fenster öffnen im Browser.
-- **Nicht nativ:** Andere Strategien (`original-states`, `areas`, `home`, …) erzeugt das Frontend mit
-  Registry-Logik; sie bleiben vorerst beim Hinweis.
+- **Sensor graph:** `history/history_during_period` (compressed format), reloaded every 5 minutes; the last point follows
+  the live state.
+- **Weather:** the `weather/subscribe_forecast` subscription.
+- **Calendar:** REST `/api/calendars/<id>` (there is no WebSocket command for it), every 15 minutes.
+- **Images:** `entity_picture` contains an access token in the URL (`/api/camera_proxy/…?token=`), so it is loaded without
+  a header; cameras every 10 s, as in the frontend.
 
-**ADR-22 – Restliche Standardkarten.**
-- **Größen:** Die Standardgrößen im Raster stammen aus `getGridOptions()` der jeweiligen Frontend-Karte
-  (`CardSizing`). Die Conditional-Karte übernimmt die Größe ihrer inneren Karte.
-- **Conditional und Entity Filter:** `CardVisibility` wertet `conditions` bzw. `state_filter` aus, damit
-  ausgeblendete Karten wie im Frontend aus dem Raster verschwinden statt eine leere Zelle zu lassen. Die
-  innere Karte des Entity Filters entsteht zur Laufzeit über `DashboardParser.card(from:parent:)` mit
-  stabilen IDs.
-- **Daten nur bei Bedarf:** Statistik (`recorder/statistics_during_period`,
-  `recorder/statistic_during_period`), Logbuch (`logbook/get_events`) und To-do-Einträge
-  (`todo/item/list`) werden in einer `.task` der sichtbaren Karte geladen. Alle Befehle brauchen keine
-  Admin-Rechte. Logbuch und To-do laden neu, wenn sich der Zustand ihrer Entitäten ändert.
-- **Charts:** Swift Charts statt ECharts. History-Graph: Linien je Einheit, Zeitleiste für nicht numerische
-  Entitäten. Statistics-Graph: Mittelwert mit Min/Max-Band, `change` als Balken.
-- **Bereichskarte:** Mitglieder über Entity- oder Geräte-Bereich aus der Registry, ohne Konfigurations-
-  und Diagnose-Entitäten (`ec`) und versteckte (`hb`).
-- **Gauge (ADR-22):** Der Bogen wird in `DialGeometry` so in die Zelle eingepasst, dass Strich, Nadel und
-  Beschriftung nie über den Rand ragen.
+#### ADR-15: More native cards
 
-**ADR-23 – Energie-Karten, Energie-Panel und Timer-Liste.**
-- **Grundlage:** Frontend-Release 20261125.7 (passend zu Core 2026.12), nicht `main`: `main` nutzt bereits
-  ein neues `sources`-Format der Präferenzen. `EnergyPreferences` liest das Release-Format
-  (`energy_sources`, `device_consumption*`) und flacht das alte Netzformat (`flow_from`/`flow_to`) ab.
-- **Rechnung in HACore:** `EnergySums`, `EnergyFlows`, `EnergyConsumption` und `EnergyGauges` sind 1:1
-  portiert aus `src/data/energy.ts` (`getSummedData`, `computeConsumptionData`, Prioritäten beim Ableiten
-  der Batterie- und Solarflüsse). Getestet ohne Server.
-- **Collection:** Wie `getEnergyDataCollection` teilen sich alle Karten mit demselben `collection_key`
-  eine `EnergyCollection` im `DashboardContext`: ein Zeitraum, ein Abruf. Statistiken über
-  `recorder/statistics_during_period` (Energie als `change` in kWh, Leistung als `mean` in kW), Vergleich,
-  CO₂ über `energy/fossil_energy_consumption`, Prognose über `energy/solar_forecast`. Standardzeitraum ist
-  heute, in der ersten Stunde gestern; Aktualisierung stündlich zur Minute 20.
-- **Energie-Panel:** `get_panels` liefert das Panel `energy`. `EnergyStrategy` erzeugt daraus mit dem
-  Kartenkatalog aus `energy-cards.ts` die Ansichten. Die Zeitraumauswahl steht oben statt in einer
-  Fußzeile, die Gauges stehen im Raster statt in einer Seitenleiste.
-- **Sankey:** Eigenes Spalten-Layout (`SankeyGraph.layout`) mit Canvas, ab Breite < 500 senkrecht.
-  Schwellwert und `max_devices` wie im Frontend, `included_in_stat` als Kinder, „Nicht erfasst" als Rest.
-- **Timer-Liste:** `timer_list/item/subscribe` liefert erst alle Timer, dann Änderungen. Countdown lokal
-  aus `finishes_at` per `TimelineView`; Aktionen über die `timer_list`-Dienste. Ohne Testgerät nicht live
-  geprüft.
+Gauge (old and new severity levels, needle), Thermostat (draggable ring, ± buttons with a delay, mode menu),
+Sensor/Entity, Weather, Clock, Calendar (agenda instead of a month grid), Picture and Picture Entity are native.
 
-**ADR-24 – Detailansichten mit Verlauf.**
-- **Wie im Frontend (`ha-more-info-history`):** Entitäten mit `state_class` nutzen Langzeitstatistiken
-  (24 Std. in 5 Minuten, 7 Tage stündlich, 30 Tage täglich; Mittelwert mit Min/Max-Band), andere den
-  Zustandsverlauf (`history/history_during_period`). Eine Stunde nutzt immer den Verlauf, weil er feiner ist.
-  Nicht numerische Entitäten erscheinen als Zeitleiste. Szenen, Skripte, Buttons u. Ä. haben keinen Verlauf.
-- **Erweiterung gegenüber HA:** Zeitraumwahl, Blättern und eine Werteanzeige beim Berühren
-  (`chartXSelection`). Die Detailansicht zeigt im Frontend nur 24 Stunden.
-- **Graph-Karten:** `history-graph` und `statistics-graph` öffnen `GraphDetailSheet` mit allen Entitäten der
-  Karte, der passenden Zeitspanne (`hours_to_show` / `days_to_show`) und Links in die Details. Bei nur einer
-  Entität eines Verlaufsgraphen öffnen sich direkt deren Details.
+`custom:firemote-card` gets a native remote control: keys are sent through `androidtv.adb_command` with the integration's
+key names (Firemote's “strong” mode, without device-specific input paths), power and play/pause through `media_player`.
+`custom:ha-bambulab-print_status-card` is a native status card (progress, remaining time, layers, temperatures, light,
+power), not a reproduction of the printer graphic.
 
-**ADR-25 – Home-Summary-Karte.**
-- **Logik in HACore (`HomeSummary`):** Portiert aus `hui-home-summary-card.ts` und den Filtern der
-  Bereichs-Panels (`light`, `security`, `maintenance`) samt `generateEntityFilter`: Domain, Geräteklasse,
-  Entitätskategorie (`ec` aus `list_for_display`), versteckte Entitäten (`hb`), Lichtgruppen werden nicht
-  doppelt gezählt, Batterien ≤ 20 % ohne Ladesensor, Raumklima aus `temperature_entity_id` der Bereiche.
-- **Texte:** Die deutschen Frontend-Übersetzungen `ui.card.home-summary.*` sind fest hinterlegt, weil
-  sie nicht zu den Backend-Übersetzungen gehören, die die App lädt.
-- **Energie:** Eigene Collection `energy_home_dashboard`, fest auf heute, wie im Frontend.
+#### ADR-16: Custom cards through the official frontend runtime
 
-**ADR-26 – Admin-Karten.**
-- **Daten:** Reparaturen über `repairs/list_issues`, neu geladen (500 ms entprellt) bei
-  `repairs_issue_registry_updated`, ohne ignorierte. Entdeckte Geräte über `config_entries/flow/subscribe`
-  (nur Admins, sonst `unauthorized`), gefiltert auf `DISCOVERY_SOURCES`. Titel aus den Backend-Übersetzungen
-  der Kategorien `issues` und `title`.
-- **Sichtbarkeit:** Wie im Frontend nur für Administratoren, mit `hide_empty` nur solange es Einträge gibt.
-  Ein gemeinsames `AdminStatus` im `DashboardContext` hält die Abos, damit `CardVisibility` ausgeblendete
-  Karten aus dem Raster nimmt.
-- **Einstellungen:** Admins sehen dort den Abschnitt „Verwaltung“ mit denselben Listen, unabhängig davon,
-  ob ein Dashboard die Karten nutzt (wie die Zähler an „Einstellungen“ in der HA-Seitenleiste).
-- **Tippen:** Ohne eigene `tap_action` öffnet die Karte eine native Liste. Reparaturen beheben und Geräte
-  einrichten sind Datenfluss-Assistenten des Frontends; die Liste verlinkt dorthin.
+Custom cards without a native version (or all of them, with the “Original rendering” setting) each run in a `WKWebView`
+that loads the server's real frontend (`/profile/general`: accessible to all users and doesn't render a dashboard). We
+don't build our own `hass`:
 
-**ADR-27 – App-Icon.**
-- **Format:** `Hausmeister/AppIcon.icon` aus Icon Composer (iOS 26+): zwei SVG-Ebenen (Haus, Kacheln) auf einem
-  Verlauf. Das System rendert daraus Liquid Glass sowie die Varianten Dunkel, Klar und Getönt.
-- **Motiv:** Eigenes Motiv statt des Home-Assistant-Logos (Marke der Open Home Foundation): ein Haus mit
-  einem Raster aus Dashboard-Kacheln, eine davon „eingeschaltet“. Ohne Text, zentriert, nach den
-  Human Interface Guidelines für App-Icons.
-- **Prüfen:** `ictool Hausmeister/AppIcon.icon --export-image …` (in Icon Composer enthalten) rendert alle
-  Varianten ohne Xcode.
+- **Sign-in:** through the official apps' external auth protocol (`webkit.messageHandlers.getExternalAuth` →
+  `window.externalAuthSetToken(true, {access_token, expires_in})`). The web view only receives access tokens, never the
+  refresh token; `revokeExternalAuth` is rejected. Only the server's main frame gets answers.
+- **Card:** a script (`CustomCardRuntimeScript`) hides `<home-assistant>`, loads `lovelace/resources` like
+  `loadLovelaceResources`, creates the card with `loadCardHelpers().createCardElement` and passes on every new `hass`
+  object. The card's service calls use the frontend's own connection.
+- **Bridge to Swift:** size, `getGridOptions()` (feeds into the section layout engine), `hass-more-info` (native details),
+  `hass-action` (performed natively, following `handle-action.ts`) and `navigate()` (`location-changed`, intercepted before
+  the frontend router). Links to other pages are navigated natively or opened in the browser.
+- **Resources:** each web view is a complete frontend with its own WebSocket connection. `CustomCardRuntimePool` limits
+  their number (6); hidden cards give up their web view first. If the web process crashes, it is reloaded.
+- **Limits:** dialogs that a card opens through `show-dialog` (except more-info) aren't shown, because the frontend's
+  interface is hidden.
 
-**ADR-28 – Automationen, Szenen und Skripte ausführen.**
-- **Nur Ausführen:** Die App erstellt und bearbeitet nichts; Konfiguration bleibt in Home Assistant.
-- **Dienste wie im Frontend:** `automation.trigger` mit `skip_condition: true` („Aktionen ausführen“),
-  `scene.turn_on`, `script.turn_on` und zum Abbrechen `script.turn_off`. Ob ein Skript laufen darf, folgt
-  `canRun` (Modus, `current`, `max`).
-- **Pflichtfelder:** Skripte mit `required`-Feldern in `get_services` führt das Frontend erst nach dem
-  Ausfüllen aus. Die App hat dafür kein Formular und sperrt den Knopf mit Hinweis.
-- **Sprache:** Siehe ADR-29.
+#### ADR-17: Themes
 
-**ADR-29 – Sprachen und Willkommensbildschirm.**
-- **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache (`CFBundleLocalizations`).
-  Andere Sprachen fallen auf Englisch zurück (`DEVELOPMENT_LANGUAGE = en`).
-- **Ein String Catalog:** `Hausmeister/Localizable.xcstrings` im App-Target, Schlüssel sind die deutschen
-  Texte. SwiftUI-Literale in den Package-Views lösen aus `Bundle.main` auf; `String`-Texte im Package
-  nutzen `String(localized:)`, das ebenfalls `Bundle.main` liest. So gibt es nur eine Übersetzungsdatei.
-- **Mengen:** Einzahl und Mehrzahl stehen als ganze Sätze im Code („1 Problem“ / „%lld Probleme“), weil
-  Französisch andere Wortstellungen braucht als Deutsch.
-- **Texte aus Home Assistant:** Zustände, Reparaturen und Integrationsnamen kommen in der App-Sprache vom
-  Server (`frontend/get_translations` mit `Bundle.main.preferredLocalizations`).
-- **Gespeicherte Werte sind sprachunabhängig:** Akzentfarben werden über eine feste ID gespeichert
-  (`system:purple`), alte deutsche Namen werden weiter gelesen.
-- **Willkommensbildschirm:** Erscheint einmal vor der ersten Einrichtung (`Hausmeister.welcomeSeen`),
-  mit App-Icon und drei Punkten nach dem Muster der Apple-Onboarding-Bildschirme.
+The client loads `frontend/get_themes` (again on `themes_updated`) and subscribes to the user's theme choice
+(`frontend/subscribe_user_data`, key `theme`). `HAResolvedTheme.resolve` follows the rules in `themes-mixin.ts` and
+`apply_themes_on_element.ts`:
 
-**ADR-30 – Automatisch erzeugte Dashboards (Strategien).**
-- **Vorbild:** `expandLovelaceConfigStrategies` im Frontend. Dashboard-, View- und Section-Strategien werden
-  nacheinander aufgelöst und jeweils als `{...basis, ...erzeugt}` zusammengeführt. Das Ergebnis ist eine
-  normale Lovelace-Konfiguration, die durch denselben Parser und dieselben Karten läuft wie ein
-  gespeichertes Dashboard.
-- **Portiert:** `original-states` (`generate-lovelace-config.ts`), `map`, `areas` mit `areas-overview` und
-  `area`, dazu `generateEntityFilter` und die `supportsXCardFeature`-Prüfungen als `CardFeatureSupport`.
-  Iframe- und Energie-Strategie bleiben wie bisher im Parser bzw. Repository.
-- **Wann neu erzeugt wird:** `StrategyExpansionKey` aus gespeicherter Konfiguration, Registries
-  (Entitäten, Geräte, Bereiche, Etagen), der Menge der Entitäts-IDs und der Sprache. Zustandsänderungen
-  allein erzeugen nichts neu, wie im Frontend; Live-Werte kommen über die Karten. Das alte Ergebnis bleibt
-  sichtbar, bis das neue fertig ist.
-- **Neue Daten:** Etagen-Registry (`config/floor_registry/list`), Entitäts-Labels und die
-  `title`-Übersetzungen für Domainnamen („Licht“, „Sensor“), nach denen das Frontend sortiert.
-- **Neue Karten dafür:** `empty-state`, `starting`, `recovery-mode`, `error`, `entity-button` (Alias von
-  `button`) und Kopf-/Fußzeilen der Entities-Karte (`buttons`, `graph`, `picture`).
+- **Selection:** the chosen theme, otherwise `default_dark_theme` in dark mode, otherwise `default_theme`.
+- **Mode:** themes with only one mode enforce it.
+- **Variables:** mode variables override the base. The user's primary and accent colours only apply if the theme doesn't
+  set them itself.
+- **Per view:** a view's `theme:` only replaces the variables; the mode stays that of the main theme.
 
-**ADR-31 – Tile-Features.**
-- **Umfang:** Alle 57 Feature-Typen des Frontends (`create-card-feature-element.ts`) für Tile-, Bereichs-,
-  Thermostat- und Luftbefeuchter-Karte. Welche Features eine Entität bekommt, entscheidet
-  `CardFeatureSupport` nach denselben Regeln wie die `supportsXCardFeature`-Funktionen.
-- **Wenige Bausteine:** Knopfgruppe, Modus-Auswahl (Knöpfe oder Menü), Schieberegler, Stepper mit
-  verzögertem Senden und Daten-Features (Trend, Balken, Vorhersage). Die zwölf Modus-Features sind nur
-  Tabelleneinträge (`ModeFeatureSpec`: Optionsliste, aktueller Wert, Dienst).
-- **Anordnung:** `FeatureLayout` portiert `computeCardFeatureLayout`: `inline` setzt das erste Feature
-  neben den Inhalt und den Rest in bis zu zwei Spalten darunter. Die Kartenhöhe im Raster folgt daraus
-  wie im Frontend.
-- **Favoriten:** Positionen, Lichtfarben und Timer-Vorgaben stehen in den Optionen des erweiterten
-  Registry-Eintrags (`config/entity_registry/get`, ohne Admin-Rechte). Er wird pro Entität einmal geladen.
-- **Bereichs-Steuerung:** liest nur die Entitäten des Bereichs, damit eine Bereichskarte nicht bei
-  jeder Zustandsänderung im Haus neu gezeichnet wird. Schalten wie `toggleGroupEntities`: ist eine an,
-  gehen alle aus; fahrende Abdeckungen werden gestoppt.
-- **Alarmcode:** Wird nur abgefragt, wenn die Zentrale einen verlangt, und nie gespeichert.
+Light or dark is decided by the app's appearance setting (instead of “auto” in the frontend). `ThemePalette` translates the
+variables (resolving `var()` and CSS colours) into native values: tint (`primary-color`), background, card colour and
+radius, text colours, `--<name>-color` for `color:` options, `--state-<domain>-…-color` for states and
+`success/warning/error/info-color` for gauges. Whatever a theme doesn't set stays native, so the default theme looks like a
+regular iOS app. Custom cards in the web view get the theme from the frontend itself.
 
-**ADR-32 – Eingebaute Panels und Home-Strategie.**
-- **Panels als Dashboards:** `home`, `light`, `climate`, `security` und `maintenance` aus `get_panels`
-  erscheinen als `DashboardSummary.Mode.panel`. Das Repository baut ihre Konfiguration wie die
-  `ha-panel-*`-Komponenten des Frontends: Licht, Raumklima und Wartung sind je eine View-Strategie, Sicherheit
-  und Home lesen ihre Einstellungen (Warnungen, Favoriten, Kurzbefehle) aus
-  `frontend/get_system_data` (`security`, `home`).
-- **Portiert:** `home` mit `home-overview`, `home-area`, `home-media-players`, `home-other-devices`; die
-  View-Strategien `light`, `climate`, `security`, `maintenance`; die Abschnitts-Strategien
-  `common-controls` (Vorschläge über `usage_prediction/common_control`), `device` und `entities`.
-- **Navigation:** Pfade ohne führenden Schrägstrich (`areas-living_room`) sind wie im Frontend relativ zum
-  aktuellen Dashboard; Query-Parameter (`?historyBack=1`) werden ignoriert. Unteransichten bekommen einen
-  Zurück-Knopf (`back_path`, sonst die Ansicht, aus der sie geöffnet wurden).
-- **Bewusst weggelassen:** Knöpfe, die Frontend-Dialoge öffnen (Gerät hinzufügen, Bereich zuordnen). Die
-  App richtet keine Geräte ein; Links in die HA-Einstellungen bleiben erhalten.
-- **Stolperfalle:** `JSONValue` ist `ExpressibleByNilLiteral`. Ein `nil` in einem Ausdruck vom Typ
-  `JSONValue` wird zu `.null`, nicht zu „kein Wert“. Generierte Listen filtern `.null` deshalb heraus.
+#### ADR-18: Extended layouts
 
-**ADR-33 – Zeilen, Abzeichen und Bild-Elemente.**
-- **Zeilen der Entities-Karte:** wie `create-row-element.ts`. Neben Schalter, Knopf und Schloss gibt es jetzt
-  Thermostat (Modus, Ziel, aktuell), Zahl (Schieberegler bei `mode: slider` oder `auto` mit höchstens
-  256 Schritten, sonst Eingabefeld), Auswahl, Text, Datum/Uhrzeit (nativer Picker), Timer (Countdown),
-  Ventil und Abdeckung, Mediaplayer, Wetter, Ereignis und Zeitstempel-Sensoren. Sonderzeilen: `attribute`,
-  `text`, `buttons`, `button`/`call-service`, `conditional`. `type: x-entity` erzwingt das Verhalten
-  der Domain `x`. `cast` bleibt leer wie im Frontend ohne Cast-fähigen Browser.
-- **Abzeichen:** `entity` und das alte `state-label`, `alert` (Farbe und Pulsieren im Alarmzustand),
-  `shortcut`, `entity-filter` (ein Abzeichen je passender Entität, sonst nichts) sowie `power-total`,
-  `gas-total` und `water-total` aus den Raten der Energiequellen. Alle teilen eine Kapsel (`BadgeCapsule`).
-- **Bild-Elemente:** `conditional` blendet seine Elemente nach den Bedingungen ein.
-- **Swift 6:** Statische Hilfsfunktionen in `View`-Typen sind MainActor-isoliert. Reine Berechnungen
-  sind deshalb `nonisolated`, sonst schlägt die Laufzeitprüfung in Tests fehl.
+- **Backgrounds:** the `background` of a view or dashboard (CSS string or object) and `--lovelace-background` are drawn
+  natively (an image with size, alignment and opacity, or a colour).
+- **Panel view:** uses the full screen height.
+- **iframe:** as in the frontend, the parser expands the `iframe` strategy into a panel view with an `iframe` card (at
+  dashboard and view level). Besides custom cards, the `iframe` card is the only web view: its content is an external web
+  page, so there is nothing to render natively. Only http(s), `aspect_ratio` as in the frontend, new windows open in the
+  browser.
+- **Other strategies:** originally only shown as a notice; most are native since ADR-30 and ADR-32.
 
-**ADR-34 – Widgets, Steuerelemente und Kurzbefehle.**
-- **Vorbild:** die offizielle HA-App (`Sources/Extensions/Widgets`, `Sources/Extensions/AppIntents`).
-  Übernommen: Entitäten-, Skript-, Sensor-, Seiten-, Anzeige- und Details-Widgets; Steuerelemente für Licht,
-  Schalter, Ventilator, Abdeckung, Skript/Szene, Seite, Entität und App; Kurzbefehle für Schalten,
-  Helligkeit, Temperatur, Abdeckung, Schloss, Ausführen, Zustand, Template, Aktion, Ereignis, Kamerabild und
-  Seite öffnen. Nicht übernommen: Assist (Sprachpipeline), Live Activities, Standort- und Sensor-Updates
-  (brauchen die `mobile_app`-Integration, die diese App nicht registriert) sowie die Bereichs-, Energie-,
-  Kalender- und To-do-Widgets.
-- **Ein Ziel, zwei Prozesse:** Das Widget-Target `HausmeisterWidgets` ist ein eigener Prozess. App und
-  Erweiterung teilen die App Group `group.<Bundle-ID>`: Server in deren UserDefaults (`HAServerStore`),
-  Zugangsdaten mit der App Group als Keychain-Zugriffsgruppe (`KeychainStore`). Ältere Einträge
-  (Standard-UserDefaults, Standard-Keychain-Gruppe) werden beim ersten Lesen verschoben, niemand muss sich
-  neu anmelden. Ohne Entitlement (`swift test`, unsignierte Builds) fällt alles auf den Prozess zurück.
-- **Katalog statt Live-Store:** Die Erweiterung hat keine WebSocket-Verbindung. Die App schreibt nach jedem
-  Resync, Registry-, Übersetzungs- oder Dashboard-Wechsel einen Katalog in die App Group (`HAWidgetCatalog`):
-  Namen, Icons, Bereiche, Genauigkeit, Dashboards und die Zustandstexte, aber keine Zustände. Auswahllisten
-  in Kurzbefehlen und Widget-Einstellungen sind damit sofort und offline da. Werte holen Widgets immer per
-  REST, nur für ihre eigenen Entitäten (`/api/states/<id>`). Offline zeigen sie „—“, nie einen alten Wert.
-- **Aktualisierung:** Zeitleiste alle 15 Minuten, nach jeder Aktion (600 ms Wartezeit wie
-  `ControlRefreshDelay` der offiziellen App) und wenn die App in den Hintergrund geht oder den Katalog neu
-  schreibt.
-- **Code-Ablage:** Intents und App-Entitäten liegen in `Shared/`, einem synchronisierten Ordner, der zu App
-  und Erweiterung gehört. Kurzbefehle laufen in der App, Widget-Knöpfe und Steuerelemente in der Erweiterung,
-  „Öffnen“-Intents (`openAppWhenRun`) in der App über `DeepLinkRouter`. Widget-Taps nutzen
-  `hausmeister://`-Links (`HADeepLink`). Die Siri-Phrasen stehen in `AppShortcuts.xcstrings`.
-- **Ein Typ pro Auswahl:** Licht, Schalter, Abdeckung usw. sind eigene App-Entitäten. So zeigt jede Auswahl
-  nur Passendes, wie in der offiziellen App.
-- **Swift 6 mit MainActor als Standard:** Typen mit `@Parameter` werden über `: nonisolated AppIntent`
-  angebunden (nicht `nonisolated struct`, das lässt der Property-Wrapper nicht zu). Alle anderen Intent-,
-  Entitäts- und Provider-Typen sind `nonisolated struct`.
-- **Service-Calls** baut `IntentActions` (HADashboard), getestet. `ToggleResolver` bleibt die Quelle für
-  das Umschalten.
+#### ADR-19: Start dashboard and offline start
 
-**ADR-35 – Kiosk-Modus, App-Sperre, Schnellaktionen, Spotlight.**
-- **Gerät statt Server:** Kiosk und App-Sperre gelten pro Gerät (Standard-UserDefaults), Schnellaktionen pro
-  Server. Die Regeln (Leerlauf, Nacht 22–6 Uhr, Wartezeit der Sperre, Auswahl der Schnellaktionen,
-  Spotlight-Einträge) liegen testbar in `HACore/AppSupport`.
-- **Kiosk:** Berührungen erkennt ein `UIGestureRecognizer` am Fenster, der nie selbst erkennt
-  (`cancelsTouchesInView = false`, sofort `.failed`). So zählen auch Scrollen und Sheets, ohne Gesten zu
-  stören. Ein Timer prüft alle 5 s. „Zurück zum Start“ erhöht `homeToken`; die Dashboard-Ansicht hängt an
-  dieser ID und wird neu aufgebaut (erste Ansicht, Popups zu). Abdunkeln ist ein schwarzes Overlay mit Uhr
-  statt `UIScreen.brightness`, damit nach einem Absturz keine falsche Helligkeit bleibt; die weckende
-  Berührung löst nichts aus. Vollbild über `.detailOnly`, versteckte Navigationsleiste,
-  `statusBarHidden` und `persistentSystemOverlays(.hidden)`; der Ansichtsumschalter liegt im Inhalt und
-  bleibt. Beim Einschalten springt die App sofort zum Start-Dashboard, sonst säße man in den Einstellungen
-  ohne Navigation fest.
-- **Authentifizierung:** `deviceOwnerAuthentication` (Biometrie mit Gerätecode als Rückfall). Ohne Gerätecode
-  gibt es nichts zu prüfen; dann gelingt Entsperren immer, sonst sperrte man sich aus. Einschalten der
-  App-Sperre verlangt eine erfolgreiche Prüfung. Widgets, Steuerelemente und Kurzbefehle bleiben bewusst ohne
-  Sperre, wie bei der offiziellen App.
-- **Schnellaktionen:** `UIApplicationShortcutItem` über einen Scene-Delegate (SwiftUI hat dafür keine
-  API). „Ausführen“ läuft nur intern über `DeepLinkRouter.pendingRun`, nie über das URL-Schema, damit keine
-  Webseite oder fremde App über einen Link Skripte starten kann. Standard sind die ersten vier Dashboards.
-- **Spotlight:** `CSSearchableItem` (läuft ab iOS 17, anders als `IndexedEntity`) mit dem
-  `hausmeister://`-Link als ID, neu indiziert, wenn sich der Katalog ändert. Treffer öffnen Details statt
-  etwas auszuführen, ein Suchtreffer soll nichts schalten. Abschaltbar; Abmelden leert den Index.
+- **Order at launch:** the choice in the app (per server, in the settings or with a long press in the sidebar), otherwise
+  the default panel from Home Assistant (`frontend/get_user_data`, then `frontend/get_system_data`, each with key `core`,
+  field `default_panel`, like `getDefaultPanelUrlPath`), otherwise `lovelace`, otherwise the first dashboard. Deleted panels
+  and those the app can't show natively are skipped.
+- **Stored list:** the dashboard list (panels, dashboard list and default panel) is stored alongside the configurations.
+  Without a connection, the app starts immediately with the sidebar and start dashboard from the cache and marks it as
+  “Offline copy”. A dashboard is only deselected once the server has confirmed the list.
+- **No states in the cache:** entity states are deliberately not stored; Home Assistant remains the only source. Cards
+  therefore show “—” offline.
 
-**ADR-36 – Kamera-Livestreams und Seitenleiste.**
-- **Stream-Auswahl wie `ha-camera-stream`:** `camera/capabilities` liefert die Stream-Typen. Bei `hls`
-  holt `camera/stream` die Playlist (Token in der URL) für `AVPlayer`. Sonst, auch bei reinen
-  WebRTC-Kameras, der MJPEG-Proxy `/api/camera_proxy_stream/<id>?token=<access_token>`, den jede Kamera
-  kann. WebRTC selbst bräuchte eine Fremdbibliothek.
-- **MJPEG:** Home Assistant kündigt im Header eine andere Boundary an, als es schreibt, und
-  durchgereichte Kameras haben eigene Formate. Der Parser sucht deshalb JPEG-Startmarker, nimmt
-  `Content-Length` aus dem Teil-Header, wenn vorhanden, und sonst den Endmarker. Pro Datenpaket zählt
-  nur das neueste Bild; dekodiert wird außerhalb des Main Actors (`byPreparingForDisplay`).
-- **Lebensdauer:** Streams laufen nur, solange die Ansicht sichtbar und die App aktiv ist. Nach
-  Abbrüchen gibt es einen neuen Versuch mit dem aktuellen Token (er wechselt alle 5 Minuten); nach drei
-  Fehlschlägen zeigt die Ansicht wieder Standbilder alle 10 s.
-- **Wo live:** Kamera-Details immer (mit Vollbild), Bildkarten nur mit `camera_view: live`; der
-  Standard `auto` bleibt wie im Frontend bei Standbildern.
-- **Seitenleiste:** `computePanels`/`panelSorter` aus `ha-sidebar.ts` nachgebaut. Standard sind
-  `panelOrder` und `hiddenPanels` aus `frontend/get_user_data` (Schlüssel `sidebar`), dazu
-  `show_in_sidebar` und `default_visible` der Panels. Das Standard-Panel bleibt sichtbar. Eine
-  Anpassung in der App ersetzt beides und wird pro Server lokal gespeichert, nicht nach Home Assistant
-  zurückgeschrieben: die App soll die Web-Seitenleiste nicht verändern. Dashboards, die später dazukommen,
-  folgen den Regeln von Home Assistant. Eingebaute Panels (Übersicht, Beleuchtung, …) halten sich jetzt
-  ebenfalls an `show_in_sidebar`.
+#### ADR-20: Large dashboards
 
-**ADR-37 – Datumsauswahl für Verläufe, Automationen und Szenen ansehen.**
-- **`HistoryWindow`:** Statt fester Bereiche mit Endzeit gibt es ein Zeitfenster mit Start und Ende, das
-  entweder eine Vorgabe ist (1 Std. … 30 Tage) oder aus dem Datumsdialog kommt. Für einen frei gewählten
-  Zeitraum wählt die App die Statistik-Auflösung nach der Länge (unter 3 Std. Zustandsverlauf, dann
-  5 Minuten, Stunde, Tag, ab gut einem Jahr Monat), damit auch lange Zeiträume schnell laden.
-  „Früher“/„Später“ verschieben um die eigene Länge, nie über jetzt hinaus.
-- **Wo:** Details (mit neuem Logbuch-Abschnitt für denselben Zeitraum), Graph-Detail, Logbuch-Karte
-  (Kalender-Knopf öffnet ein Logbuch mit Zeitraumwahl) und Energie-Zeitraum (nur ganze Tage, da
-  Energiestatistiken stündlich sind).
-- **Automationen/Skripte:** `automation/config` und `script/config`, Szenen über
-  `GET /api/config/scene/config/<id>`. Alle drei verlangen in Home Assistant Admin-Rechte; die App fragt
-  sie nur für Admins an. Andere Nutzer sehen, was im Zustand steht: Modus, letzte Ausführung, bei Szenen
-  die Mitglieder aus dem Attribut `entity_id`. Bearbeiten gibt es bewusst nicht.
-- **Lesbare Schritte:** `HAConfigDescriber` (HACore, testbar) formuliert die verbreiteten Auslöser-,
-  Bedingungs- und Aktionstypen als Satz mit Namen statt IDs, verschachtelte Blöcke (`choose`, `if`,
-  `repeat`, `parallel`, `and`/`or`/`not`) als eingerückte Gruppen. Unbekannte Typen zeigen ihren Namen;
-  die YAML-Ansicht (`HAYAML`) zeigt immer die vollständige Konfiguration. Das Frontend formuliert noch
-  feiner (`describeTrigger`, `describeAction`); das nachzubauen hieße, seine Übersetzungslogik zu kopieren.
-- **Namen wie im Frontend:** Der Editor speichert Entitäten in Geräte-Schritten und Zielen oft als
-  Registry-ID; die App löst sie für Admins über `config/entity_registry/list` auf. Zustände erscheinen wie
-  in HA übersetzt („Zuhause“ statt `home`), Geräte-Schritte in Worten mit Schwellwert, gelöschte Geräte als
-  „Unbekanntes Gerät“. Geprüft an 26 echten Automationen und Skripten.
-- **YAML:** auswählbar, mit Kopieren-Knopf (Zwischenablage, Haptik) und Teilen.
+Section grids are split into bands, i.e. rows that no section spans (`GridAutoPlacement.bands`). Each band is its own grid
+in a `LazyVStack`; the arrangement stays identical to the CSS grid. Masonry columns are lazy too. Only what is visible gets
+built, and entity updates still only affect the card concerned (ADR-4).
 
-### Entitätenliste
+#### ADR-21: Liquid Glass, accent colour, version check
 
-- **`EntityListQuery` (HACore, testbar):** Suche, Filter und Sortierung. Nach Bereich oder Typ sortiert entstehen
-  Abschnitte, „Ohne Bereich“ steht immer am Ende.
-- **Nicht im `body` berechnet:** Sonst würde jeder `state_changed` die ganze Liste neu aufbauen. Ein `task` rechnet
-  bei geänderter Abfrage, Registry oder ID-Menge neu; nur wenn das Ergebnis von Zuständen abhängt (Status-Filter,
-  „Zuletzt geändert“), zusätzlich alle 3 s. Die Werte in den Zeilen bleiben live.
-- **Status:** „Aktiv“ folgt `stateActive` des Frontends, ohne Domains, die nie „aus“ sind (Sensoren, Auswahl, …).
-- **Details:** `EntityDetailsPage` zeigt `MoreInfoContent` als Seite statt als Sheet.
+- **Liquid Glass (iOS 26+):** glass is only used for navigation and controls, as the Human Interface Guidelines require:
+  view switcher, connection and error capsules, “Offline copy”. Cards are content and have no glass, so there is no glass
+  on glass. Navigation bars, sidebar and sheets get the system glass automatically. `Glass.swift` wraps
+  `glassEffect`/`GlassEffectContainer` with a fallback to materials for iOS 17–25. The only prominent element is the view
+  switcher: the selected view is tinted in the accent colour, with black or white text chosen automatically.
+- **Accent colour:** three sources. “Home Assistant” is the default: the theme's `--primary-color`, or HA's own `#009ac7`
+  without a theme; view themes colour their view. “System” is iOS blue. “Custom” offers the system colours, which adapt to
+  dark mode and increased contrast, plus a colour picker. The colour works as the app tint and through `\.accentOverride` in
+  the dashboards. State colours of devices are unaffected.
+- **Version check, sources:** first `update.home_assistant_core_update`, if available (Supervisor installations). Otherwise
+  the manifest that HA's `version` integration uses as well: `version.home-assistant.io/stable.json`,
+  `homeassistant.default`, fetched anonymously.
+- **Version check, comparison:** follows PEP 440 for HA versions, i.e. dev < beta < release.
 
-### Assist und Benachrichtigungen
+#### ADR-22: Remaining standard cards
 
-- **Assist** läuft über `assist_pipeline/run` (Start- und Endstufe `intent`), ohne Pipelines über
-  `conversation/process`. `HAAssistReply` setzt die Ereignisse zu einer Antwort zusammen; `AssistChat` hält das
-  Gespräch für die Sitzung.
-- **Kein Wiederholen nach Verbindungsabbruch:** Abonnements sendet die WebSocket-Verbindung nach einem Abbruch
-  erneut. Bei Assist hieße das, einen Befehl doppelt auszuführen. Dafür gibt es `runOnce`: Der Stream endet mit
-  einem Fehler und wird nie erneut gesendet.
-- **Benachrichtigungen** kommen über `persistent_notification/subscribe`. Nach jedem (Wieder-)Verbinden liefert
-  Home Assistant den ganzen Stand (`current`). Verwerfen ist ein Dienst und gilt für alle Benutzer.
+- **Sizes:** the default sizes in the grid come from `getGridOptions()` of the respective frontend card (`CardSizing`). The
+  Conditional card takes the size of its inner card.
+- **Conditional and Entity Filter:** `CardVisibility` evaluates `conditions` and `state_filter`, so that hidden cards
+  disappear from the grid as in the frontend instead of leaving an empty cell. The Entity Filter's inner card is created at
+  run time through `DashboardParser.card(from:parent:)` with stable IDs.
+- **Data only when needed:** statistics (`recorder/statistics_during_period`, `recorder/statistic_during_period`), logbook
+  (`logbook/get_events`) and to-do items (`todo/item/list`) are loaded in a `.task` of the visible card. None of these
+  commands need admin rights. Logbook and to-do reload when the state of their entities changes.
+- **Charts:** Swift Charts instead of ECharts. History Graph: lines per unit, a timeline for non-numeric entities.
+  Statistics Graph: mean with a min/max band, `change` as bars.
+- **Area card:** members by entity or device area from the registry, without configuration and diagnostic entities (`ec`)
+  and hidden ones (`hb`).
+- **Gauge:** `DialGeometry` fits the arc into the cell so that stroke, needle and label never extend past the edge.
 
-### Demo-Modus (`HACore/Demo`)
+#### ADR-23: Energy cards, energy panel and timer list
 
-- `DemoServer` ist ein Home Assistant im Prozess. `URLSessionHTTPTransport` und die WebSocket-Factory leiten den
-  Host `demo.hausmeister.invalid` dorthin; Client, Dashboards und Karten laufen unverändert darüber.
-- Zustände liegen in `demo-state.json` in der App Group, damit Widgets und Kurzbefehle dasselbe Zuhause sehen.
-  Jeder Start und jedes Ende setzt sie zurück.
-- `HAServerStore.setDemoActive` schaltet `load()` auf die Demo um. Eigener Server und Schlüsselbund bleiben
-  unberührt (`loadHome()`), `AppModel.startDemo()`/`endDemo()` wechseln die Sitzung.
-- Widgets ohne Auswahl oder mit Entitäten des eigenen Zuhauses zeigen in der Demo Beispiele (`DemoExamples`). Der
-  Katalog des eigenen Servers liegt solange in `widget-catalog-home.json`.
-- Die Watch rechnet ihre eigene Kopie der Demo: Schalten auf der Uhr ändert die Demo auf dem iPhone nicht.
-- Namen stehen als `‹en|de|fr›` im JSON (`DemoLanguage`).
+- **Basis:** frontend release 20261125.7 (matching Core 2026.12), not `main`, which already uses a new `sources` format for
+  the preferences. `EnergyPreferences` reads the release format (`energy_sources`, `device_consumption*`) and flattens the
+  old grid format (`flow_from`/`flow_to`).
+- **Calculations in HACore:** `EnergySums`, `EnergyFlows`, `EnergyConsumption` and `EnergyGauges` are ported 1:1 from
+  `src/data/energy.ts` (`getSummedData`, `computeConsumptionData`, priorities when deriving the battery and solar flows).
+  They are tested without a server.
+- **Collection:** as with `getEnergyDataCollection`, all cards with the same `collection_key` share one `EnergyCollection`
+  in the `DashboardContext`: one period, one request. Statistics come from `recorder/statistics_during_period` (energy as
+  `change` in kWh, power as `mean` in kW), including the comparison, CO₂ from `energy/fossil_energy_consumption` and the
+  forecast from `energy/solar_forecast`. The default period is today, or yesterday during the first hour of the day; it
+  updates every hour at minute 20.
+- **Energy panel:** `get_panels` provides the `energy` panel. `EnergyStrategy` generates its views with the card catalogue
+  from `energy-cards.ts`. The date selection is at the top instead of in a footer, and the gauges are in the grid instead of
+  in a sidebar.
+- **Sankey:** a custom column layout (`SankeyGraph.layout`) with Canvas, vertical below a width of 500. Threshold and
+  `max_devices` as in the frontend, `included_in_stat` as children, “Untracked” as the remainder.
+- **Timer list:** `timer_list/item/subscribe` first delivers all timers, then changes. The countdown is calculated locally
+  from `finishes_at` with `TimelineView`; actions use the `timer_list` services. Not checked live, for lack of a test
+  device.
 
-### SSH-Shell (HATerminal)
+#### ADR-24: Details with history
 
-- **Bibliotheken:** Citadel 0.11.1 (SSH-Client auf SwiftNIO SSH) und SwiftTerm 1.10.1 (Terminal-Emulator mit
-  UIKit-View), beide exakt gepinnt. Citadel ab 0.12 bezieht swift-nio-ssh aus einem fremden Fork, SwiftTerm ab
-  1.11 bringt Build-Plugins mit, die in Xcode eine Freigabe verlangen.
-- **Schlüssel:** Ed25519 (in der App erzeugt oder importiert), ECDSA P-256/384/521 und RSA (importiert, private
-  Werte selbst aus dem OpenSSH-Format gelesen).
-- **RSA mit SHA-2:** Citadel signiert RSA nur als `ssh-rsa` (SHA-1), das OpenSSH seit 8.8 ablehnt.
-  `RSASHA2PrivateKey<Hash>` ist deshalb ein eigener `NIOSSHPrivateKeyProtocol`-Schlüssel: PKCS #1 v1.5 über
-  SHA-512 oder SHA-256 mit `_CryptoExtras`, Algorithmus `rsa-sha2-512` bzw. `rsa-sha2-256` (RFC 8332). Citadel
-  bietet eine eigene Anmeldemethode nur einmal pro Verbindung an; lehnt der Server SHA-512 ab (etwa Dropbear),
-  verbindet sich `SSHShellSession` deshalb neu und versucht SHA-256. swift-nio-ssh schreibt das Präfix eines
-  eigenen Schlüssels aber auch in den Schlüssel-Blob, der `ssh-rsa` heißen muss; `RSASHA2PublicKey.write(to:)`
-  überschreibt das gerade geschriebene Präfix und meldet die korrigierte Länge zurück. Ein Test prüft den Blob
-  gegen den öffentlichen Schlüssel aus der Schlüsseldatei; beim Update von swift-nio-ssh erneut prüfen.
-- **Passphrasen:** Citadel akzeptiert nur weniger als 18 bcrypt-Runden, aktuelles `ssh-keygen` schreibt mehr.
-  Deshalb entschlüsselt `SSHKeyDecryption` selbst (bcrypt_pbkdf aus dem Target `CBcryptPBKDF`, AES-CTR/CBC
-  über CommonCrypto) und gibt Citadel einen unverschlüsselten Schlüssel; die Passphrase bleibt im Schlüsselbund.
-- **Hostschlüssel:** Trust on first use. Unbekannte und geänderte Schlüssel fragt `SSHShellSession` per
-  Fingerabdruck (SHA256, wie OpenSSH) beim Benutzer an, bestätigte liegen in `SSHKnownHosts`.
-- **Lebensdauer:** `TerminalController` gehört zur Server-Session in `AppModel`, damit Verbindung und
-  Scrollback das Verlassen des Bildschirms überstehen. Ein- und Ausgabe laufen über einen einzigen
-  AsyncStream, damit Tastendrücke in Reihenfolge ankommen.
+- **Like the frontend (`ha-more-info-history`):** entities with a `state_class` use long-term statistics (24 h in 5-minute
+  steps, 7 days hourly, 30 days daily; mean with a min/max band), others the state history
+  (`history/history_during_period`). One hour always uses the history, because it is finer. Non-numeric entities appear as a
+  timeline. Scenes, scripts, buttons and the like have no history.
+- **Beyond HA:** selecting a period, paging, and showing values on touch (`chartXSelection`). The frontend's details only
+  show 24 hours. ADR-37 adds free date selection.
+- **Graph cards:** `history-graph` and `statistics-graph` open `GraphDetailSheet` with all of the card's entities, the
+  matching time span (`hours_to_show` / `days_to_show`) and links to the details. A history graph with a single entity opens
+  that entity's details directly.
 
-### iCloud-Abgleich (CloudSync)
+#### ADR-25: Home summary card
 
-- **Zwei Speicher:** Der iCloud-Schlüsselbund (`kSecAttrSynchronizable`) ist auch ohne erweiterten Datenschutz
-  Ende-zu-Ende verschlüsselt. Dort liegen Token, SSH-Geheimnisse und alles, was das Zuhause beschreibt (Adressen,
-  Hostschlüssel, Dashboards). `NSUbiquitousKeyValueStore` ist das nicht, und Apple rät dort von persönlichen Daten
-  ab; er bekommt nur Darstellung und Sortierung.
-- **Kopie statt Umzug:** Die gerätegebundenen Einträge (`KeychainStore`, `ThisDeviceOnly`) bleiben, Widgets und
-  Hintergrund lesen weiter nur sie. Die iCloud-Kopie hat einen eigenen Service und ist nur entsperrt lesbar.
-- **Dreiwege-Vergleich (`CloudSyncEngine`):** Gerät, iCloud und zuletzt gemeinsamer Stand. Löschen schreibt einen
-  Grabstein; ein fehlender Eintrag löscht nie etwas. Nach Neuinstallation oder Wiederherstellung passt der Marker
-  nicht mehr, und der gemeinsame Stand wird verworfen. Bei Einstellungen gewinnt iCloud, bei Anmeldung und
-  SSH-Geheimnissen entscheidet der Benutzer.
-- **Anmeldung:** Geteilt wird das Refresh-Token ohne Access-Token (wie bei der Watch). Ein abgelehntes Token löscht
-  die Kopie in iCloud nicht (die Ablehnung kann von einem fremden Server im selben Adressbereich kommen). Abmelden
-  fragt, ob nur dieses Gerät oder alle gemeint sind; nur dann wird widerrufen.
-- **Ein Zuhause, mehrere IDs:** Gleiche externe Adresse gilt als derselbe Server, lokale Adressen nicht.
+- **Logic in HACore (`HomeSummary`):** ported from `hui-home-summary-card.ts` and the filters of the area panels (`light`,
+  `security`, `maintenance`) including `generateEntityFilter`: domain, device class, entity category (`ec` from
+  `list_for_display`), hidden entities (`hb`). Light groups aren't counted twice, batteries count at ≤ 20 % without a
+  charging sensor, and climate comes from the areas' `temperature_entity_id`.
+- **Texts:** the frontend translations `ui.card.home-summary.*` are built in, because they aren't part of the backend
+  translations the app loads.
+- **Energy:** its own collection `energy_home_dashboard`, fixed to today, as in the frontend.
 
-## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
+#### ADR-26: Admin cards
 
-Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):
+- **Data:** repairs through `repairs/list_issues`, reloaded (500 ms debounce) on `repairs_issue_registry_updated`, without
+  ignored ones. Discovered devices through `config_entries/flow/subscribe` (admins only, otherwise `unauthorized`), filtered
+  by `DISCOVERY_SOURCES`. Titles come from the backend translations of the categories `issues` and `title`.
+- **Visibility:** as in the frontend, for administrators only, and with `hide_empty` only while there are entries. A shared
+  `AdminStatus` in the `DashboardContext` holds the subscriptions, so that `CardVisibility` can remove hidden cards from the
+  grid.
+- **Settings:** administrators see an “Administration” section with the same lists, regardless of whether a dashboard uses
+  the cards (like the counters on “Settings” in HA's sidebar).
+- **Tapping:** without its own `tap_action`, the card opens a native list. Fixing repairs and setting up devices are data
+  flow assistants in the frontend; the list links to them.
+
+### App, strategies and system integration
+
+#### ADR-27: App icon
+
+- **Format:** `Hausmeister/AppIcon.icon` from Icon Composer (iOS 26+): two SVG layers (house, tiles) on a gradient. From
+  this, the system renders Liquid Glass and the Dark, Clear and Tinted variants.
+- **Design:** an original design instead of the Home Assistant logo (a trademark of the Open Home Foundation): a house with
+  a grid of dashboard tiles, one of them “switched on”. No text, centred, following the Human Interface Guidelines for app
+  icons.
+- **Checking:** `ictool Hausmeister/AppIcon.icon --export-image …` (included with Icon Composer) renders all variants
+  without Xcode.
+
+#### ADR-28: Running automations, scenes and scripts
+
+- **Run only:** the app creates and edits nothing; configuration stays in Home Assistant.
+- **Services as in the frontend:** `automation.trigger` with `skip_condition: true` (“Run actions”), `scene.turn_on`,
+  `script.turn_on`, and `script.turn_off` to cancel. Whether a script may run follows `canRun` (mode, `current`, `max`).
+- **Required fields:** the frontend only runs scripts with `required` fields in `get_services` after they are filled in. The
+  app has no form for this and disables the button with a notice.
+
+#### ADR-29: Languages and welcome screen
+
+- **Languages:** German, English and French, following the system language (`CFBundleLocalizations`). Other languages fall
+  back to English (`DEVELOPMENT_LANGUAGE = en`).
+- **One string catalog:** `Hausmeister/Localizable.xcstrings` in the app target; the keys are the German texts. SwiftUI
+  literals in the package's views resolve from `Bundle.main`; `String` texts in the package use `String(localized:)`, which
+  reads `Bundle.main` as well. This way there is only one translation file.
+- **Quantities:** singular and plural are written as whole sentences in the code (“1 Problem” / “%lld Probleme”), because
+  French needs a different word order than German.
+- **Texts from Home Assistant:** states, repairs and integration names come from the server in the app's language
+  (`frontend/get_translations` with `Bundle.main.preferredLocalizations`).
+- **Stored values are language-independent:** accent colours are stored by a fixed ID (`system:purple`); old German names can
+  still be read.
+- **Welcome screen:** appears once before the first setup (`Hausmeister.welcomeSeen`), with the app icon and three points in
+  the style of Apple's onboarding screens.
+
+#### ADR-30: Generated dashboards (strategies)
+
+- **Model:** `expandLovelaceConfigStrategies` in the frontend. Dashboard, view and section strategies are resolved one after
+  the other and merged as `{...base, ...generated}`. The result is a normal Lovelace configuration that goes through the
+  same parser and cards as a stored dashboard.
+- **Ported:** `original-states` (`generate-lovelace-config.ts`), `map`, `areas` with `areas-overview` and `area`, plus
+  `generateEntityFilter` and the `supportsXCardFeature` checks as `CardFeatureSupport`. The iframe and energy strategies
+  stay in the parser and repository respectively.
+- **When it is regenerated:** `StrategyExpansionKey` consists of the stored configuration, the registries (entities,
+  devices, areas, floors), the set of entity IDs and the language. State changes alone don't regenerate anything, as in the
+  frontend; live values come from the cards. The old result stays visible until the new one is ready.
+- **New data:** the floor registry (`config/floor_registry/list`), entity labels and the `title` translations for domain
+  names (“Light”, “Sensor”), which the frontend sorts by.
+- **New cards for this:** `empty-state`, `starting`, `recovery-mode`, `error`, `entity-button` (an alias of `button`), and
+  headers and footers of the Entities card (`buttons`, `graph`, `picture`).
+
+#### ADR-31: Tile features
+
+- **Scope:** all 57 feature types of the frontend (`create-card-feature-element.ts`) for the Tile, Area, Thermostat and
+  Humidifier cards. `CardFeatureSupport` decides which features an entity gets, by the same rules as the
+  `supportsXCardFeature` functions.
+- **Few building blocks:** button group, mode selection (buttons or menu), slider, stepper with delayed sending, and data
+  features (trend, bars, forecast). The twelve mode features are just table entries (`ModeFeatureSpec`: list of options,
+  current value, service).
+- **Arrangement:** `FeatureLayout` ports `computeCardFeatureLayout`: `inline` puts the first feature next to the content and
+  the rest in up to two columns below. The card's height in the grid follows from this, as in the frontend.
+- **Favourites:** positions, light colours and timer presets are in the options of the extended registry entry
+  (`config/entity_registry/get`, no admin rights needed). It is loaded once per entity.
+- **Area controls:** read only the area's entities, so that an area card isn't redrawn on every state change in the house.
+  They switch like `toggleGroupEntities`: if one is on, all are turned off; moving covers are stopped.
+- **Alarm code:** only requested if the panel requires one, and never stored.
+
+#### ADR-32: Built-in panels and the home strategy
+
+- **Panels as dashboards:** `home`, `light`, `climate`, `security` and `maintenance` from `get_panels` appear as
+  `DashboardSummary.Mode.panel`. The repository builds their configuration like the frontend's `ha-panel-*` components:
+  lights, climate and maintenance are one view strategy each; security and home read their settings (alerts, favourites,
+  shortcuts) from `frontend/get_system_data` (`security`, `home`).
+- **Ported:** `home` with `home-overview`, `home-area`, `home-media-players` and `home-other-devices`; the view strategies
+  `light`, `climate`, `security` and `maintenance`; the section strategies `common-controls` (suggestions through
+  `usage_prediction/common_control`), `device` and `entities`.
+- **Navigation:** as in the frontend, paths without a leading slash (`areas-living_room`) are relative to the current
+  dashboard; query parameters (`?historyBack=1`) are ignored. Subviews get a back button (`back_path`, otherwise the view
+  they were opened from).
+- **Deliberately left out:** buttons that open frontend dialogs (add device, assign area). The app doesn't set up devices;
+  links to HA's settings are kept.
+- **Pitfall:** `JSONValue` is `ExpressibleByNilLiteral`. A `nil` in an expression of type `JSONValue` becomes `.null`, not
+  “no value”. Generated lists therefore filter out `.null`.
+
+#### ADR-33: Rows, badges and picture elements
+
+- **Rows of the Entities card:** like `create-row-element.ts`. Besides switch, button and lock, there are now thermostat
+  (mode, target, current), number (slider with `mode: slider`, or with `auto` and at most 256 steps, otherwise an input
+  field), select, text, date/time (native picker), timer (countdown), valve and cover, media player, weather, event and
+  timestamp sensors. Special rows: `attribute`, `text`, `buttons`, `button`/`call-service`, `conditional`. `type: x-entity`
+  forces the behaviour of domain `x`. `cast` stays empty, as in the frontend without a Cast-capable browser.
+- **Badges:** `entity` and the old `state-label`, `alert` (colour and pulsing in the alert state), `shortcut`,
+  `entity-filter` (one badge per matching entity, otherwise nothing), and `power-total`, `gas-total` and `water-total` from
+  the rates of the energy sources. All share one capsule (`BadgeCapsule`).
+- **Picture elements:** `conditional` shows its elements depending on the conditions.
+- **Swift 6:** static helper functions in `View` types are isolated to the main actor. Pure calculations are therefore
+  `nonisolated`; otherwise the run-time check fails in tests.
+
+#### ADR-34: Widgets, controls and Shortcuts
+
+- **Model:** the official HA app (`Sources/Extensions/Widgets`, `Sources/Extensions/AppIntents`). Adopted: entity, script,
+  sensor, page, gauge and details widgets; controls for light, switch, fan, cover, script/scene, page, entity and app;
+  Shortcuts for switching, brightness, temperature, cover, lock, running, state, template, action, event, camera image and
+  opening a page. Not adopted: Assist (voice pipeline) and the area, energy, calendar and to-do widgets. Live Activities and
+  location and sensor updates were left out at first and followed with ADR-39 and ADR-40.
+- **One goal, two processes:** the widget target `HausmeisterWidgets` is its own process. App and extension share the App
+  Group `group.<bundle ID>`: the server in its UserDefaults (`HAServerStore`), the credentials with the App Group as the
+  keychain access group (`KeychainStore`). Older entries (standard UserDefaults, default keychain group) are moved on first
+  read, so nobody has to sign in again. Without the entitlement (`swift test`, unsigned builds), everything falls back to
+  the process itself.
+- **Catalogue instead of a live store:** the extension has no WebSocket connection. After every resync and every change to
+  the registries, translations or dashboards, the app writes a catalogue to the App Group (`HAWidgetCatalog`): names, icons,
+  areas, precision, dashboards and state texts, but no states. Selection lists in Shortcuts and widget settings are
+  therefore available immediately and offline. Widgets always fetch values over REST, only for their own entities
+  (`/api/states/<id>`). Offline they show “—”, never an old value.
+- **Updates:** a timeline every 15 minutes, after each action (600 ms delay, like the official app's `ControlRefreshDelay`),
+  and when the app moves to the background or rewrites the catalogue.
+- **Where the code lives:** intents and app entities are in `Shared/`, a synchronised folder that belongs to app and
+  extension. Shortcuts run in the app, widget buttons and controls in the extension, and “open” intents (`openAppWhenRun`)
+  in the app through `DeepLinkRouter`. Widget taps use `hausmeister://` links (`HADeepLink`). The Siri phrases are in
+  `AppShortcuts.xcstrings`.
+- **One type per selection:** light, switch, cover and so on are separate app entities. This way each selection only shows
+  what fits, as in the official app.
+- **Swift 6 with MainActor as the default:** types with `@Parameter` conform through `: nonisolated AppIntent` (not
+  `nonisolated struct`, which the property wrapper doesn't allow). All other intent, entity and provider types are
+  `nonisolated struct`.
+- **Service calls** are built by `IntentActions` (HADashboard, tested). `ToggleResolver` remains the source for toggling.
+
+#### ADR-35: Kiosk mode, app lock, quick actions, Spotlight
+
+- **Device instead of server:** kiosk and app lock apply per device (standard UserDefaults), quick actions per server. The
+  rules (idle time, night 22:00–06:00, lock delay, choice of quick actions, Spotlight entries) are testable in
+  `HACore/AppSupport`.
+- **Kiosk, touches:** a `UIGestureRecognizer` on the window notices touches but never recognises a gesture itself
+  (`cancelsTouchesInView = false`, `.failed` immediately). This way scrolling and sheets count too, without interfering with
+  gestures. A timer checks every 5 s. Returning to the start increments `homeToken`; the dashboard view depends on this ID
+  and is rebuilt (first view, pop-ups closed).
+- **Kiosk, dimming:** a black overlay with a clock instead of `UIScreen.brightness`, so that a crash doesn't leave the wrong
+  brightness behind; the touch that wakes the screen triggers nothing.
+- **Kiosk, full screen:** through `.detailOnly`, a hidden navigation bar, `statusBarHidden` and
+  `persistentSystemOverlays(.hidden)`; the view switcher is part of the content and stays. When kiosk mode is turned on, the
+  app jumps straight to the start dashboard; otherwise you would be stuck in the settings without navigation.
+- **Authentication:** `deviceOwnerAuthentication` (biometrics with the passcode as a fallback). Without a passcode there is
+  nothing to check; unlocking then always succeeds, otherwise you would lock yourself out. Turning on the app lock requires a
+  successful check. Widgets, controls and Shortcuts are deliberately not locked, as in the official app.
+- **Quick actions:** `UIApplicationShortcutItem` through a scene delegate (SwiftUI has no API for this). Running something
+  only works internally through `DeepLinkRouter.pendingRun`, never through the URL scheme, so that no web page or other app
+  can start scripts with a link. The default is the first four dashboards.
+- **Spotlight:** `CSSearchableItem` (works from iOS 17, unlike `IndexedEntity`) with the `hausmeister://` link as its ID,
+  reindexed when the catalogue changes. Results open details instead of running something; a search result shouldn't switch
+  anything. Can be turned off; signing out clears the index.
+
+#### ADR-36: Camera live streams and sidebar
+
+- **Stream selection like `ha-camera-stream`:** `camera/capabilities` provides the stream types. With `hls`,
+  `camera/stream` gets the playlist (token in the URL) for `AVPlayer`. Otherwise, including for WebRTC-only cameras, the app
+  uses the MJPEG proxy `/api/camera_proxy_stream/<id>?token=<access_token>`, which every camera supports. WebRTC itself would
+  need a third-party library.
+- **MJPEG:** Home Assistant announces a different boundary in the header than it writes, and proxied cameras have their own
+  formats. The parser therefore looks for JPEG start markers, uses `Content-Length` from the part header if present, and
+  otherwise the end marker. Only the newest image in each data packet counts; decoding happens off the main actor
+  (`byPreparingForDisplay`).
+- **Lifetime:** streams only run while the view is visible and the app is active. After an interruption, the app tries again
+  with the current token (it changes every 5 minutes); after three failures, the view goes back to still images every 10 s.
+- **Where it is live:** always in the camera details (with full screen), in picture cards only with `camera_view: live`; the
+  default `auto` keeps still images, as in the frontend.
+- **Sidebar:** reimplements `computePanels`/`panelSorter` from `ha-sidebar.ts`. The defaults are `panelOrder` and
+  `hiddenPanels` from `frontend/get_user_data` (key `sidebar`), plus the panels' `show_in_sidebar` and `default_visible`. The
+  default panel stays visible. A customisation in the app replaces both and is stored locally per server, not written back to
+  Home Assistant: the app shouldn't change the web sidebar. Dashboards added later follow Home Assistant's rules. Built-in
+  panels (Overview, Lights, …) now respect `show_in_sidebar` as well.
+
+#### ADR-37: Date selection for history, viewing automations and scenes
+
+- **`HistoryWindow`:** instead of fixed ranges with an end time, there is a time window with a start and an end, which is
+  either a preset (1 h … 30 days) or comes from the date dialog. For a freely chosen period, the app picks the statistics
+  resolution by length (state history under 3 h, then 5 minutes, hour, day, and month from a good year), so that long periods
+  load quickly too. “Earlier”/“Later” move by the window's own length, never past now.
+- **Where:** details (with a new logbook section for the same period), graph details, logbook card (the calendar button opens
+  a logbook with date selection) and the energy period (whole days only, since energy statistics are hourly).
+- **Automations and scripts:** `automation/config` and `script/config`, scenes through
+  `GET /api/config/scene/config/<id>`. All three require admin rights in Home Assistant; the app only requests them for
+  admins. Other users see what is in the state: mode, last run, and for scenes the members from the `entity_id` attribute.
+  Editing is deliberately not offered.
+- **Readable steps:** `HAConfigDescriber` (HACore, testable) phrases the common trigger, condition and action types as
+  sentences with names instead of IDs, and nested blocks (`choose`, `if`, `repeat`, `parallel`, `and`/`or`/`not`) as indented
+  groups. Unknown types show their name; the YAML view (`HAYAML`) always shows the full configuration. The frontend's wording
+  is more refined (`describeTrigger`, `describeAction`); reproducing it would mean copying its translation logic.
+- **Names as in the frontend:** the editor often stores entities in device steps and targets as a registry ID; for admins,
+  the app resolves them through `config/entity_registry/list`. States appear translated as in HA (“Home” instead of `home`),
+  device steps in words with their threshold, deleted devices as “Unknown device”. Checked against 26 real automations and
+  scripts.
+- **YAML:** selectable, with a copy button (clipboard, haptics) and sharing.
+
+#### ADR-38: iPad menu bar, multiple windows, YAML syntax colours
+
+- **Menus:** `HausmeisterCommands` (SwiftUI `Commands`) fills the standard menus and adds “Run”. The commands act on the
+  active window: `MainView` and `DashboardScreen` publish their actions through `focusedSceneValue`; the commands are
+  disabled while signed out.
+- **Shortcuts:** ⌘1–⌘9 select the first nine dashboards of the sidebar (in its order), ⌥⌘1–⌥⌘9 open them in their own window.
+  Each shortcut only appears in one menu.
+- **Windows:** `UIApplicationSupportsMultipleScenes`; a second `WindowGroup(for: DashboardWindow.self)` starts with the
+  requested dashboard. All windows share the session, connection and entities.
+- **YAML colours:** `HAYAMLHighlighter` (HACore, tested) tokenises exactly the YAML that `HAYAML` writes (keys, strings,
+  numbers, keywords, Jinja templates, block strings). The colours are those of Xcode's default light and dark themes. The
+  emitter now indents block strings correctly under their key.
+
+### Live Activities, mobile app and Apple Watch
+
+#### ADR-39: Live Activities with a separate push server
+
+The app updates Live Activities from the WebSocket while it is running. For the time after that there is `PushServer/`, a
+small standalone service (Python, aiohttp, HTTP/2 to APNs), instead of a Home Assistant integration: it needs no restart of
+Home Assistant and can be tested and run independently.
+
+The app registers the APNs token of each activity. Authentication uses the app's Home Assistant access token, which the
+server verifies with Home Assistant, so there is no second secret. The activity's content is the raw state (state, a few
+attributes, last change) and is only turned into text in the widget extension, with the app's translations and icons. This
+way app and server send the same JSON, and the server doesn't need to know translations or icon mappings. A test in the
+server checks that both attribute lists match.
+
+#### ADR-40: Mobile app integration like the official app
+
+Hausmeister registers through `/api/mobile_app/registrations` and then talks to the device's webhook (without an access
+token, with the Nabu Casa cloudhook as a fallback). The protocol, the sensor format and the reading of notifications
+(`HAMobileApp`, `HANotification`) are in HACore and tested with `swift test`; the app only supplies device data
+(`DeviceSensors`, `LocationTracker`) and presentation. Sensor `unique_id`s and states follow the official app, so that
+existing automations keep working. Encryption of the webhook data (`supports_encryption`) isn't used: the connection to your
+own server is TLS or LAN anyway.
+
+Notifications arrive in two ways: “local push” over the WebSocket (with confirmation of receipt, otherwise Home Assistant
+falls back to push) and `push_url` at your own push server, because the official app's relay is tied to its APNs
+certificates. On iOS, actions need registered categories; the notification service extension creates one per set of actions
+before the notification appears.
+
+#### ADR-41: Apple Watch app
+
+- **Independent after setup:** the watch app (`HausmeisterWatch`, watchOS 10+, its own target in the iPhone app bundle under
+  `Watch/`) talks to Home Assistant itself over REST (`HAExtensionSession`, like the widgets). watchOS doesn't allow
+  WebSockets outside of audio apps. States are fetched every 10 s (details: 5 s) for the visible entities while the app is
+  active; offline it shows “—”.
+- **Setup from the iPhone (`WatchSync` ↔ `WatchModel`, WatchConnectivity):** the application context (`HAWatchContext`,
+  HACore, tested) contains the server, credentials and favourites. As with the official app, the watch gets a copy of the
+  refresh token; Home Assistant refresh tokens don't rotate, and both devices refresh independently. The access token is left
+  out, otherwise the context would change every 30 minutes. The watch keeps its own tokens as long as the refresh token stays
+  the same. If the context has no server (signed out), the watch deletes everything.
+- **Catalogue:** names, icons, areas and state texts come from the widget catalogue (`HAWidgetCatalog`), transferred as a
+  file when its hash changes. Failed transfers are repeated.
+- **Requests from the watch:** right after installation, `isWatchAppInstalled` on the iPhone often still reports `false`
+  (permanently in the simulator, if the apps are installed with `simctl`); iOS then refuses context and files. The watch
+  therefore asks through `sendMessage` and gets the context in the reply. If the watch has no catalogue yet, the reply also
+  includes it, LZFSE-compressed, provided it fits into a message (60 KB). The watch asks every time it is opened, so that it
+  also notices a change of server (demo mode); it then deletes the old server's data.
+- **Controls:** a tap switches (same rule as the widgets) or runs; locks only open on the watch through the button in the
+  details. Controls follow the Digital Crown and send 0.6 s after the last turn. `CardFeatureSupport` decides which controls
+  are available, as with the tile features.
+- **Favourites** are selected and ordered per server on the iPhone (Settings → Apple Watch).
+- **Complications (`HausmeisterWatchWidgets`):** the watch app's WidgetKit extension. For this, server, credentials (keychain
+  group), catalogue and favourites have been in the watch's App Group since 1.7; whatever 1.6 had put in standard storage is
+  moved by `HAServerStore`, `KeychainStore` and `WatchModel` on first read. The extension fetches values itself over REST,
+  every 15 minutes and after each action in the app. In the watch face editor, watchOS offers configurable complications as a
+  ready-made selection (`recommendations()`): one per favourite, recalculated when favourites or catalogue change. A tap opens
+  the details through `hausmeister://entity/<id>`.
+- **Switching from complications (watchOS 11+):** circular and rectangular are `Button(intent:)` with
+  `ComplicationActionIntent` (runs in the extension, waits 600 ms for the new state, then WidgetKit reloads). The watch app's
+  tap rule applies; locks only open the details. The favourites widget is an `AccessoryWidgetGroup` with three buttons. Corner
+  and inline remain links. On watchOS 10, all complications are links. In the Smart Stack the buttons switch reliably; on
+  watch faces, depending on the version, watchOS opens the app instead (which is why `widgetURL` stays set).
+- **Controls (watchOS 26):** in the same extension, as a second `WidgetBundle` that a launcher only loads from watchOS 26
+  (like `WidgetLauncher` on the iPhone). “Switch device” is a `ControlWidgetToggle` with a target state
+  (`IntentActions.turn`), “Script or scene” a `ControlWidgetButton`. The selection only offers matching domains, favourites
+  first; locks are left out. These are separate, small types instead of the iPhone controls, whose shared code
+  (`Shared/Intents`) depends on `ControlCenter` from iOS 18 and on types that don't exist on watchOS.
+
+## Subsystems
+
+### Entity list
+
+- **`EntityListQuery` (HACore, testable):** search, filters and sorting. Sorting by area or type creates sections; “No area”
+  always comes last.
+- **Not calculated in `body`:** otherwise every `state_changed` would rebuild the whole list. A `task` recalculates when the
+  query, registry or set of IDs changes, and additionally every 3 s only if the result depends on states (status filter,
+  “Last changed”). The values in the rows stay live.
+- **Status:** “Active” follows the frontend's `stateActive`, without domains that are never “off” (sensors, selects, …).
+- **Details:** `EntityDetailsPage` shows `MoreInfoContent` as a page instead of a sheet.
+
+### Assist and notifications
+
+- **Assist** runs through `assist_pipeline/run` (start and end stage `intent`), or `conversation/process` if there are no
+  pipelines. `HAAssistReply` assembles the events into an answer; `AssistChat` keeps the conversation for the session.
+- **No repeat after a lost connection:** the WebSocket connection resends subscriptions after an interruption. For Assist,
+  that would mean running a command twice. `runOnce` exists for this: the stream ends with an error and is never sent again.
+- **Notifications** come through `persistent_notification/subscribe`. After every connection or reconnection, Home Assistant
+  delivers the complete state (`current`). Dismissing is a service and applies to all users.
+
+### Demo mode
+
+Code: `HACore/Demo`
+
+- `DemoServer` is a Home Assistant inside the process. `URLSessionHTTPTransport` and the WebSocket factory redirect the host
+  `demo.hausmeister.invalid` to it; client, dashboards and cards run on top of it unchanged.
+- States are stored in `demo-state.json` in the App Group, so that widgets and Shortcuts see the same home. They are reset
+  every time the demo starts or ends.
+- `HAServerStore.setDemoActive` switches `load()` to the demo. Your own server and the keychain stay untouched
+  (`loadHome()`); `AppModel.startDemo()`/`endDemo()` switch the session.
+- During the demo, widgets without a selection or with entities from your own home show examples (`DemoExamples`). Your own
+  server's catalogue is kept in `widget-catalog-home.json` in the meantime.
+- The watch runs its own copy of the demo: switching on the watch doesn't change the demo on the iPhone.
+- Names are written as `‹en|de|fr›` in the JSON (`DemoLanguage`).
+
+### SSH shell
+
+Code: `HATerminal`
+
+- **Libraries:** Citadel 0.11.1 (SSH client based on SwiftNIO SSH) and SwiftTerm 1.10.1 (terminal emulator with a UIKit
+  view), both pinned exactly. From 0.12, Citadel gets swift-nio-ssh from a third-party fork; from 1.11, SwiftTerm includes
+  build plugins that need approval in Xcode.
+- **Keys:** Ed25519 (generated in the app or imported), ECDSA P-256/384/521 and RSA (imported; the private values are read
+  from the OpenSSH format by our own code).
+- **RSA with SHA-2:** Citadel only signs RSA as `ssh-rsa` (SHA-1), which OpenSSH has rejected since 8.8.
+  `RSASHA2PrivateKey<Hash>` is therefore our own `NIOSSHPrivateKeyProtocol` key: PKCS #1 v1.5 over SHA-512 or SHA-256 with
+  `_CryptoExtras`, algorithm `rsa-sha2-512` or `rsa-sha2-256` (RFC 8332). Citadel offers a custom authentication method only
+  once per connection; if the server rejects SHA-512 (Dropbear, for example), `SSHShellSession` reconnects and tries SHA-256.
+- **RSA key blob:** swift-nio-ssh also writes a custom key's prefix into the key blob, where it must be `ssh-rsa`.
+  `RSASHA2PublicKey.write(to:)` overwrites the prefix that was just written and returns the corrected length. A test compares
+  the blob with the public key from the key file; check this again when updating swift-nio-ssh.
+- **Passphrases:** Citadel only accepts fewer than 18 bcrypt rounds, but current `ssh-keygen` versions write more.
+  `SSHKeyDecryption` therefore decrypts keys itself (bcrypt_pbkdf from the `CBcryptPBKDF` target, AES-CTR/CBC through
+  CommonCrypto) and gives Citadel an unencrypted key; the passphrase stays in the keychain.
+- **Host keys:** trust on first use. `SSHShellSession` asks the user about unknown and changed keys by fingerprint (SHA256,
+  like OpenSSH); confirmed ones are stored in `SSHKnownHosts`.
+- **Lifetime:** `TerminalController` belongs to the server session in `AppModel`, so that the connection and scrollback
+  survive leaving the screen. Input and output go through a single AsyncStream, so that key presses arrive in order.
+
+### iCloud sync
+
+Code: `HACore/Cloud`
+
+- **Two stores:** iCloud Keychain (`kSecAttrSynchronizable`) is end-to-end encrypted even without Advanced Data Protection.
+  It holds tokens, SSH secrets and everything that describes the home (addresses, host keys, dashboards).
+  `NSUbiquitousKeyValueStore` isn't, and Apple advises against personal data there; it only gets appearance and sorting.
+- **Copy instead of move:** the device-bound entries (`KeychainStore`, `ThisDeviceOnly`) remain, and widgets and background
+  tasks still read only those. The iCloud copy has its own service and can only be read while the device is unlocked.
+- **Three-way comparison (`CloudSyncEngine`):** device, iCloud and the last common state. Deleting writes a tombstone; a
+  missing entry never deletes anything. After a reinstall or restore, the marker no longer matches, and the common state is
+  discarded. For settings, iCloud wins; for the sign-in and SSH secrets, the user decides.
+- **Sign-in:** the refresh token is shared without the access token (as with the watch). A rejected token doesn't delete the
+  copy in iCloud (the rejection may come from a different server in the same address range). Signing out asks whether only
+  this device or all devices are meant; the token is only revoked in the latter case.
+- **One home, several IDs:** the same external address counts as the same server, local addresses don't.
+
+## Xcode project
+
+The project uses the `project.xcproj` format of Xcode 27. Some of it isn't documented and was found by trial and error.
+
+### Local package
+
 ```
 "packages": [ { "kind": "local", "path": "Packages/HausmeisterKit" } ],
 target: "dependencies": [ { "kind": "package", "product-name": "HACore" } ],
         "package-product-members": [ { "build-phase": { "build-phase": "frameworks" }, "product-name": "HACore" } ]
 ```
-`xcprojformatter` verwirft unbekannte Schlüssel ohne Fehlermeldung.
 
-Eine xcconfig als Basis einer Konfiguration heißt im neuen Format `specialized-configurations` und die
-Datei muss im Gruppenbaum stehen. Das Widget-Target ist ebenfalls mit `xcrun xcodeproj` angelegt (`target add … --product-type
-app-extension`, `group add --filesystem-path`, `group include`, `pkg link`, `target phase add-copy
---destination plugins` und `group include HausmeisterWidgets.appex --group Products --phase 4`). Achtung bei
-`setting set-multi`: Nach `--` gilt alles als Wert, auch `--target`. Am einfachsten setzt man das mit dem mitgelieferten Werkzeug
-`xcrun xcodeproj` (`group add`, `group add-file`, `config set … --target Hausmeister`):
+`xcprojformatter` drops unknown keys without an error message.
+
+### Signing configuration
+
+In the new format, an xcconfig as the base of a configuration is called `specialized-configurations`, and the file must be
+in the group tree:
+
 ```
 "specialized-configurations": [ { "name": "Debug", "file": "Config/Signing.xcconfig" }, … ]
 ```
-Target-Einstellungen gehen der xcconfig vor. Deshalb stehen `DEVELOPMENT_TEAM` und
-`PRODUCT_BUNDLE_IDENTIFIER` nicht im Target, sondern in `Config/Signing.xcconfig`. Die bindet mit
-`#include?` die ignorierte `Signing.local.xcconfig` ein; fehlt sie, baut das Projekt ohne Team.
+
+The easiest way to set this is the bundled tool `xcrun xcodeproj` (`group add`, `group add-file`,
+`config set … --target Hausmeister`).
+
+Target settings take precedence over the xcconfig. `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER` are therefore not in
+the target but in `Config/Signing.xcconfig`, which includes the git-ignored `Signing.local.xcconfig` with `#include?`. If
+that file is missing, the project builds without a team.
+
+### Adding targets
+
+The widget target was also created with `xcrun xcodeproj`: `target add … --product-type app-extension`,
+`group add --filesystem-path`, `group include`, `pkg link`, `target phase add-copy --destination plugins` and
+`group include HausmeisterWidgets.appex --group Products --phase 4`. Be careful with `setting set-multi`: everything after
+`--` counts as a value, including `--target`.
 
 ## Tests
 
-`cd Packages/HausmeisterKit && swift test`: 57 Tests (Parser, Stable IDs, Diff, Repository/Sync, WebSocket
-inkl. Reconnect/Replay, Auth/Refresh, REST, Entity Store).
-
-**ADR-19 – Start-Dashboard und Offline-Start.**
-- **Reihenfolge beim Start:** Auswahl in der App (pro Server, Einstellungen oder langes Drücken in der
-  Seitenleiste), sonst das Standard-Panel aus Home Assistant (`frontend/get_user_data`, danach
-  `frontend/get_system_data`, jeweils Key `core`, Feld `default_panel`, wie `getDefaultPanelUrlPath`), sonst
-  `lovelace`, sonst das erste Dashboard. Gelöschte oder nicht native Panels (z. B. HAs neues `home`) werden
-  übersprungen.
-- **Gespeicherte Liste:** Die Dashboard-Liste (Panels, Dashboard-Liste und Standard-Panel) wird neben den
-  Konfigurationen gespeichert. Ohne Verbindung startet die App sofort mit Seitenleiste und Start-Dashboard aus
-  dem Cache und markiert es als „Offline-Kopie“. Ein Dashboard wird nur dann abgewählt, wenn die Liste vom
-  Server bestätigt ist.
-- **Keine Zustände im Cache:** Entitätszustände werden bewusst nicht gespeichert, Home Assistant bleibt die
-  einzige Quelle. Offline zeigen Karten deshalb „—“.
-
-**ADR-20 – Große Dashboards.** Section-Raster werden in Bänder zerlegt, also Reihen, die keine Section
-überspannt (`GridAutoPlacement.bands`). Jedes Band ist ein eigenes Raster in einem `LazyVStack`, die Anordnung
-bleibt identisch mit dem CSS-Grid. Masonry-Spalten sind ebenfalls lazy. Gebaut wird nur, was sichtbar ist;
-Entity-Updates treffen weiterhin nur die betroffene Karte (ADR zur Entity-Synchronisierung).
-
-**ADR-21 – Liquid Glass, Akzentfarbe, Versionsprüfung.**
-- **Liquid Glass (iOS 26+):** Glas nur auf der Navigations- und Bedienebene, wie in den Human Interface
-  Guidelines verlangt: Ansichtsumschalter, Verbindungs- und Fehler-Kapseln, „Offline-Kopie“. Karten sind
-  Inhalt und bleiben ohne Glas, also kein Glas auf Glas. Navigationsleisten, Seitenleiste und Sheets bekommen
-  das Systemglas automatisch. `Glass.swift` kapselt `glassEffect`/`GlassEffectContainer` mit Fallback auf
-  Materialien für iOS 17–25. Das einzige auffällige Element ist der Ansichtsumschalter: Die ausgewählte Ansicht
-  ist in der Akzentfarbe getönt, mit automatisch schwarzer oder weißer Schrift.
-- **Akzentfarbe:** Drei Quellen. „Home Assistant“ ist der Standard: `--primary-color` des Themes, ohne Theme
-  HAs eigenes `#009ac7`, View-Themes färben ihre View. „System“ ist iOS-Blau. „Eigene“ bietet die
-  Systemfarben, die sich an Dunkelmodus und erhöhten Kontrast anpassen, plus einen Farbwähler. Die Farbe
-  wirkt als App-Tint und über `\.accentOverride` in den Dashboards. Zustandsfarben von Geräten bleiben
-  unberührt.
-- **Versionsprüfung:**
-  - **Quellen:** Zuerst `update.home_assistant_core_update`, falls vorhanden (Supervisor-Installationen).
-    Sonst das Manifest, das HAs `version`-Integration auch nutzt: `version.home-assistant.io/stable.json`,
-    `homeassistant.default`, anonym abgerufen.
-  - **Vergleich:** Nach PEP 440 für HA-Versionen, also dev < beta < Release.
-
-**ADR-38 – iPad-Menüleiste, mehrere Fenster, YAML-Syntaxfarben.**
-- **Menüs:** `HausmeisterCommands` (SwiftUI `Commands`) füllt die Standardmenüs und ergänzt „Ausführen“.
-  Die Befehle wirken auf das aktive Fenster: `MainView` und `DashboardScreen` veröffentlichen ihre Aktionen
-  per `focusedSceneValue`; ohne Anmeldung sind die Befehle deaktiviert.
-- **Kürzel:** ⌘1–⌘9 wählen die ersten neun Dashboards der Seitenleiste (in deren Reihenfolge), ⌥⌘1–⌥⌘9
-  öffnen sie in einem eigenen Fenster. Jedes Kürzel kommt nur in einem Menü vor.
-- **Fenster:** `UIApplicationSupportsMultipleScenes`; eine zweite `WindowGroup(for: DashboardWindow.self)`
-  startet mit dem gewünschten Dashboard. Alle Fenster teilen sich Sitzung, Verbindung und Entitäten.
-- **YAML-Farben:** `HAYAMLHighlighter` (HACore, getestet) zerlegt genau das YAML, das `HAYAML` schreibt
-  (Schlüssel, Strings, Zahlen, Schlüsselwörter, Jinja-Vorlagen, Block-Strings). Die Farben sind die des
-  Xcode-Standard-Themes hell/dunkel. Block-Strings rückt der Emitter jetzt korrekt unter ihrem Schlüssel ein.
-
-**ADR – Live-Aktivitäten mit eigenem Push-Server.** Die App aktualisiert Live-Aktivitäten aus dem
-WebSocket, solange sie läuft. Für die Zeit danach gibt es `PushServer/`, einen kleinen eigenständigen
-Dienst (Python, aiohttp, HTTP/2 zu APNs), statt einer Home-Assistant-Integration: er braucht keinen
-Neustart von Home Assistant und lässt sich unabhängig testen und betreiben. Die App registriert pro
-Aktivität deren APNs-Token; authentifiziert wird mit dem Home-Assistant-Zugriffstoken der App, das der
-Server bei Home Assistant prüft, sodass es kein zweites Geheimnis gibt. Der Inhalt der Aktivität ist der
-Roh-Zustand (Zustand, wenige Attribute, letzte Änderung) und wird erst in der Widget-Erweiterung mit
-Übersetzungen und Symbolen der App formuliert. So senden App und Server dasselbe JSON, und der Server muss
-weder Übersetzungen noch Symbol-Zuordnungen kennen. Ein Test im Server prüft, dass beide Attributlisten
-übereinstimmen.
-
-**ADR – Mobile-App-Integration wie die offizielle App.** Hausmeister registriert sich über
-`/api/mobile_app/registrations` und spricht danach über den Webhook des Geräts (ohne Zugriffstoken, mit
-Nabu-Casa-Cloudhook als Ausweichweg). Protokoll, Sensor-Format und das Lesen von Benachrichtigungen
-(`HAMobileApp`, `HANotification`) liegen in HACore und sind per `swift test` geprüft; die App liefert nur
-Gerätedaten (`DeviceSensors`, `LocationTracker`) und die Darstellung. Sensor-`unique_id`s und Zustände
-folgen der offiziellen App, damit bestehende Automationen weiterlaufen. Verschlüsselung der Webhook-Daten
-(`supports_encryption`) wird nicht genutzt: die Verbindung zum eigenen Server ist ohnehin TLS oder LAN.
-Benachrichtigungen kommen über zwei Wege: „local push“ über den WebSocket (mit Empfangsbestätigung, sonst
-weicht Home Assistant auf Push aus) und `push_url` beim eigenen Push-Server, weil das Relay der offiziellen
-App an deren APNs-Zertifikate gebunden ist. Aktionen brauchen unter iOS registrierte Kategorien; die
-Notification-Service-Erweiterung legt pro Aktionssatz eine an, bevor die Mitteilung erscheint.
-
-**ADR – Apple-Watch-App.**
-- **Eigenständig nach der Einrichtung:** Die Watch-App (`HausmeisterWatch`, watchOS 10+, eigenes Target im
-  iPhone-App-Bundle unter `Watch/`) spricht selbst per REST mit Home Assistant (`HAExtensionSession`, wie die
-  Widgets). WebSockets sind unter watchOS außerhalb von Audio-Apps nicht erlaubt. Zustände werden alle 10 s
-  (Details: 5 s) für die sichtbaren Entitäten geholt, solange die App aktiv ist; offline zeigt sie „—“.
-- **Einrichtung vom iPhone (`WatchSync` ↔ `WatchModel`, WatchConnectivity):** Der Application Context
-  (`HAWatchContext`, HACore, getestet) enthält Server, Zugangsdaten und Favoriten. Wie bei der offiziellen App
-  bekommt die Watch eine Kopie des Refresh-Tokens; Home-Assistant-Refresh-Tokens rotieren nicht, beide Geräte
-  erneuern unabhängig. Das Access-Token wird weggelassen, sonst änderte sich der Kontext alle 30 Minuten. Die
-  Watch behält ihre eigenen Tokens, solange das Refresh-Token gleich bleibt. Ohne Server im Kontext
-  (Abmelden) löscht die Watch alles.
-- **Katalog:** Namen, Symbole, Bereiche und Zustandstexte kommen aus dem Widget-Katalog (`HAWidgetCatalog`),
-  als Datei übertragen, wenn sich sein Hash ändert. Fehlgeschlagene Übertragungen werden wiederholt.
-- **Rückfrage der Watch:** Direkt nach der Installation meldet `isWatchAppInstalled` auf dem iPhone oft noch
-  `false` (im Simulator dauerhaft, wenn die Apps mit `simctl` installiert werden); dann verweigert iOS Kontext
-  und Dateien. Die Watch fragt deshalb per `sendMessage` nach und bekommt den Kontext in der Antwort, ohne
-  Katalog zusätzlich LZFSE-komprimiert, sofern er in eine Nachricht passt (60 KB). Sie fragt bei jedem Öffnen,
-  damit sie auch einen Serverwechsel (Demo-Modus) bemerkt; Daten des alten Servers löscht sie dann.
-- **Bedienung:** Tippen schaltet (Regel der Widgets) oder führt aus; Schlösser öffnen auf der Uhr nur über
-  den Knopf in den Details. Regler folgen der Digital Crown und senden 0,6 s nach der letzten Drehung. Welche
-  Regler es gibt, entscheidet `CardFeatureSupport` wie bei den Tile-Features.
-- **Favoriten** werden auf dem iPhone pro Server gewählt und sortiert (Einstellungen → Apple Watch).
-- **Komplikationen (`HausmeisterWatchWidgets`):** WidgetKit-Erweiterung der Watch-App. Server, Zugangsdaten
-  (Keychain-Gruppe), Katalog und Favoriten liegen dafür ab 1.7 in der App Group der Watch; was 1.6 im
-  Standardspeicher abgelegt hatte, verschieben `HAServerStore`, `KeychainStore` und `WatchModel` beim ersten
-  Lesen. Werte holt die Erweiterung selbst per REST, alle 15 Minuten und nach jeder Aktion in der App.
-  watchOS bietet konfigurierbare Komplikationen im Zifferblatt-Editor als fertige Auswahl an
-  (`recommendations()`): eine je Favorit, neu berechnet, wenn sich Favoriten oder Katalog ändern. Tippen
-  öffnet über `hausmeister://entity/<id>` die Details.
-- **Schalten aus Komplikationen (watchOS 11+):** Rund und rechteckig sind `Button(intent:)` mit
-  `ComplicationActionIntent` (läuft in der Erweiterung, wartet 600 ms auf den neuen Zustand, danach lädt
-  WidgetKit neu). Es gilt die Tipp-Regel der Watch-App, Schlösser öffnen nur die Details. Das
-  Favoriten-Widget ist eine `AccessoryWidgetGroup` mit drei Knöpfen. Ecke und Zeile bleiben Links. Unter
-  watchOS 10 sind alle Komplikationen Links. Im Smart Stack schalten die Knöpfe zuverlässig; auf
-  Zifferblättern öffnet watchOS je nach Version stattdessen die App (`widgetURL` bleibt deshalb gesetzt).
-- **Steuerelemente (watchOS 26):** In derselben Erweiterung, als zweites `WidgetBundle`, das ein Starter
-  nur ab watchOS 26 lädt (wie `WidgetLauncher` auf dem iPhone). „Gerät schalten“ ist ein
-  `ControlWidgetToggle` mit Zielzustand (`IntentActions.turn`), „Skript oder Szene“ ein `ControlWidgetButton`.
-  Die Auswahl bieten nur passende Domains an, Favoriten zuerst; Schlösser fehlen wie überall auf der Uhr.
-  Eigene, kleine Typen statt der iPhone-Steuerelemente: Deren gemeinsamer Code (`Shared/Intents`) hängt an
-  `ControlCenter` ab iOS 18 und an Typen, die es unter watchOS nicht gibt.
+`cd Packages/HausmeisterKit && swift test` covers the package, including the parser, stable IDs, repository and sync,
+strategies, layout engine, WebSocket (with reconnect and replay), authentication, REST, entity store, demo server and SSH
+keys. The push server has [its own tests](../PushServer/README.md#tests).

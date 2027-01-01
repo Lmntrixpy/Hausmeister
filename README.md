@@ -1,164 +1,75 @@
+<div align="center">
+
+<img src="Hausmeister/Assets.xcassets/WelcomeIcon.imageset/WelcomeIcon-light.png" width="128" alt="Hausmeister app icon">
+
 # Hausmeister
 
-Eine native iOS- und iPadOS-App für [Home Assistant](https://www.home-assistant.io), die deine vorhandenen
-Lovelace-Dashboards live lädt und mit SwiftUI darstellt. Sie ist kein Web-Wrapper: Layout, Reihenfolge und
-Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sind native iOS-Komponenten.
+**Your Home Assistant dashboards as a real iOS app.**
 
-> Inoffizielles Community-Projekt, nicht mit Home Assistant oder Nabu Casa verbunden.
+![Platforms: iOS and iPadOS 17+, watchOS 10+](https://img.shields.io/badge/platforms-iOS%2017%2B%20%7C%20iPadOS%2017%2B%20%7C%20watchOS%2010%2B-blue)
+![Swift 6](https://img.shields.io/badge/Swift-6-orange)
+[![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
 
-## Funktionen
+</div>
 
-- **Dashboards automatisch:** Alle Dashboards und Ansichten werden aus Home Assistant geladen. Änderungen im
-  Dashboard-Editor erscheinen sofort, ohne Neustart und ohne Flackern.
-- **Layouts wie im Frontend:** Sections (12-Spalten-Raster mit `grid_options`, `column_span`, dichter
-  Anordnung), Masonry, Panel und Sidebar. Dazu Sichtbarkeitsbedingungen, Badges, Header und Hintergründe.
-- **Native Karten:**
-  - **Standard:** Tile, Button, Entities, Entity, Grid, Horizontal und Vertical Stack, Heading, Markdown
-    (mit Templates), Sensor, Gauge, Thermostat, Wettervorhersage, Kalender, Uhr, Picture, Picture-Entity,
-    iframe, Glance, Light, Humidifier, History-Graph, Statistics-Graph, Statistic, Media Control, Alarm Panel,
-    Area, Picture Glance, Picture Elements, Map, Logbook, To-do-Liste (auch Shopping List), Plant Status,
-    Date, Toggle Group, Distribution, Alert, Updates, Shortcut, Conditional und Entity Filter.
-  - **Energie:** Alle Energie-Karten (Verteilung, Quellen-Tabelle, Verbrauchs-, Solar-, Gas-, Wasser- und
-    Geräte-Graphen, Sankey-Diagramme, Gauges, Netzbilanz, Zeitraumauswahl mit Vergleich) und das
-    Energie-Panel aus Home Assistant mit den Ansichten Übersicht, Strom, Gas, Wasser und Jetzt.
-  - **Home-Summary:** Zusammenfassungen für Beleuchtung, Raumklima, Sicherheit, Medien, Wartung,
-    Energie, Personen und Alarme, mit denselben Regeln und Texten wie in Home Assistant.
-  - **Admin-Karten:** Reparaturen und entdeckte Geräte, nur für Administratoren, mit nativer Liste
-    (auch ignorierte Reparaturen). Dieselben Listen stehen Admins in den Einstellungen unter „Verwaltung“.
-    Beheben und Hinzufügen öffnen die Assistenten in Home Assistant.
-  - **Timer-Liste:** Timer eines `timer_list` anlegen, pausieren, verlängern und abbrechen, live über
-    `timer_list/item/subscribe`.
-  - **Beliebte Custom Cards nativ:** Mushroom, Bubble Card, Firemote und der Bambu-Lab-Druckstatus.
-- **Echte Steuerung:** Schalten, Dimmen, Farben, Temperatur, Medien, Szenen, Skripte und Automationen,
-  jeweils über die passenden Home-Assistant-Dienste. Den neuen Zustand liefert Home Assistant, die App
-  simuliert nichts.
-- **Automationen, Szenen und Skripte:** Eigene Listen in der Seitenleiste, nach Bereich gruppiert und
-  durchsuchbar, mit „Zuletzt ausgeführt“. Nur Ausführen, kein Erstellen oder Bearbeiten: Automationen
-  führen ihre Aktionen aus (ohne Bedingungen, wie „Aktionen ausführen“ in HA), Szenen werden aktiviert,
-  laufende Skripte lassen sich stoppen. Skripte mit Pflichtfeldern bleiben gesperrt.
-- **Detailansicht:** Ein Tipp auf eine Karte öffnet wie in Home Assistant die Details der Entität mit
-  Verlauf (1 Std. bis 30 Tage, Statistiken mit Min/Max-Band für Sensoren mit `state_class`, Werte beim
-  Berühren des Graphen). Verlaufs- und Statistik-Graphen öffnen eine große Ansicht aller ihrer Entitäten.
-  Texte, Datum und Uhrzeit (`text`, `input_text`, `date`, `time`, `datetime`, `input_datetime`) lassen sich dort
-  direkt ändern.
-- **Benachrichtigungen aus Home Assistant:** Die dauerhaften Benachrichtigungen als Liste in der Seitenleiste und,
-  solange welche da sind, über die Glocke im Dashboard. Einzeln oder alle verwerfen.
-- **Assist:** Chat mit den Assistenten aus Home Assistant, per Text. Antworten erscheinen, während sie entstehen;
-  die Karten-Aktion `assist` öffnet den Chat.
-- **Live-Updates:** `state_changed` aktualisiert nur die betroffene Karte. Die Verbindung wird nach
-  Unterbrechungen automatisch wiederhergestellt.
-- **Andere Custom Cards:** Laufen in einer isolierten WebView mit der offiziellen Frontend-Runtime und dem
-  echten `hass`-Objekt.
-- **Themes und Darstellung:**
-  - **Themes:** Die Home-Assistant-Themes werden übernommen, auch pro Ansicht.
-  - **Hell/Dunkel:** Folgt dem System oder wird in der App festgelegt.
-  - **Akzentfarbe:** Aus dem Theme, die iOS-Systemfarbe oder eine eigene.
-  - **Liquid Glass:** Ab iOS 26 in Navigation und Bedienelementen.
-- **Start-Dashboard:** Standardmäßig das in Home Assistant eingestellte Dashboard, in der App
-  überschreibbar.
-- **Offline-Start:** Dashboard-Liste und Konfigurationen werden zwischengespeichert. Zustände werden
-  bewusst nicht gespeichert.
-- **Versionsprüfung:** Die App zeigt in den Einstellungen, ob deine Home-Assistant-Version aktuell ist.
-- **iPhone und iPad:** Seitenleiste, mehrspaltige Layouts und dynamische Schriftgrößen.
-- **Sprachen:** Deutsch, Englisch und Französisch, nach der Systemsprache. Texte aus Home Assistant
-  (Zustände, Reparaturen) kommen in derselben Sprache vom Server.
-- **Willkommensbildschirm:** Beim ersten Start vor der Einrichtung.
-- **Demo-Modus:** Ein simuliertes Zuhause mit Dashboards, Geräten und Entitäten, komplett auf dem Gerät und ohne
-  Server. Start über den Willkommensbildschirm, die Einrichtung oder Einstellungen → „Demo-Modus starten“. Der
-  eigene Server bleibt dabei angemeldet; „Demo beenden“ führt zu ihm zurück.
-- **Widgets (Home- und Sperrbildschirm):**
-  - **Entitäten:** Zustände; Tippen schaltet Geräte und führt Skripte und Szenen aus.
-  - **Skripte und Szenen:** Knöpfe zum Ausführen.
-  - **Sensoren:** Messwerte in großer Schrift.
-  - **Dashboards:** Springt direkt in ein Dashboard.
-  - **Sperrbildschirm:** „Anzeige“ (Ring zwischen Minimum und Maximum) und „Details“ (bis zu drei Zustände).
-- **Apple Watch:** Eigene App (watchOS 10+), die Server und Anmeldung vom iPhone übernimmt und danach
-  selbst mit Home Assistant spricht, auch ohne iPhone in der Nähe:
-  - **Favoriten:** Auswahl und Reihenfolge auf dem iPhone (Einstellungen → Dieses Gerät → Apple Watch).
-  - **Bedienen:** Tippen schaltet Geräte und führt Skripte und Szenen aus, Wischen öffnet die Details.
-  - **Details:** Helligkeit, Geschwindigkeit, Position, Lautstärke und Zieltemperatur mit der Digital Crown,
-    Heizmodi, Abdeckungen, Schlösser und Mediensteuerung.
-  - **Durchsuchen:** Szenen und Skripte, Bereiche und Suche über alle Entitäten.
-  - **Komplikationen:** Zustand einer Entität (rund, Ecke, Zeile, rechteckig; die Watch-Favoriten stehen im
-    Zifferblatt-Editor zur Auswahl), die ersten drei Favoriten im Smart Stack und ein Symbol zum Öffnen der App.
-    Ab watchOS 11 schalten die runde und die rechteckige Komplikation sowie die Favoriten per Tippen.
-  - **Steuerelemente (watchOS 26):** Für Kontrollzentrum, Smart Stack und Aktionstaste: Gerät schalten
-    (Licht, Schalter, Ventilator, Abdeckung) sowie Skript oder Szene ausführen.
-- **Steuerelemente (iOS 18):** Für Kontrollzentrum, Sperrbildschirm und Aktionstaste: Licht, Schalter,
-  Ventilator, Abdeckung, Skript oder Szene, Dashboard, Entität, App öffnen.
-- **Home-Assistant-App (Mobile App):** Wie die offizielle App registriert sich Hausmeister als Gerät in Home
-  Assistant (Einstellungen → Dieses Gerät → Home-Assistant-App):
-  - **Sensoren:** Batteriestand und -zustand, Speicher, Verbindungsart, SSID/BSSID, letzter
-    Aktualisierungsauslöser, auf Wunsch Ort (Adresse), Aktivität, Schritte, Strecke und Stockwerke. Gleiche
-    `unique_id`s und Zustände wie die offizielle App, damit vorhandene Automationen passen.
-  - **Standort:** Gerätetracker über deutliche Ortswechsel und die Zonen aus Home Assistant (Betreten und
-    Verlassen), auch im Hintergrund.
-  - **Benachrichtigungen:** `notify.mobile_app_<gerät>` mit Titel, Untertitel, Ton, Badge, Gruppen, `tag`,
-    Unterbrechungsstufe, Bildern/Videos/Kamerabildern, Aktionen (auch Texteingabe, Ereignis
-    `mobile_app_notification_action`) und Links (`url`, `entityId:`). Befehle `clear_notification`,
-    `request_location_update`, `command_update_sensors`, `update_widgets`. Lokal über die WebSocket-Verbindung,
-    bei geschlossener App über den [Push-Server](PushServer/README.md).
-- **Live-Aktivitäten:** Jede Entität lässt sich aus ihren Details als Live-Aktivität auf Sperrbildschirm und
-  Dynamic Island legen: Zustand, Fortschritt (Prozent, Position) und Countdown für Timer und
-  Zeitstempel-Sensoren, mit Knöpfen zum Schalten/Ausführen und Aktualisieren. Auch per Kurzbefehl startbar.
-  Mit dem optionalen [Push-Server](PushServer/README.md) bleiben sie auch bei geschlossener App aktuell.
-- **Kurzbefehle und Siri:**
-  - **Aktionen:** Gerät schalten, Helligkeit, Temperatur, Abdeckung, Schloss, Skript/Szene/Automation
-    ausführen, Zustand abfragen, Template rendern, beliebige Aktion mit JSON-Daten, Ereignis auslösen,
-    Kamerabild abrufen, Dashboard oder Entität öffnen, Live-Aktivität starten oder beenden.
-  - **Siri:** Phrasen wie „Führe Gute Nacht mit Hausmeister aus“, auf Deutsch, Englisch und Französisch.
-- **Verlauf mit Datumsauswahl:** In den Details, der Graph-Detailansicht, der Logbuch-Karte und der
-  Energie-Zeitraumauswahl lässt sich ein Tag (auch nur ein Zeitfenster daran) oder ein Zeitraum mit Start
-  und Ende wählen. Die Details zeigen dazu das Logbuch des gewählten Zeitraums.
-- **Automationen, Szenen und Skripte ansehen:** Auslöser, Bedingungen und Aktionen in lesbaren Schritten
-  und als YAML, Szenen mit ihren Entitäten und Zielzuständen. Nur ansehen, nicht bearbeiten; die
-  vollständige Konfiguration liefert Home Assistant nur an Administratoren.
-- **Entitäten durchsuchen, sortieren und filtern:** nach Name, Entitäts-ID, Bereich, Typ oder letzter Änderung;
-  Filter für Status, Typ, Bereich, Gerät, Integration und Hauptentitäten. Ein Tippen öffnet dieselben Details wie im
-  Dashboard: Steuerung, Verlauf, Logbuch und Attribute.
-- **Kamera-Livestreams:** HLS im nativen Player, sonst der MJPEG-Stream von Home Assistant. Live in den
-  Kamera-Details (mit Vollbild) und in Bildkarten mit `camera_view: live`.
-- **Seitenleiste anpassen:** Dashboards ausblenden und neu anordnen. Standard sind Reihenfolge und
-  ausgeblendete Dashboards aus dem Home-Assistant-Profil; Änderungen gelten nur in der App.
-- **Kiosk-Modus für Wand-Tablets:** Bildschirm bleibt an, Vollbild ohne Seitenleiste, eigenes Kiosk-Dashboard,
-  nach einer Weile ohne Berührung zurück dorthin, optional abgedunkelt mit Uhr (auch nur nachts). Nach einer
-  Berührung erscheint oben rechts kurz ein Knopf: Dashboard wechseln oder Kiosk-Modus beenden (auf Wunsch mit
-  Face ID).
-- **App-Sperre:** Face ID, Touch ID oder Gerätecode beim Öffnen, sofort oder nach einer Wartezeit. Im
-  App-Umschalter ist der Inhalt verdeckt.
-- **Schnellaktionen:** Langes Drücken auf das App-Symbol öffnet bis zu vier Dashboards oder führt Skripte und
-  Szenen aus; in den Einstellungen wählbar.
-- **Spotlight:** Entitäten und Dashboards in der Systemsuche; ein Treffer öffnet Details oder Dashboard.
-- **Über die App:** Version, Link zum Quellcode und zu den Issues, Datenschutzerklärung (offline lesbar).
-- **iPad-Menüleiste und Tastenkürzel:** Ablage (neues Fenster ⌘N, neu laden ⌘R, Einstellungen ⌘,),
-  Bearbeiten (Entitäten durchsuchen ⌘F), Darstellung (Dashboards ⌘1–⌘9, Ansichten ⌘[ / ⌘], Seitenleiste,
-  Erscheinungsbild, Kiosk-Modus ⇧⌘K), Fenster (Dashboard in eigenem Fenster ⌥⌘1–⌥⌘9), Ausführen
-  (Automationen ⇧⌘A, Szenen ⇧⌘S, Skripte ⇧⌘X, Entitäten ⇧⌘E, Shell ⇧⌘T) und Hilfe. Mehrere Fenster nebeneinander.
-- **SSH-Shell:** Terminal zum Server, etwa zum Add-on „Terminal & SSH“ (Seitenleiste → Shell, ⇧⌘T).
-  Anmeldung mit Passwort oder ohne Passwort per Schlüssel: Ed25519-Schlüssel in der App erzeugen und den
-  öffentlichen Schlüssel kopieren, oder Ed25519-, ECDSA- und RSA-Schlüssel im OpenSSH-Format importieren (auch mit
-  Passphrase; RSA meldet sich mit `rsa-sha2-512` an, bei älteren Servern mit `rsa-sha2-256`). Geheimnisse liegen im Schlüsselbund, Hostschlüssel werden beim ersten Verbinden bestätigt und
-  danach geprüft. Eine Tastenleiste über der Tastatur ergänzt Ctrl und Alt (für die nächste Taste), Esc, Tab,
-  Pfeile, Pos1/Ende, Bild auf/ab, Entf, F1–F12, häufige Sonderzeichen und Einfügen. Neun Farbthemes
-  (Dunkel, Hell, Solarized, Dracula, Nord, Gruvbox, One Dark, Retro) oder automatisch, Schriftgröße wählbar.
-- **iCloud-Abgleich (freiwillig):** Einstellungen, Anmeldung und SSH-Schlüssel einzeln einschaltbar (Einstellungen →
-  iCloud). Token, Schlüssel und alles über dein Zuhause liegen Ende-zu-Ende verschlüsselt im iCloud-Schlüsselbund,
-  nur Darstellung und Sortierung im normalen iCloud-Speicher. Ein neues Gerät bietet dein Zuhause beim Verbinden an.
-- **YAML mit Syntaxfarben:** wie im Xcode-Editor (Standard-Theme hell und dunkel), mit Zeilennummern.
+Hausmeister is a native client for [Home Assistant](https://www.home-assistant.io) on iPhone, iPad and Apple Watch.
+It loads your existing Lovelace dashboards live and renders them in SwiftUI. Layout, order and card sizes come from
+your dashboard configuration; the controls are native iOS components, not a wrapped web page.
 
-## Voraussetzungen
+> [!NOTE]
+> Hausmeister is an unofficial community project. It is not affiliated with Home Assistant, the Open Home Foundation
+> or Nabu Casa.
+
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Getting started](#getting-started)
+- [Running on a real device](#running-on-a-real-device)
+- [Push server](#push-server)
+- [Tests](#tests)
+- [Project structure](#project-structure)
+- [Known limitations](#known-limitations)
+- [Contributing](#contributing)
+- [Privacy](#privacy)
+- [License](#license)
+
+## Features
+
+- **Your dashboards, live.** All dashboards and views are loaded from Home Assistant. Edits in the dashboard editor
+  appear immediately, and only the cards whose state changed are redrawn.
+- **Layouts like the frontend's.** Sections, masonry, panel and sidebar views, with visibility conditions, badges,
+  headers, backgrounds and themes.
+- **Native cards.** The standard Home Assistant cards, all energy cards and all tile features, plus Mushroom, Bubble
+  Card, Firemote and the Bambu Lab print status. Other custom cards run in an isolated web view.
+- **Details and history.** Controls, history graphs, statistics and logbook for your entities, for any time range.
+- **Automations, scenes and scripts.** Browse, run and inspect them, as readable steps or as YAML.
+- **Assist and notifications.** Text chat with your Home Assistant assistants, and persistent notifications in the app.
+- **Apple Watch app.** Talks to your server on its own, with favourites, Digital Crown controls, complications and
+  watchOS 26 controls.
+- **Widgets, controls and Live Activities.** For the Home Screen, Lock Screen, Control Center, Action button and Dynamic
+  Island.
+- **Shortcuts, Siri and Spotlight.**
+- **Mobile app integration.** Registers as a device with sensors, location and `notify.mobile_app_*` notifications, like
+  the official app.
+- **Camera live streams, kiosk mode for wall tablets, app lock and an SSH shell.**
+- **Optional iCloud sync** for settings, sign-in and SSH keys.
+- **Demo mode.** A simulated home that runs entirely on the device, so you can try the app without a server.
+
+The app is available in English, German and French. See [docs/FEATURES.md](docs/FEATURES.md) for the full list.
+
+## Requirements
 
 | | |
 |---|---|
-| App | iOS / iPadOS 17 oder neuer (Liquid Glass ab 26) |
-| Entwicklung | Xcode 27, Swift 6 |
-| Server | Home Assistant mit Lovelace-Dashboards; Anmeldung per OAuth (Benutzername und Passwort) oder Long-Lived Access Token |
+| iPhone and iPad | iOS / iPadOS 17 or later (Liquid Glass from 26) |
+| Apple Watch | watchOS 10 or later |
+| Server | Home Assistant; sign in with user name and password or a long-lived access token |
+| Development | Xcode 27, Swift 6 |
 
-Abhängigkeiten von Drittanbietern gibt es nur für die SSH-Shell (Swift Package Manager lädt sie beim ersten
-Build): [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) als Terminal-Emulator und
-[Citadel](https://github.com/orlandos-nl/Citadel) mit SwiftNIO SSH als SSH-Client.
+## Getting started
 
-## Loslegen
+Build the app yourself with Xcode:
 
 ```sh
 git clone https://github.com/Lmntrixpy/Hausmeister.git
@@ -166,107 +77,122 @@ cd Hausmeister
 open Hausmeister.xcodeproj
 ```
 
-Wähle das Schema **Hausmeister** und einen iPhone- oder iPad-Simulator und starte die App. Beim ersten Start gibst
-du die externe und/oder lokale Adresse deines Servers ein und meldest dich an. Die Zugangsdaten liegen nur im
-Schlüsselbund des Geräts, außer du schaltest den iCloud-Abgleich der Anmeldung ein. Abmelden widerruft den Token auf dem Server.
+1. Select the **Hausmeister** scheme and an iPhone or iPad simulator, then run the app. Xcode downloads the Swift
+   packages on the first build. The simulator doesn't need a development team.
+2. Enter the external and/or local address of your server and sign in, or start the demo mode to look around first.
 
-### Signing für echte Geräte
+Credentials are stored in the device's keychain only, unless you turn on iCloud sync for the sign-in. Signing out
+revokes the token on the server.
 
-Team und Bundle-ID stehen nicht im Projekt, damit sie nicht im öffentlichen Repo landen. Das Projekt liest
-`Config/Signing.xcconfig`, und die bindet die von git ignorierte `Config/Signing.local.xcconfig` ein:
+## Running on a real device
+
+The team and bundle ID are deliberately not part of the project, so that they don't end up in the public repository.
+Put your own values in a local file that git ignores:
 
 ```sh
 cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
-# DEVELOPMENT_TEAM und HAUSMEISTER_BUNDLE_ID eintragen
+# Set DEVELOPMENT_TEAM and HAUSMEISTER_BUNDLE_ID in the new file
 ```
 
-Die Widget-Erweiterung bekommt automatisch `<Bundle-ID>.Widgets`, beide teilen die App Group
-`group.<Bundle-ID>`. Die Watch-App bekommt `<Bundle-ID>.watchkitapp`, ihre Komplikationen
-`<Bundle-ID>.watchkitapp.Widgets`; beide teilen auf der Watch die App Group `group.<Bundle-ID>`. Xcode legt sie mit automatischem Signing selbst an.
+> [!IMPORTANT]
+> Don't pick the team in Xcode's Signing tab: Xcode would write it into `project.xcproj`. If you plan to commit, enable
+> the pre-commit hook that blocks this, once per clone: `git config core.hooksPath .githooks`
 
-Der iCloud-Abgleich der Darstellung braucht die Fähigkeit „iCloud“ (Key-Value-Speicher) für die App-ID; auch sie
-ergänzt Xcode bei automatischem Signing.
+With automatic signing, Xcode creates the remaining identifiers and capabilities itself. These include:
 
-Wähle das Team nicht im Signing-Tab von Xcode aus: Xcode schreibt es sonst wieder in `project.xcproj`. Für den
-Simulator ist kein Team nötig.
+| Identifier | Used by |
+|---|---|
+| `<bundle ID>` | iPhone and iPad app |
+| `<bundle ID>.Widgets` | Widget extension |
+| `<bundle ID>.watchkitapp` | Watch app |
+| `<bundle ID>.watchkitapp.Widgets` | Watch complications |
+| `group.<bundle ID>` | App Group shared by the app and its extensions |
 
-Ein Pre-commit-Hook in `.githooks/` blockiert Commits, die Team oder Bundle-ID in die Projektdatei schreiben.
-Einmal pro Klon aktivieren:
+Syncing the appearance settings also needs the iCloud capability (key-value storage) for the app ID.
 
-```sh
-git config core.hooksPath .githooks
-```
+`Config/Info.plist` allows unencrypted connections, because servers on a local network are often reached over `http://`
+and their address is only known at run time.
 
-Für Adressen im lokalen Netz per `http://` erlaubt `Config/Info.plist` unverschlüsselte Verbindungen, weil die
-Adresse erst zur Laufzeit feststeht.
+## Push server
+
+Notifications and Live Activities work without any extra setup while the app is connected. To keep them working when
+the app is closed, you can run the small push server in [`PushServer/`](PushServer/README.md). It needs your own APNs
+key, and therefore an Apple Developer account.
 
 ## Tests
 
-Die gesamte Logik (Netzwerk, Parser, Layout-Engine, Synchronisierung, Themes) liegt im lokalen Package
-`Packages/HausmeisterKit` und lässt sich ohne Simulator testen:
+The networking, parsing, layout, sync and theme logic lives in the local package `Packages/HausmeisterKit` and can be
+tested without a simulator:
 
 ```sh
 cd Packages/HausmeisterKit
 swift test
 ```
 
-Optional testet `HATERMINAL_SSH_TEST=user@host:port:/pfad/zum/schluessel swift test --filter SSHIntegration`
-die SSH-Shell gegen einen echten Server (am besten ein Wegwerf-`sshd` auf 127.0.0.1).
+The push server has [its own tests](PushServer/README.md#tests). Optional tests against a real server or a real
+dashboard export are described in [CONTRIBUTING.md](CONTRIBUTING.md#optional-tests).
 
-Optional prüft ein Test den Parser gegen den Export einer echten Instanz:
-`HAUSMEISTER_FIXTURE=/pfad/zu/export.json swift test`. Solche Exporte enthalten private Daten und gehören nicht
-ins Repository.
-
-## Aufbau
+## Project structure
 
 ```
-Hausmeister/                 App: Komposition, Navigation, Einstellungen, Onboarding, Siri-Phrasen
-HausmeisterWidgets/          Widget-Erweiterung: Widgets, Steuerelemente und Live-Aktivitäten
-HausmeisterWatch/            Apple-Watch-App: Favoriten, Bereiche, Suche, Details mit Digital Crown
-HausmeisterWatchWidgets/     Komplikationen und Smart-Stack-Widgets der Watch-App
-HausmeisterNotifications/    Notification-Service-Erweiterung: Aktionen und Anhänge von Benachrichtigungen
-NotificationSupport/         Benachrichtigungsinhalt, gemeinsam für App und Notification-Erweiterung
-Shared/                      App Intents, App-Entitäten und Live-Aktivitäts-Modell, gehören zu App und Erweiterung
-PushServer/                  Optionaler Push-Server (Python): Benachrichtigungen und Live-Aktivitäten bei geschlossener App
-scripts/update-simulators.sh Baut die App und installiert sie auf allen gestarteten Simulatoren (Watch: die Watch-App)
-Packages/HausmeisterKit/
-  HACore/                 Authentifizierung, REST, WebSocket, Entity-Store, Themes, Versionen, Mobile-App-Protokoll
-  HADashboard/            Dashboard-Modelle, toleranter Parser, Repository, Sync, Layout-Engine
-  HARendering/            SwiftUI-Karten, Karten-Registry, Layouts, Custom-Card-Runtime, Designsystem
-  HATerminal/             SSH-Shell: Verbindung, Schlüssel, Hostschlüssel, Themes, Terminal-Ansicht, Tastenleiste
-  CBcryptPBKDF/           bcrypt_pbkdf aus OpenBSD, für Schlüssel mit Passphrase
-docs/ARCHITECTURE.md      Architekturentscheidungen (ADRs)
-TODO.md                   Ideen für spätere Versionen
+Hausmeister/                 App: composition, navigation, settings, onboarding, Siri phrases
+HausmeisterWidgets/          Widget extension: widgets, controls and Live Activities
+HausmeisterWatch/            Apple Watch app
+HausmeisterWatchWidgets/     Watch complications, Smart Stack widgets and controls
+HausmeisterNotifications/    Notification service extension: actions and attachments
+NotificationSupport/         Notification content, shared by the app and the notification extension
+Shared/                      App Intents, app entities and the Live Activity model
+Packages/HausmeisterKit/     Local Swift package with the actual logic
+  HACore/                    Authentication, REST, WebSocket, entity store, themes, mobile app protocol
+  HADashboard/               Dashboard models, parser, repository, sync, strategies, layout engine
+  HARendering/               SwiftUI cards, card registry, layouts, custom card runtime, design system
+  HATerminal/                SSH shell: connection, keys, host keys, themes, terminal view
+  CBcryptPBKDF/              bcrypt_pbkdf from OpenBSD, for keys with a passphrase
+PushServer/                  Optional push server (Python)
+Config/                      Info.plists, entitlements and signing configuration
+scripts/                     Development scripts
+docs/                        Feature list and architecture
 ```
 
-Warum ein eigener WebSocket-Client statt HAKit, wie das Raster des Frontends nachgebildet ist und wie Custom
-Cards eingebunden werden, steht in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the design decisions, such as why the app has its own WebSocket
+client, how the frontend's grid is reproduced and how custom cards are embedded.
 
-## Grenzen
+## Known limitations
 
-- Alle Standardkarten, Zeilentypen, Abzeichen, Bild-Elemente und alle Tile-Features (Schieberegler, Modi, Knöpfe, Trend, Vorhersage) sind nativ. Unbekannte Kartentypen erscheinen als Hinweiskarte und brechen das
-  Dashboard nicht.
-- Automatisch erzeugte Dashboards werden nativ erzeugt: `original-states` (die Standard-Übersicht), `map`,
-  `areas` (Bereiche), das Home-Panel mit Bereichs-Unteransichten, die Panels Beleuchtung, Raumklima,
-  Sicherheit, Wartung und Energie sowie die Abschnitts-Strategien `common-controls`, `device` und `entities`.
-  Strategien aus Erweiterungen (`custom:…`) zeigen einen Hinweis.
-- Energie: „Quellen zusammenfassen“ in der Zeitraumauswahl wirkt auf Quellen-Tabelle, Solar-, Gas- und
-  Wassergraph. Verbrauchsgraph und Sankey fassen Quellen immer zusammen; das Verteilungsdiagramm ist vereinfacht.
-- Assist versteht nur Text, keine Sprache.
-- Live-Aktivitäten aktualisiert die App, solange sie verbunden ist. Ist sie geschlossen, braucht es den
-  eigenen Push-Server ([`PushServer/`](PushServer/README.md), mit eigenem APNs-Schlüssel); ohne ihn bleibt
-  der letzte Stand stehen, bis die App läuft oder der Aktualisieren-Knopf gedrückt wird.
-- SSH-Shell: Schlüssel im alten PEM-Format („BEGIN RSA PRIVATE KEY“) bitte mit `ssh-keygen -p -f datei`
-  ins OpenSSH-Format umwandeln.
-  Im Hintergrund trennt iOS die Verbindung nach kurzer Zeit.
-- Eigene Frontend-Dialoge von Custom Cards in der WebView, abgesehen von der Detailansicht, werden nicht
-  angezeigt.
+- Unknown card types and dashboard strategies from extensions (`custom:…`) appear as a notice. The rest of the
+  dashboard still works.
+- Custom cards in the web view can't show their own frontend dialogs, apart from the entity details.
+- Assist understands text only, no voice.
+- Scripts with required input fields can't be run from the app.
+- Automations, scenes and scripts can be viewed and run, but not edited. This is intentional.
+- The energy distribution diagram is simplified. “Combine sources” affects the sources table and the solar, gas and
+  water graphs; the usage graph and the Sankey diagram always combine sources.
+- While the app is closed, Live Activities only update through the push server. Without it, they keep their last state
+  until the app runs again or you tap the refresh button.
+- iOS ends SSH connections shortly after the app moves to the background. Keys in the old PEM format
+  (`BEGIN RSA PRIVATE KEY`) have to be converted first with `ssh-keygen -p -f <file>`.
 
-## Datenschutz
+Ideas for future versions are collected in [TODO.md](TODO.md).
 
-Die App sammelt keine Daten. Sie verbindet sich nur mit deinem Home Assistant; Details stehen in der
-[Datenschutzerklärung](PRIVACY.md), die auch in der App unter Einstellungen → Info zu finden ist.
+## Contributing
 
-## Lizenz
+Bug reports and ideas are welcome as [issues](https://github.com/Lmntrixpy/Hausmeister/issues). If you want to work on
+the code, please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
-Noch keine Lizenz festgelegt. Ohne Lizenz gelten die Standard-Urheberrechte.
+## Privacy
+
+The app collects no data about you. It talks to your own Home Assistant server and to the few services listed in the
+[privacy policy](PRIVACY.md), which is also available in the app under Settings → About.
+
+## License
+
+Copyright © 2026–2027 [Lmntrixpy](https://github.com/Lmntrixpy)
+
+Hausmeister is licensed under the
+[Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/)
+(CC BY-NC 4.0). You may use, share and adapt it for non-commercial purposes as long as you give appropriate credit, link
+to the license and indicate your changes. Commercial use is not permitted. The full text is in [LICENSE](LICENSE).
+
+Third-party code and libraries keep their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+“Home Assistant” is a trademark of the Open Home Foundation.
