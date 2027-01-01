@@ -32,6 +32,18 @@ final class WatchModel: NSObject {
     private(set) var states: [String: HAEntityState] = [:]
     private(set) var status: Status = .loading
     private(set) var busy: Set<String> = []
+    struct AssistMessage: Identifiable, Equatable {
+        let id = UUID()
+        let isUser: Bool
+        var text: String
+        var isError = false
+    }
+
+    /// The conversation with Assist in the home on screen.
+    private(set) var assistMessages: [AssistMessage] = []
+    private(set) var isAssistResponding = false
+    @ObservationIgnored private var assistConversationID: String?
+    @ObservationIgnored private var assistTask: Task<Void, Never>?
     /// Last failed action, shown as an alert.
     var actionError: String?
 
@@ -135,6 +147,7 @@ final class WatchModel: NSObject {
         session = nil
         states = [:]
         busy = []
+        resetAssist()
         status = .loading
         hasCredentials = server.flatMap { try? credentialStore.load(serverID: $0.id) } != nil
         favorites = server.map { HAWatchFavorites.load(home: $0.id) } ?? []
@@ -253,6 +266,47 @@ final class WatchModel: NSObject {
             actionError = error.localizedDescription
             WKInterfaceDevice.current().play(.failure)
         }
+    }
+
+    // MARK: Assist
+
+    /// Sends a sentence to the preferred assistant. It is never sent twice: it may have switched
+    /// something already.
+    func ask(_ text: String) {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !isAssistResponding else { return }
+        assistMessages.append(AssistMessage(isUser: true, text: text))
+        var answer = AssistMessage(isUser: false, text: "")
+        assistMessages.append(answer)
+        isAssistResponding = true
+        assistTask = Task {
+            do {
+                let reply = try await currentSession().rest.converse(
+                    text, agentID: catalog.assistAgentID, language: catalog.assistLanguage, conversationID: assistConversationID
+                )
+                guard !Task.isCancelled else { return }
+                assistConversationID = reply.conversationID
+                answer.text = reply.text.isEmpty ? String(localized: "Keine Antwort erhalten.") : reply.text
+                answer.isError = reply.isError || reply.text.isEmpty
+            } catch {
+                guard !Task.isCancelled else { return }
+                if case HAError.notAuthenticated = error { signInLost() }
+                answer.text = error.localizedDescription
+                answer.isError = true
+            }
+            if let index = assistMessages.firstIndex(where: { $0.id == answer.id }) { assistMessages[index] = answer }
+            isAssistResponding = false
+            WKInterfaceDevice.current().play(answer.isError ? .failure : .success)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    /// Starts a new conversation.
+    func resetAssist() {
+        assistTask?.cancel()
+        assistMessages = []
+        assistConversationID = nil
+        isAssistResponding = false
     }
 
     /// Tap on a row: run scripts and scenes, switch what can be switched. nil means the

@@ -15,9 +15,12 @@ The address, credentials and all content such as dashboards, devices, states and
 device and your server. The developer receives none of it. What your server stores is up to your Home Assistant
 installation.
 
-Live pictures from cameras and, when you turn on the microphone, your voice also go through your server or directly to
+Live pictures from cameras and, when you turn on the microphone there, your voice also go through your server or directly to
 the camera. To find the way there, the app may use the STUN and TURN servers set in Home Assistant, which see your IP
 address; a TURN server relays the encrypted connection.
+
+What you write or say to Assist goes to your server; whether it uses cloud services for that depends on the assistant set
+up there. The app only records while it is listening and keeps no recording.
 
 ## On your device
 
@@ -87,7 +90,7 @@ providers see your IP address, and their privacy policies apply.
 
 The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app
 lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion &
-fitness. It asks for the microphone when you want to talk through a camera, and for the camera when motion should wake
+fitness. It asks for the microphone when you want to talk to Assist or through a camera, and for the camera when motion should wake
 the kiosk screen. iOS only reveals the Wi-Fi name with location access.
 
 ## Contact

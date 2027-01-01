@@ -349,6 +349,7 @@ public actor DemoServer {
             }
         case ("services", 2):
             return json(.array((services.objectValue ?? [:]).map { ["domain": .string($0.key), "services": $0.value] }))
+        case ("conversation", 3): return json(answer(body["text"]?.stringValue ?? "", live: false))
         case ("template", 2): return (200, Data(render(body["template"]?.stringValue ?? "").utf8), "text/plain")
         case ("events", 3): return json(["message": "Event fired."])
         case ("calendars", 3):
@@ -691,7 +692,7 @@ public actor DemoServer {
     }
 
     /// A very small Assist: switches the device named in the sentence or tells its state.
-    private func answer(_ text: String) -> JSONValue {
+    private func answer(_ text: String, live: Bool = true) -> JSONValue {
         func reply(_ speech: String, type: String = "action_done") -> JSONValue {
             ["conversation_id": "demo", "continue_conversation": false,
              "response": ["response_type": .string(type), "language": .string(home.language.code), "speech": ["plain": ["speech": .string(home.language.resolve(speech))]]]]
@@ -707,7 +708,7 @@ public actor DemoServer {
         if !off, words.isDisjoint(with: ["on", "ein", "an", "einschalten", "anschalten", "allume", "allumer"]) {
             return reply(entity.state == "on" ? "‹\(name) is on.|\(name) ist eingeschaltet.|\(name) : allumé.›" : "‹\(name) is off.|\(name) ist ausgeschaltet.|\(name) : éteint.›", type: "query_answer")
         }
-        _ = try? callService(entity.domain, off ? "turn_off" : "turn_on", data: ["entity_id": .string(entity.entityID)], live: true)
+        _ = try? callService(entity.domain, off ? "turn_off" : "turn_on", data: ["entity_id": .string(entity.entityID)], live: live)
         return reply(off ? "‹Turned off \(name).|\(name) ausgeschaltet.|\(name) éteint.›" : "‹Turned on \(name).|\(name) eingeschaltet.|\(name) allumé.›")
     }
 

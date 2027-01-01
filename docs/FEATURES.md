@@ -108,8 +108,11 @@ Creating and editing stays in Home Assistant.
 
 ## Assist and notifications
 
-- **Assist:** text chat with the assistants from Home Assistant. Answers appear as they are generated, and the card action
+- **Assist:** chat with the assistants from Home Assistant. Answers appear as they are generated, and the card action
   `assist` opens the chat.
+- **Voice:** if the assistant has speech recognition, a microphone button takes a spoken question. It ends after a pause or
+  with a tap, the answer is read out with the assistant's voice, and when Assist asks something back, the app listens again.
+  Card actions with `start_listening` start right away.
 - **Persistent notifications:** as a list in the sidebar and, while there are any, behind the bell on the dashboard.
   Dismiss them one by one or all at once.
 
@@ -141,6 +144,7 @@ itself, even without the iPhone nearby.
 - **Controls:** a tap switches devices and runs scripts and scenes, a swipe opens the details.
 - **Details:** brightness, speed, position, volume and target temperature with the Digital Crown, heating modes, covers,
   locks and media controls.
+- **Assist:** dictate or type a sentence and read the answer. Uses the preferred assistant.
 - **Browsing:** scenes and scripts, areas, and search across all entities.
 - **Complications:** the state of an entity (circular, corner, inline, rectangular; your watch favourites are offered in
   the watch face editor), the first three favourites in the Smart Stack, and an icon that opens the app. From watchOS 11,
@@ -151,9 +155,9 @@ itself, even without the iPhone nearby.
 ## Shortcuts, Siri and system integration
 
 - **Shortcuts actions:** switch a device, set brightness or temperature, control a cover or lock, run a script, scene or
-  automation, get a state, render a template, perform any action with JSON data, fire an event, get a camera image, open a
+  automation, get a state, ask Assist, render a template, perform any action with JSON data, fire an event, get a camera image, open a
   dashboard or entity, switch to another home (in the background, for example in an automation when you arrive), and start or end a Live Activity.
-- **Siri:** phrases for running scripts and scenes, switching devices, opening dashboards and changing the home, in English, German and
+- **Siri:** phrases for running scripts and scenes, switching devices, opening dashboards, asking Assist and changing the home, in English, German and
   French.
 - **Quick actions:** a long press on the app icon opens up to four dashboards or runs scripts and scenes, as chosen in the
   settings.

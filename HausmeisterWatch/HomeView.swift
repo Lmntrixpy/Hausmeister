@@ -29,6 +29,9 @@ struct HomeView: View {
                 Text("Favoriten")
             }
             Section {
+                NavigationLink(value: WatchRoute.assist) {
+                    Label("Assist", systemImage: "bubble.left.and.text.bubble.right")
+                }
                 if !model.runnables.isEmpty {
                     NavigationLink(value: WatchRoute.list(title: String(localized: "Szenen & Skripte"), ids: model.runnables.map(\.id))) {
                         Label("Szenen & Skripte", systemImage: "play.circle")

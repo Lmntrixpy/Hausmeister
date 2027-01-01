@@ -173,7 +173,7 @@ public actor HAWebSocketConnection {
                 guard !Task.isCancelled else { return }
                 self.complete(id, with: .failure(HAError.timeout))
             }
-            write(text, on: transport, failing: id)
+            write(.text(text), on: transport, failing: id)
         }
     }
 
@@ -204,6 +204,13 @@ public actor HAWebSocketConnection {
         }
         activate(key)
         return stream
+    }
+
+    /// Sends binary data (audio) to the handler a running command announced. Like the frontend,
+    /// the handler's number goes in front; the number alone ends the stream.
+    public func sendBinary(_ data: Data, handler: UInt8) throws {
+        guard state.isConnected, let transport else { throw HAError.notConnected }
+        write(.data(Data([handler]) + data), on: transport, failing: nil)
     }
 
     /// `subscribe_events` for one event type (or all events when nil).
@@ -451,16 +458,24 @@ public actor HAWebSocketConnection {
         subscriptions[key]?.activeID = id
         subscriptionByMessageID[id] = key
         guard let text = try? JSONValue.object(message).serializedString() else { return }
-        write(text, on: transport, failing: nil)
+        write(.text(text), on: transport, failing: nil)
+    }
+
+    private enum Frame: Sendable {
+        case text(String)
+        case data(Data)
     }
 
     /// Appends a message to the ordered write chain. A failed write fails the request `id`.
-    private func write(_ text: String, on transport: any WebSocketTransport, failing id: Int?) {
+    private func write(_ frame: Frame, on transport: any WebSocketTransport, failing id: Int?) {
         let previous = lastWrite
         lastWrite = Task {
             await previous?.value
             do {
-                try await transport.send(text)
+                switch frame {
+                case .text(let text): try await transport.send(text)
+                case .data(let data): try await transport.send(data)
+                }
             } catch {
                 if let id { self.complete(id, with: .failure(HAError.connectionLost)) }
             }

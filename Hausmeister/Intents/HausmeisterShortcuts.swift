@@ -52,6 +52,15 @@ struct HausmeisterShortcuts: AppShortcutsProvider {
             systemImageName: "house"
         )
         AppShortcut(
+            intent: AskAssistIntent(),
+            phrases: [
+                "Frag Assist in \(.applicationName)",
+                "Assist mit \(.applicationName) fragen",
+            ],
+            shortTitle: "Assist fragen",
+            systemImageName: "bubble.left.and.text.bubble.right"
+        )
+        AppShortcut(
             intent: SetBrightnessIntent(),
             phrases: ["Helligkeit mit \(.applicationName) einstellen"],
             shortTitle: "Helligkeit einstellen",

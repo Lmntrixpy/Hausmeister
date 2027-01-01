@@ -6,6 +6,7 @@ public struct AssistView: View {
     let chat: AssistChat
     @State private var draft = ""
     @FocusState private var isFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(chat: AssistChat) {
         self.chat = chat
@@ -51,7 +52,13 @@ public struct AssistView: View {
                     .disabled(chat.messages.isEmpty)
             }
         }
-        .task { await chat.loadPipelines() }
+        .task(id: chat.connectionEpoch) { await chat.appeared() }
+        .onDisappear { chat.disappeared() }
+        .onChange(of: scenePhase) { _, phase in
+            // iOS would cut off the microphone in the background anyway.
+            if phase == .background { chat.disappeared() }
+        }
+        .sensoryFeedback(trigger: chat.isListening) { _, isListening in isListening ? .start : .stop }
     }
 
     private var inputBar: some View {
@@ -63,8 +70,20 @@ public struct AssistView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 11)
                 .glassSurface()
-            if chat.isResponding {
+            if chat.isListening {
+                Button("Satz beenden", systemImage: "waveform.circle.fill") { chat.finishSentence() }
+                    .font(.title)
+                    .foregroundStyle(.red)
+                    .symbolEffect(.pulse)
+            }
+            if chat.isResponding || chat.isSpeaking {
                 Button("Anhalten", systemImage: "stop.circle.fill") { chat.stop() }.font(.title)
+            } else if chat.canListen, draft.isEmpty {
+                Button("Sprechen", systemImage: "mic.circle.fill") {
+                    isFocused = false
+                    chat.startListening()
+                }
+                .font(.title)
             } else {
                 Button("Senden", systemImage: "arrow.up.circle.fill", action: send)
                     .font(.title)
@@ -95,7 +114,9 @@ private struct MessageBubble: View {
         HStack {
             if message.isUser { Spacer(minLength: 48) }
             Group {
-                if message.text.isEmpty {
+                if message.text.isEmpty, message.isUser {
+                    Label("Ich höre zu …", systemImage: "waveform").foregroundStyle(.secondary)
+                } else if message.text.isEmpty {
                     ProgressView().accessibilityLabel("Assist antwortet")
                 } else if message.isError {
                     Label(message.text, systemImage: "exclamationmark.triangle").foregroundStyle(.red)

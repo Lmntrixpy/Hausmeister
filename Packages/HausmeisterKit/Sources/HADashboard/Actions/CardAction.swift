@@ -12,7 +12,7 @@ public struct CardAction: Sendable, Equatable {
         case url(String)
         case performAction(domain: String, service: String, data: [String: JSONValue], target: [String: JSONValue])
         /// `pipeline`: an assistant id, `preferred` or `last_used`.
-        case assist(pipeline: String?)
+        case assist(pipeline: String?, startsListening: Bool)
         case unsupported(String)
     }
 
@@ -57,7 +57,8 @@ public struct CardAction: Sendable, Equatable {
                 data: (json["data"] ?? json["service_data"])?.objectValue ?? [:],
                 target: json["target"]?.objectValue ?? [:]
             )
-        case "assist": kind = .assist(pipeline: json["pipeline_id"]?.stringValue)
+        case "assist": kind = .assist(pipeline: json["pipeline_id"]?.stringValue,
+                                       startsListening: json["start_listening"]?.boolValue ?? false)
         case let other?: kind = .unsupported(other)
         case nil: return fallback
         }

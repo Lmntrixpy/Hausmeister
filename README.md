@@ -57,7 +57,7 @@ your dashboard configuration; the controls are native iOS components, not a wrap
   Card, Firemote and the Bambu Lab print status. Other custom cards run in an isolated web view.
 - **Details and history.** Controls, history graphs, statistics and logbook for your entities, for any time range.
 - **Automations, scenes and scripts.** Browse, run and inspect them, as readable steps or as YAML.
-- **Assist and notifications.** Text chat with your Home Assistant assistants, and persistent notifications in the app.
+- **Assist and notifications.** Chat with or talk to your Home Assistant assistants, and persistent notifications in the app.
 - **Apple Watch app.** Talks to your server on its own, with favourites, Digital Crown controls, complications and
   watchOS 26 controls.
 - **Widgets, controls and Live Activities.** For the Home Screen, Lock Screen, Control Center, Action button and Dynamic
@@ -179,8 +179,7 @@ client, how the frontend's grid is reproduced and how custom cards are embedded.
 - Unknown card types and dashboard strategies from extensions (`custom:…`) appear as a notice. The rest of the
   dashboard still works.
 - Custom cards in the web view can't show their own frontend dialogs, apart from the entity details.
-- Assist understands text only, no voice.
-- Scripts with required input fields can't be run from the app.
+- Assist only listens while its chat is open; there is no wake word.
 - Automations, scenes and scripts can be viewed and run, but not edited. This is intentional.
 - The energy distribution diagram is simplified. “Combine sources” affects the sources table and the solar, gas and
   water graphs; the usage graph and the Sankey diagram always combine sources.

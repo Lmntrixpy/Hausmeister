@@ -4,6 +4,8 @@ import Foundation
 /// reconnecting creates a new transport.
 public protocol WebSocketTransport: Sendable {
     func send(_ text: String) async throws
+    /// A binary frame: audio for a voice assistant.
+    func send(_ data: Data) async throws
     /// Suspends until the next text message arrives. Throws when the socket closes.
     func receive() async throws -> String
     func close()
@@ -27,6 +29,10 @@ public final class URLSessionWebSocketTransport: WebSocketTransport, @unchecked 
 
     public func send(_ text: String) async throws {
         try await task.send(.string(text))
+    }
+
+    public func send(_ data: Data) async throws {
+        try await task.send(.data(data))
     }
 
     public func receive() async throws -> String {

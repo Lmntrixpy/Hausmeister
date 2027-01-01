@@ -43,12 +43,18 @@ public struct HAWidgetCatalog: Codable, Sendable, Equatable {
     public var language: String
     /// `entity_component` translations, as `HATranslations` uses them.
     public var translations: [String: String]
+    /// Agent and language of the preferred assistant; nil leaves the choice to Home Assistant.
+    public var assistAgentID: String?
+    public var assistLanguage: String?
 
-    public init(entities: [Entity], dashboards: [Dashboard], language: String, translations: [String: String]) {
+    public init(entities: [Entity], dashboards: [Dashboard], language: String, translations: [String: String],
+                assistAgentID: String? = nil, assistLanguage: String? = nil) {
         self.entities = entities
         self.dashboards = dashboards
         self.language = language
         self.translations = translations
+        self.assistAgentID = assistAgentID
+        self.assistLanguage = assistLanguage
     }
 
     public static let empty = HAWidgetCatalog(entities: [], dashboards: [], language: "en", translations: [:])
@@ -69,7 +75,8 @@ public struct HAWidgetCatalog: Codable, Sendable, Equatable {
         states: [HAEntityState],
         registry: HARegistry,
         translations: HATranslations,
-        dashboards: [Dashboard]
+        dashboards: [Dashboard],
+        assistant: HAAssistPipeline? = nil
     ) -> HAWidgetCatalog {
         let entities = states.compactMap { state -> Entity? in
             let entry = registry.entities[state.entityID]
@@ -84,7 +91,8 @@ public struct HAWidgetCatalog: Codable, Sendable, Equatable {
             )
         }
         let relevant = translations.resources(containing: ".entity_component.")
-        return HAWidgetCatalog(entities: entities, dashboards: dashboards, language: translations.language, translations: relevant)
+        return HAWidgetCatalog(entities: entities, dashboards: dashboards, language: translations.language, translations: relevant,
+                               assistAgentID: assistant?.agentID, assistLanguage: assistant?.language)
     }
 }
 

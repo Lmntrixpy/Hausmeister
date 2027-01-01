@@ -693,6 +693,17 @@ before the notification appears.
   pipelines. `HAAssistReply` assembles the events into an answer; `AssistChat` keeps the conversation for the session.
 - **No repeat after a lost connection:** the WebSocket connection resends subscriptions after an interruption. For Assist,
   that would mean running a command twice. `runOnce` exists for this: the stream ends with an error and is never sent again.
+- **Voice** is the same command from stage `stt` to `tts` (or `intent` without a speech engine). `run-start` names a handler;
+  audio (16 kHz, 16 bit, mono) follows as binary frames with the handler's number in front, and the number alone ends it.
+  What is said before that waits in the stream. Home Assistant detects the pause at the end (`stt-vad-end`).
+- **Reading out:** the file from `tts-end` is downloaded and played, not streamed from `run-start` like in the frontend:
+  it starts a little later, but also works with servers and audio formats that AVPlayer can't stream. After
+  `continue_conversation` the app listens again, only if the answer was heard to the end.
+- **Microphone:** `AssistAudioEngine` (behind `HAAssistAudio`, so `AssistChat` is tested without hardware) records only while
+  the chat is visible; leaving it or the app going to the background stops recording and reading out.
+- **Shortcuts and watch** have no WebSocket and use `POST /api/conversation/process`, which doesn't know pipelines. The
+  preferred pipeline's agent and language are therefore in the catalogue. Its option “prefer handling commands locally” has no
+  effect there: the agent answers everything itself.
 - **Notifications** come through `persistent_notification/subscribe`. After every connection or reconnection, Home Assistant
   delivers the complete state (`current`). Dismissing is a service and applies to all users.
 

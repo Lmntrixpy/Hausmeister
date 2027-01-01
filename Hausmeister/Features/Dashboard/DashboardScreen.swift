@@ -11,7 +11,7 @@ struct DashboardScreen: View {
     @Binding var requestedView: String?
     let navigate: (DashboardNavigationRequest) -> Void
     /// Opens Assist with the assistant of an `assist` action.
-    let openAssist: (String?) -> Void
+    let openAssist: (_ pipeline: String?, _ startsListening: Bool) -> Void
 
     @State private var showsNotifications = false
     @State private var selectedViewID: StableID?

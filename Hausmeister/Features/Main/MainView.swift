@@ -55,8 +55,8 @@ struct MainView: View {
                 Group {
                     switch selection {
                     case .dashboard(let urlPath):
-                        DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate) { pipeline in
-                            session.assist.open(pipeline: pipeline)
+                        DashboardScreen(session: session, urlPath: urlPath, requestedView: $requestedView, navigate: navigate) { pipeline, startsListening in
+                            session.assist.open(pipeline: pipeline, startsListening: startsListening)
                             showsAssist = true
                         }
                             // Kiosk "back to start" rebuilds the screen: first view, popups closed.

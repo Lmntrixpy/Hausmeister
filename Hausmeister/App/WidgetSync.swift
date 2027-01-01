@@ -8,6 +8,8 @@ import WidgetKit
 /// and asks WidgetKit to refresh widgets and controls when something relevant changed.
 @MainActor
 enum WidgetSync {
+    private static var updates: [UUID: Task<Void, Never>] = [:]
+
     static func update(_ session: AppModel.Session) {
         let client = session.client
         guard client.entities.hasSnapshot else { return }
@@ -20,8 +22,24 @@ enum WidgetSync {
         let registry = client.registry
         let translations = client.translations
         let serverID = client.server.id
-        Task.detached(priority: .utility) {
-            let catalog = HAWidgetCatalog.make(states: states, registry: registry, translations: translations, dashboards: dashboards)
+        let previous = updates[serverID]
+        updates[serverID] = Task.detached(priority: .utility) {
+            // In order: an older, slower update must not overwrite a newer one.
+            await previous?.value
+            // For Assist in Shortcuts and on the watch. Offline, the known assistant stays.
+            var assistant: HAAssistPipeline?
+            var known: HAWidgetCatalog?
+            if let (pipelines, preferred) = try? await client.assistPipelines() {
+                assistant = pipelines.first { $0.id == preferred }
+            } else {
+                known = HAWidgetCatalogStore(serverID: serverID).load()
+            }
+            var catalog = HAWidgetCatalog.make(states: states, registry: registry, translations: translations, dashboards: dashboards,
+                                               assistant: assistant)
+            if let known {
+                catalog.assistAgentID = known.assistAgentID
+                catalog.assistLanguage = known.assistLanguage
+            }
             // Signed out while this was being put together.
             guard IntentBackend.homes.contains(where: { $0.id == serverID }),
                   HAWidgetCatalogStore(serverID: serverID).save(catalog) else { return }

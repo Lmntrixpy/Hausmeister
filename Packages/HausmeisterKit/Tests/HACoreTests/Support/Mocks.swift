@@ -59,6 +59,7 @@ final class MockSocket: WebSocketTransport, @unchecked Sendable {
     private var waiter: CheckedContinuation<String, Error>?
     private var closed = false
     private var _sent: [JSONValue] = []
+    private var _binary: [Data] = []
     private var _lastID = 0
     private let server: @Sendable (MockSocket, JSONValue) -> Void
     /// Random delay before a message "arrives", like a busy network stack.
@@ -103,6 +104,9 @@ final class MockSocket: WebSocketTransport, @unchecked Sendable {
         if isClosed { throw HAError.connectionLost }
         server(self, json)
     }
+
+    func send(_ data: Data) async throws { lock.withLock { _binary.append(data) } }
+    var binary: [Data] { lock.withLock { _binary } }
 
     func receive() async throws -> String {
         try await withCheckedThrowingContinuation { continuation in

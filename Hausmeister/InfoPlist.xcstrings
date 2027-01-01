@@ -168,19 +168,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausmeister überträgt deine Stimme an eine Kamera, wenn du dort das Mikrofon einschaltest."
+            "value" : "Hausmeister überträgt deine Stimme an Assist oder an eine Kamera, wenn du dort das Mikrofon einschaltest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausmeister sends your voice to a camera when you turn on the microphone there."
+            "value" : "Hausmeister sends your voice to Assist or to a camera when you turn on the microphone there."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hausmeister transmet ta voix à une caméra lorsque tu y actives le micro."
+            "value" : "Hausmeister transmet ta voix à Assist ou à une caméra lorsque tu y actives le micro."
           }
         }
       }

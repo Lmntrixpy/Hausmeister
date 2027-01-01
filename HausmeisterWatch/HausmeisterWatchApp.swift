@@ -24,6 +24,7 @@ enum WatchRoute: Hashable {
     case list(title: String, ids: [String])
     case areas
     case search
+    case assist
 }
 
 struct ContentView: View {
@@ -56,6 +57,7 @@ struct ContentView: View {
                 case .list(let title, let ids): EntityListView(title: title, ids: ids, path: $path)
                 case .areas: AreasView()
                 case .search: SearchView(path: $path)
+                case .assist: AssistView()
                 }
             }
         }

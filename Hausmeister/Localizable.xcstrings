@@ -1840,29 +1840,6 @@
         }
       }
     },
-    "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation. Livebilder von Kameras und, wenn du das Mikrofon einschaltest, deine Stimme laufen ebenfalls über deinen Server oder direkt zur Kamera. Um den Weg dorthin zu finden, kann die App die in Home Assistant eingetragenen STUN- und TURN-Server nutzen, die dabei deine IP-Adresse sehen; ein TURN-Server leitet die verschlüsselte Verbindung weiter." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation. Livebilder von Kameras und, wenn du das Mikrofon einschaltest, deine Stimme laufen ebenfalls über deinen Server oder direkt zur Kamera. Um den Weg dorthin zu finden, kann die App die in Home Assistant eingetragenen STUN- und TURN-Server nutzen, die dabei deine IP-Adresse sehen; ein TURN-Server leitet die verschlüsselte Verbindung weiter."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The address, credentials and all content such as dashboards, devices, states and history travel directly between your device and your server. The developer receives none of it. What your server stores is up to your Home Assistant installation. Live pictures from cameras and, when you turn on the microphone, your voice also go through your server or directly to the camera. To find the way there, the app may use the STUN and TURN servers set in Home Assistant, which see your IP address; a TURN server relays the encrypted connection."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’adresse, les identifiants et tous les contenus comme les tableaux de bord, appareils, états et historiques transitent directement entre votre appareil et votre serveur. Le développeur n’en reçoit rien. Ce que votre serveur enregistre dépend de votre installation Home Assistant. Les images en direct des caméras et, si vous activez le micro, votre voix passent aussi par votre serveur ou vont directement à la caméra. Pour trouver le chemin, l’app peut utiliser les serveurs STUN et TURN configurés dans Home Assistant, qui voient alors votre adresse IP ; un serveur TURN relaie la connexion chiffrée."
-          }
-        }
-      }
-    },
     "Akkustand" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7107,29 +7084,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La connexion a expiré. Ouvrez Hausmeister sur l’iPhone et reconnectez-vous."
-          }
-        }
-      }
-    },
-    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. It asks for the microphone when you want to talk through a camera, and for the camera when motion should wake the kiosk screen. iOS only reveals the Wi-Fi name with location access."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. Elle demande le micro lorsque tu veux parler via une caméra, et l’appareil photo lorsque le mouvement doit réveiller l’écran du kiosque. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
           }
         }
       }
@@ -28671,6 +28625,305 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun domicile « %@ » n’est connecté dans Hausmeister."
+          }
+        }
+      }
+    },
+    "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation. Livebilder von Kameras und, wenn du dort das Mikrofon einschaltest, deine Stimme laufen ebenfalls über deinen Server oder direkt zur Kamera. Um den Weg dorthin zu finden, kann die App die in Home Assistant eingetragenen STUN- und TURN-Server nutzen, die dabei deine IP-Adresse sehen; ein TURN-Server leitet die verschlüsselte Verbindung weiter. Was du Assist schreibst oder sagst, geht an deinen Server; ob er dafür Cloud-Dienste nutzt, bestimmt der dort eingerichtete Assistent. Die App nimmt nur auf, während sie zuhört, und speichert keine Aufnahme." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation. Livebilder von Kameras und, wenn du dort das Mikrofon einschaltest, deine Stimme laufen ebenfalls über deinen Server oder direkt zur Kamera. Um den Weg dorthin zu finden, kann die App die in Home Assistant eingetragenen STUN- und TURN-Server nutzen, die dabei deine IP-Adresse sehen; ein TURN-Server leitet die verschlüsselte Verbindung weiter. Was du Assist schreibst oder sagst, geht an deinen Server; ob er dafür Cloud-Dienste nutzt, bestimmt der dort eingerichtete Assistent. Die App nimmt nur auf, während sie zuhört, und speichert keine Aufnahme."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address, credentials and all content such as dashboards, devices, states and history travel directly between your device and your server. The developer receives none of it. What your server stores is up to your Home Assistant installation. Live pictures from cameras and, when you turn on the microphone there, your voice also go through your server or directly to the camera. To find the way there, the app may use the STUN and TURN servers set in Home Assistant, which see your IP address; a TURN server relays the encrypted connection. What you write or say to Assist goes to your server; whether it uses cloud services for that depends on the assistant set up there. The app only records while it is listening and keeps no recording."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse, les identifiants et tous les contenus comme les tableaux de bord, appareils, états et historiques transitent directement entre votre appareil et votre serveur. Le développeur n’en reçoit rien. Ce que votre serveur enregistre dépend de votre installation Home Assistant. Les images en direct des caméras et, si vous y activez le micro, votre voix passent aussi par votre serveur ou vont directement à la caméra. Pour trouver le chemin, l’app peut utiliser les serveurs STUN et TURN configurés dans Home Assistant, qui voient alors votre adresse IP ; un serveur TURN relaie la connexion chiffrée. Ce que vous écrivez ou dites à Assist est envoyé à votre serveur ; l’assistant qui y est configuré détermine s’il utilise pour cela des services cloud. L’app n’enregistre que pendant qu’elle écoute et ne conserve aucun enregistrement."
+          }
+        }
+      }
+    },
+    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. It asks for the microphone when you want to talk to Assist or through a camera, and for the camera when motion should wake the kiosk screen. iOS only reveals the Wi-Fi name with location access."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. Elle demande le micro lorsque tu veux parler à Assist ou via une caméra, et l’appareil photo lorsque le mouvement doit réveiller l’écran du kiosque. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
+          }
+        }
+      }
+    },
+    "Das Mikrofon ist gerade nicht verfügbar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Mikrofon ist gerade nicht verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone isn’t available right now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le micro n’est pas disponible pour le moment."
+          }
+        }
+      }
+    },
+    "Ich habe nichts verstanden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe nichts verstanden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I didn’t catch anything."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je n’ai rien compris."
+          }
+        }
+      }
+    },
+    "Die Antwort konnte nicht vorgelesen werden: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort konnte nicht vorgelesen werden: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer couldn’t be read out: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse n’a pas pu être lue : %@"
+          }
+        }
+      }
+    },
+    "Satz beenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish sentence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer la phrase"
+          }
+        }
+      }
+    },
+    "Weiter sprechen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter sprechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep talking"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer à parler"
+          }
+        }
+      }
+    },
+    "Ich höre zu …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich höre zu …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening …"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je t’écoute…"
+          }
+        }
+      }
+    },
+    "Assist fragen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist fragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Assist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à Assist"
+          }
+        }
+      }
+    },
+    "Schickt einen Satz an Assist, den Sprachassistenten von Home Assistant, und gibt die Antwort zurück." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schickt einen Satz an Assist, den Sprachassistenten von Home Assistant, und gibt die Antwort zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends a sentence to Assist, Home Assistant’s voice assistant, and returns the answer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoie une phrase à Assist, l’assistant vocal de Home Assistant, et renvoie la réponse."
+          }
+        }
+      }
+    },
+    "Was möchtest du Assist sagen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was möchtest du Assist sagen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you want to tell Assist?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que veux-tu dire à Assist ?"
+          }
+        }
+      }
+    },
+    "Assist fragen: ${text}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist fragen: ${text}"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Assist: ${text}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à Assist : ${text}"
+          }
+        }
+      }
+    },
+    "Assist: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assist : %@"
           }
         }
       }

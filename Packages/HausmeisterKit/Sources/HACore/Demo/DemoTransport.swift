@@ -52,6 +52,9 @@ final class DemoWebSocketTransport: WebSocketTransport, @unchecked Sendable {
         await server.receive(text, from: self)
     }
 
+    /// The demo's assistant has no speech recognition, so it never asks for audio.
+    func send(_ data: Data) async throws {}
+
     func receive() async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
             let result: Result<String, Error>? = lock.withLock {

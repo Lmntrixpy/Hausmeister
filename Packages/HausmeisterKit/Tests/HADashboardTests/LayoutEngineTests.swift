@@ -165,6 +165,8 @@ struct VisibilityConditionTests {
 struct CardActionTests {
     @Test func parsesActions() {
         #expect(CardAction.parse(["action": "toggle"]).kind == .toggle)
+        #expect(CardAction.parse(["action": "assist", "pipeline_id": "last_used", "start_listening": true]).kind
+            == .assist(pipeline: "last_used", startsListening: true))
         #expect(CardAction.parse(nil, fallback: CardAction(kind: .moreInfo(entity: nil))).kind == .moreInfo(entity: nil))
         #expect(CardAction.parse(["action": "navigate", "navigation_path": "/lovelace/1"]).kind == .navigate(path: "/lovelace/1"))
         #expect(CardAction.parse(["action": "perform-action", "perform_action": "light.turn_on", "data": ["brightness_pct": 50], "target": ["entity_id": "light.a"]]).kind

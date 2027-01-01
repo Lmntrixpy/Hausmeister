@@ -64,7 +64,7 @@ public struct HARESTClient: Sendable {
 
     /// Downloads a file Home Assistant serves (`/api/camera_proxy/…`, `/media/local/…`,
     /// `/local/…`) with the user's token. Used for notification attachments.
-    public func download(path: String) async throws -> Data {
+    public func download(path: String, timeout: TimeInterval = 15) async throws -> Data {
         var trimmed = path.hasPrefix("/") ? String(path.dropFirst()) : path
         // Signed paths (`?authSig=…`) and other query strings: keep them as they are.
         var query: [URLQueryItem] = []
@@ -72,7 +72,7 @@ public struct HARESTClient: Sendable {
             query = URLComponents(string: "x:/?" + trimmed[trimmed.index(after: mark)...])?.queryItems ?? []
             trimmed = String(trimmed[..<mark])
         }
-        return try await rawRequest(trimmed, query: query)
+        return try await rawRequest(trimmed, query: query, timeout: timeout)
     }
 
     /// `GET /api/history/period/<start>` – one array of state changes per entity.
@@ -108,9 +108,10 @@ public struct HARESTClient: Sendable {
         _ path: String,
         method: String = "GET",
         query: [URLQueryItem] = [],
-        body: JSONValue? = nil
+        body: JSONValue? = nil,
+        timeout: TimeInterval = 15
     ) async throws -> JSONValue {
-        let data = try await rawRequest(path, method: method, query: query, body: body)
+        let data = try await rawRequest(path, method: method, query: query, body: body, timeout: timeout)
         return data.isEmpty ? .null : try JSONValue.parse(data)
     }
 
@@ -120,7 +121,8 @@ public struct HARESTClient: Sendable {
         _ path: String,
         method: String = "GET",
         query: [URLQueryItem] = [],
-        body: JSONValue? = nil
+        body: JSONValue? = nil,
+        timeout: TimeInterval = 15
     ) async throws -> Data {
         let base = try await baseURL()
         guard var components = URLComponents(url: base, resolvingAgainstBaseURL: false) else {
@@ -135,7 +137,7 @@ public struct HARESTClient: Sendable {
 
         var forceRefresh = false
         for attempt in 0..<2 {
-            var request = try URLRequest.json(url, method: method, body: body)
+            var request = try URLRequest.json(url, method: method, body: body, timeout: timeout)
             request.setValue("Bearer \(try await accessToken(forceRefresh))", forHTTPHeaderField: "Authorization")
             let (data, response) = try await transport.send(request)
             if response.statusCode == 401, attempt == 0 {

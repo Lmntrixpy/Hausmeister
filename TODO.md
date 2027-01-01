@@ -19,10 +19,10 @@ Deliberately not planned: creating or editing automations, scenes and scripts. T
 
 ## Assist
 
-- [ ] **Voice input and output** (medium): audio through `assist_pipeline/run` starting at stage `stt`, with the answer
+- [x] **Voice input and output** (medium): audio through `assist_pipeline/run` starting at stage `stt`, with the answer
       as TTS.
-- [ ] **Assist in Siri and Shortcuts** (small): an “Ask Assist” action that takes text and returns the answer.
-- [ ] **Assist on Apple Watch** (medium): dictation, with the answer as text.
+- [x] **Assist in Siri and Shortcuts** (small): an “Ask Assist” action that takes text and returns the answer.
+- [x] **Assist on Apple Watch** (medium): dictation, with the answer as text.
 
 ## Connection
 

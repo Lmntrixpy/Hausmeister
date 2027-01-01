@@ -1,6 +1,7 @@
 import Foundation
 import HACore
 import HADashboard
+import HARendering
 import HATerminal
 import Observation
 
@@ -32,7 +33,7 @@ final class AppModel {
             )
             dashboards.localSidebar = SidebarPreferences.load(serverID: server.id)
             liveActivities = LiveActivityController(client: client)
-            assist = AssistChat(client: client)
+            assist = AssistChat(client: client, audio: AssistAudioEngine())
         }
 
         func start() {
@@ -45,6 +46,7 @@ final class AppModel {
         }
 
         func stop() {
+            assist.stop()
             dashboards.stopSynchronization()
             client.stop()
             terminal.session.disconnect()

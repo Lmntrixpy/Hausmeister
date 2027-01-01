@@ -78,8 +78,8 @@ public final class DashboardContext {
 
     @ObservationIgnored public var navigate: (DashboardNavigationRequest) -> Void = { _ in }
     @ObservationIgnored public var openURL: (URL) -> Void = { _ in }
-    /// Opens the Assist chat with the assistant of an `assist` action.
-    @ObservationIgnored public var openAssist: (String?) -> Void = { _ in }
+    /// Opens the Assist chat with the assistant of an `assist` action, listening if it says so.
+    @ObservationIgnored public var openAssist: (_ pipeline: String?, _ startsListening: Bool) -> Void = { _, _ in }
 
     public struct MoreInfoTarget: Identifiable, Equatable {
         public let entityID: String
@@ -208,8 +208,8 @@ public final class DashboardContext {
         switch action.kind {
         case .none, .unsupported:
             return
-        case .assist(let pipeline):
-            openAssist(pipeline)
+        case .assist(let pipeline, let startsListening):
+            openAssist(pipeline, startsListening)
         case .moreInfo(let target):
             if let id = target ?? entity { moreInfoEntity = MoreInfoTarget(entityID: id) }
         case .navigate(let path):
