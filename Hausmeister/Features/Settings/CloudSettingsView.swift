@@ -27,6 +27,11 @@ struct CloudSettingsView: View {
             }
             Section {
                 Button("Alles aus iCloud löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                    .confirmationDialog("Alles aus iCloud löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("Löschen", role: .destructive) { perform { try cloud.deleteFromCloud() } }
+                    } message: {
+                        Text("Der Abgleich wird auf diesem Gerät ausgeschaltet. Was auf deinen Geräten gespeichert ist, bleibt dort.")
+                    }
             } header: {
                 Text("Sicherheit")
             } footer: {
@@ -34,11 +39,6 @@ struct CloudSettingsView: View {
             }
         }
         .navigationTitle("iCloud")
-        .confirmationDialog("Alles aus iCloud löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Löschen", role: .destructive) { perform { try cloud.deleteFromCloud() } }
-        } message: {
-            Text("Der Abgleich wird auf diesem Gerät ausgeschaltet. Was auf deinen Geräten gespeichert ist, bleibt dort.")
-        }
         .alert("iCloud-Schlüsselbund nicht erreichbar", isPresented: $failed) {} message: {
             Text("Bitte später erneut versuchen.")
         }
