@@ -61,6 +61,9 @@ struct TerminalScreen: View {
             Text(hostKeyMessage(check))
         }
         .onAppear { applyAppearance() }
+        .onReceive(NotificationCenter.default.publisher(for: .cloudSyncDidPull)) { _ in
+            profile = store.load(server: session.client.server)
+        }
         .onChange(of: profile) { _, profile in
             store.save(profile, serverID: session.serverID)
             applyAppearance()

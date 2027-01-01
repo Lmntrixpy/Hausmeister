@@ -23,7 +23,7 @@ struct RootView: View {
                 .appAccent(client: nil)
         case .signedIn(let session):
             MainView(session: session, initialDashboard: initialDashboard)
-                .id(session.id)
+                .id(ObjectIdentifier(session))
                 .appAccent(client: session.client)
                 .onChange(of: session.client.needsReauthentication) { _, needsLogin in
                     if needsLogin { model.requireReauthentication() }

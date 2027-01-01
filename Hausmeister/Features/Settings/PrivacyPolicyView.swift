@@ -16,6 +16,8 @@ struct PrivacyPolicyView: View {
              text: "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation."),
         Part(title: "Auf deinem Gerät",
              text: "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles."),
+        Part(title: "iCloud",
+             text: "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst."),
         Part(title: "Apple Watch",
              text: "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch."),
         Part(title: "Home-Assistant-App",
@@ -35,7 +37,7 @@ struct PrivacyPolicyView: View {
     var body: some View {
         List {
             Section {
-                Text("Stand: 25. Dezember 2026")
+                Text("Stand: 1. Januar 2027")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

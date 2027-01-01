@@ -253,6 +253,21 @@ struct SSHProfileTests {
         secrets.clear()
         #expect(secrets.load(.privateKey) == nil)
     }
+
+    @Test func secretsTravelTogether() throws {
+        let source = SSHSecrets(serverID: UUID(), store: InMemorySecureStore())
+        #expect(try source.exported() == nil)
+        try source.save(TestKeys.ed25519, for: .privateKey)
+        try source.save("phrase", for: .passphrase)
+        let target = SSHSecrets(serverID: UUID(), store: InMemorySecureStore())
+        try target.save("old", for: .password)
+        try target.replace(with: source.exported())
+        #expect(target.load(.privateKey) == TestKeys.ed25519)
+        #expect(target.load(.password) == nil)
+        #expect(try target.exported() == source.exported())
+        try target.replace(with: nil)
+        #expect(try target.exported() == nil)
+    }
 }
 
 @Suite("Terminal keys")

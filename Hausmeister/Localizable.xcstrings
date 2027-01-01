@@ -1587,6 +1587,29 @@
         }
       }
     },
+    "Adresse übernehmen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse übernehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this address"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser cette adresse"
+          }
+        }
+      }
+    },
     "Adresse, Zugangsdaten und alle Inhalte wie Dashboards, Geräte, Zustände und Verläufe werden direkt zwischen deinem Gerät und deinem Server übertragen. Der Entwickler erhält davon nichts. Was dein Server speichert, bestimmt deine Home-Assistant-Installation." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2300,6 +2323,52 @@
         }
       }
     },
+    "Alles aus iCloud löschen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles aus iCloud löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything from iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout supprimer d’iCloud"
+          }
+        }
+      }
+    },
+    "Alles aus iCloud löschen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles aus iCloud löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything from iCloud?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout supprimer d’iCloud ?"
+          }
+        }
+      }
+    },
     "Alles ausschalten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2967,6 +3036,29 @@
         }
       }
     },
+    "Anmeldung, SSH-Daten und alles über dein Zuhause liegen im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt, Apple kann ihn nicht lesen. Dafür muss in den iOS-Einstellungen unter iCloud „Passwörter & Schlüsselbund“ eingeschaltet sein. Nur Darstellung und Sortierung nutzen den normalen iCloud-Speicher.\n\nAbgeglichen wird beim Öffnen und Verlassen der App. Kiosk-Modus, App-Sperre und Gerätesensoren bleiben auf diesem Gerät." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung, SSH-Daten und alles über dein Zuhause liegen im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt, Apple kann ihn nicht lesen. Dafür muss in den iOS-Einstellungen unter iCloud „Passwörter & Schlüsselbund“ eingeschaltet sein. Nur Darstellung und Sortierung nutzen den normalen iCloud-Speicher.\n\nAbgeglichen wird beim Öffnen und Verlassen der App. Kiosk-Modus, App-Sperre und Gerätesensoren bleiben auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in, SSH data and everything about your home are stored in iCloud Keychain. It is end-to-end encrypted, so Apple can’t read it. “Passwords & Keychain” must be turned on under iCloud in iOS Settings. Only appearance and sorting use regular iCloud storage.\n\nSyncing happens when you open and leave the app. Kiosk mode, app lock and device sensors stay on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion, les données SSH et tout ce qui concerne ta maison sont enregistrés dans le trousseau iCloud. Il est chiffré de bout en bout, Apple ne peut pas le lire. « Mots de passe et trousseau » doit être activé dans les réglages iOS sous iCloud. Seuls l’apparence et le tri utilisent le stockage iCloud normal.\n\nLa synchronisation a lieu à l’ouverture et à la fermeture de l’app. Le mode kiosque, le verrouillage de l’app et les capteurs restent sur cet appareil."
+          }
+        }
+      }
+    },
     "Ansicht" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3335,6 +3427,29 @@
         }
       }
     },
+    "Auf allen Geräten abmelden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf allen Geräten abmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out on all devices"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter sur tous les appareils"
+          }
+        }
+      }
+    },
     "Auf deinem Gerät" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3561,6 +3676,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coller depuis le presse-papiers"
+          }
+        }
+      }
+    },
+    "Aus iCloud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus iCloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis iCloud"
+          }
+        }
+      }
+    },
+    "Aus iCloud übernehmen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus iCloud übernehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the one from iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la version d’iCloud"
           }
         }
       }
@@ -3814,6 +3975,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélection"
+          }
+        }
+      }
+    },
+    "Auswahl nötig" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswahl nötig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choice needed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choix requis"
           }
         }
       }
@@ -5133,6 +5317,29 @@
         }
       }
     },
+    "Bitte später erneut versuchen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte später erneut versuchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try again later."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessaie plus tard."
+          }
+        }
+      }
+    },
     "Blau" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6053,6 +6260,52 @@
         }
       }
     },
+    "Der Abgleich wird auf diesem Gerät ausgeschaltet. Was auf deinen Geräten gespeichert ist, bleibt dort." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abgleich wird auf diesem Gerät ausgeschaltet. Was auf deinen Geräten gespeichert ist, bleibt dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing is turned off on this device. Whatever is stored on your devices stays there."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation est désactivée sur cet appareil. Ce qui est enregistré sur tes appareils y reste."
+          }
+        }
+      }
+    },
+    "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing through iCloud is off until you turn it on in the settings, separately for settings, sign-in and SSH data. Access token, SSH password, private key, passphrase, server addresses, host keys and details about your dashboards are then stored in iCloud Keychain. It is end-to-end encrypted; neither Apple nor the developer can read it. Appearance and sorting are stored in the app’s iCloud storage. This data stays in iCloud when you sign out on one device only or delete the app, until you delete it in the settings under iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation iCloud est désactivée tant que tu ne l’actives pas dans les réglages, séparément pour les réglages, la connexion et les données SSH. Le jeton d’accès, le mot de passe SSH, la clé privée, la phrase secrète, les adresses du serveur, les clés d’hôte et les informations sur tes tableaux de bord sont alors enregistrés dans le trousseau iCloud. Il est chiffré de bout en bout ; ni Apple ni le développeur ne peuvent le lire. L’apparence et le tri sont enregistrés dans l’espace iCloud de l’app. Ces données restent dans iCloud si tu te déconnectes sur un seul appareil ou supprimes l’app, jusqu’à ce que tu les supprimes dans les réglages sous iCloud."
+          }
+        }
+      }
+    },
     "Der Bestätigungscode ist ungültig." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6256,6 +6509,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le jeton d’accès est révoqué sur le serveur."
+          }
+        }
+      }
+    },
+    "Der private Schlüssel wird aus iCloud und von allen Geräten gelöscht, die ihn darüber nutzen. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der private Schlüssel wird aus iCloud und von allen Geräten gelöscht, die ihn darüber nutzen. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The private key is deleted from iCloud and from all devices that use it through iCloud. A generated key can’t be recovered."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé privée est supprimée d’iCloud et de tous les appareils qui l’utilisent par ce biais. Une clé générée ne peut pas être récupérée."
           }
         }
       }
@@ -6808,6 +7084,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cet espace est vide"
+          }
+        }
+      }
+    },
+    "Diese Anmeldung liegt in iCloud und wird eventuell von deinen anderen Geräten genutzt. „Auf allen Geräten“ widerruft den Zugriffstoken auf dem Server." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anmeldung liegt in iCloud und wird eventuell von deinen anderen Geräten genutzt. „Auf allen Geräten“ widerruft den Zugriffstoken auf dem Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This sign-in is stored in iCloud and may be used by your other devices. “On all devices” revokes the access token on the server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette connexion est enregistrée dans iCloud et peut être utilisée par tes autres appareils. « Sur tous les appareils » révoque le jeton d’accès sur le serveur."
           }
         }
       }
@@ -8280,6 +8579,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Erscheinungsbild, Akzentfarbe, Kartendarstellung und Sortierung, dazu Serveradresse, Start-Dashboard, Seitenleiste, Schnellaktionen, Watch-Favoriten, Push-Server sowie Adresse, Theme und Hostschlüssel der Shell. Beim Einschalten gelten die Werte aus iCloud, falls es dort schon welche gibt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheinungsbild, Akzentfarbe, Kartendarstellung und Sortierung, dazu Serveradresse, Start-Dashboard, Seitenleiste, Schnellaktionen, Watch-Favoriten, Push-Server sowie Adresse, Theme und Hostschlüssel der Shell. Beim Einschalten gelten die Werte aus iCloud, falls es dort schon welche gibt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance, accent colour, card display and sorting, plus server address, start dashboard, sidebar, quick actions, watch favourites, push server, and the shell’s address, theme and host keys. When you turn this on, values already in iCloud take precedence."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence, couleur d’accentuation, affichage des cartes et tri, ainsi que l’adresse du serveur, le tableau de bord de démarrage, la barre latérale, les actions rapides, les favoris de la montre, le serveur push et l’adresse, le thème et les clés d’hôte du shell. À l’activation, les valeurs déjà présentes dans iCloud sont prioritaires."
           }
         }
       }
@@ -10856,6 +11178,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autoriser dans Réglages"
+          }
+        }
+      }
+    },
+    "In iCloud liegt etwas anderes als auf diesem Gerät. Nichts wurde geändert." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In iCloud liegt etwas anderes als auf diesem Gerät. Nichts wurde geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud holds something different from this device. Nothing was changed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le contenu d’iCloud diffère de celui de cet appareil. Rien n’a été modifié."
           }
         }
       }
@@ -13850,6 +14195,29 @@
         }
       }
     },
+    "Mit gesicherter Anmeldung verbinden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit gesicherter Anmeldung verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect with the saved sign-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter avec l’accès enregistré"
+          }
+        }
+      }
+    },
     "Mit vorherigem Zeitraum vergleichen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14812,6 +15180,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entités principales uniquement"
+          }
+        }
+      }
+    },
+    "Nur auf diesem Gerät abmelden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf diesem Gerät abmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out on this device only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter sur cet appareil uniquement"
           }
         }
       }
@@ -16380,6 +16771,29 @@
         }
       }
     },
+    "SSH-Schlüssel und Passwort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH-Schlüssel und Passwort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH key and password"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé SSH et mot de passe"
+          }
+        }
+      }
+    },
     "SSID" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
@@ -17258,6 +17672,52 @@
         }
       }
     },
+    "Sichert Passwort, privaten Schlüssel und Passphrase der Shell. Der öffentliche Schlüssel ergibt sich aus dem privaten. Am sichersten ist ein eigener Schlüssel pro Gerät; dann lass das hier aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert Passwort, privaten Schlüssel und Passphrase der Shell. Der öffentliche Schlüssel ergibt sich aus dem privaten. Am sichersten ist ein eigener Schlüssel pro Gerät; dann lass das hier aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the shell’s password, private key and passphrase. The public key is derived from the private one. A separate key per device is the safest option; in that case leave this off."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre le mot de passe, la clé privée et la phrase secrète du shell. La clé publique est dérivée de la clé privée. Le plus sûr est une clé par appareil ; dans ce cas, laisse cette option désactivée."
+          }
+        }
+      }
+    },
+    "Sichert den Zugriffstoken für Home Assistant. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert den Zugriffstoken für Home Assistant. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the access token for Home Assistant, so a new device connects without a password. All devices then share one sign-in in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre le jeton d’accès à Home Assistant : un nouvel appareil se connecte alors sans mot de passe. Tous les appareils partagent une même connexion dans Home Assistant."
+          }
+        }
+      }
+    },
     "Skript oder Szene" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17783,6 +18243,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus tard"
+          }
+        }
+      }
+    },
+    "Stand: 1. Januar 2027" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: 1. Januar 2027"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated: January 1, 2027"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour : 1er janvier 2027"
           }
         }
       }
@@ -18864,6 +19347,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeton"
+          }
+        }
+      }
+    },
+    "Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Den privaten Schlüssel teilen sich deine Geräte über den iCloud-Schlüsselbund." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Den privaten Schlüssel teilen sich deine Geräte über den iCloud-Schlüsselbund."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the public key on the server: in the “Terminal & SSH” add-on under “authorized_keys”, otherwise in ~/.ssh/authorized_keys. Your devices share the private key through iCloud Keychain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute la clé publique sur le serveur : dans l’add-on « Terminal & SSH » sous « authorized_keys », sinon dans ~/.ssh/authorized_keys. Tes appareils partagent la clé privée via le trousseau iCloud."
           }
         }
       }
@@ -20225,6 +20731,29 @@
         }
       }
     },
+    "Von diesem Gerät verwenden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von diesem Gerät verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the one from this device"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la version de cet appareil"
+          }
+        }
+      }
+    },
     "Vor %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21371,6 +21900,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré dans le trousseau de cet appareil. Laissez vide pour être invité à chaque connexion."
+          }
+        }
+      }
+    },
+    "Wird im iCloud-Schlüsselbund gespeichert. Leer lassen, um bei jeder Verbindung zu fragen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird im iCloud-Schlüsselbund gespeichert. Leer lassen, um bei jeder Verbindung zu fragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stored in iCloud Keychain. Leave empty to be asked for every connection."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré dans le trousseau iCloud. Laisse vide pour être invité à chaque connexion."
           }
         }
       }
@@ -22978,6 +23530,52 @@
         }
       }
     },
+    "iCloud" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud-Schlüsselbund nicht erreichbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud-Schlüsselbund nicht erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Keychain not available"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trousseau iCloud indisponible"
+          }
+        }
+      }
+    },
     "iOS-Systemfarbe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24132,6 +24730,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Via le serveur push"
+          }
+        }
+      }
+    },
+    "Übernimmt auch Einstellungen und SSH-Daten, soweit du sie auf einem anderen Gerät in iCloud gesichert hast." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernimmt auch Einstellungen und SSH-Daten, soweit du sie auf einem anderen Gerät in iCloud gesichert hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also brings over settings and SSH data if you saved them to iCloud on another device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprend aussi les réglages et les données SSH si tu les as enregistrés dans iCloud sur un autre appareil."
           }
         }
       }

@@ -8,6 +8,10 @@
 	     Automatic signing switches to "production" for distribution builds. -->
 	<key>aps-environment</key>
 	<string>development</string>
+	<!-- iCloud key-value store for cosmetic settings (CloudSync). Secrets use iCloud Keychain,
+	     which needs no entitlement. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
 	<!-- Mobile App integration: Wi-Fi name sensor and time-sensitive notifications. -->
 	<key>com.apple.developer.networking.wifi-info</key>
 	<true/>

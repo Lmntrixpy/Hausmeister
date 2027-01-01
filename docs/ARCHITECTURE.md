@@ -493,6 +493,23 @@ Frontend selbst.
   Scrollback das Verlassen des Bildschirms überstehen. Ein- und Ausgabe laufen über einen einzigen
   AsyncStream, damit Tastendrücke in Reihenfolge ankommen.
 
+### iCloud-Abgleich (CloudSync)
+
+- **Zwei Speicher:** Der iCloud-Schlüsselbund (`kSecAttrSynchronizable`) ist auch ohne erweiterten Datenschutz
+  Ende-zu-Ende verschlüsselt. Dort liegen Token, SSH-Geheimnisse und alles, was das Zuhause beschreibt (Adressen,
+  Hostschlüssel, Dashboards). `NSUbiquitousKeyValueStore` ist das nicht, und Apple rät dort von persönlichen Daten
+  ab; er bekommt nur Darstellung und Sortierung.
+- **Kopie statt Umzug:** Die gerätegebundenen Einträge (`KeychainStore`, `ThisDeviceOnly`) bleiben, Widgets und
+  Hintergrund lesen weiter nur sie. Die iCloud-Kopie hat einen eigenen Service und ist nur entsperrt lesbar.
+- **Dreiwege-Vergleich (`CloudSyncEngine`):** Gerät, iCloud und zuletzt gemeinsamer Stand. Löschen schreibt einen
+  Grabstein; ein fehlender Eintrag löscht nie etwas. Nach Neuinstallation oder Wiederherstellung passt der Marker
+  nicht mehr, und der gemeinsame Stand wird verworfen. Bei Einstellungen gewinnt iCloud, bei Anmeldung und
+  SSH-Geheimnissen entscheidet der Benutzer.
+- **Anmeldung:** Geteilt wird das Refresh-Token ohne Access-Token (wie bei der Watch). Ein abgelehntes Token löscht
+  die Kopie in iCloud nicht (die Ablehnung kann von einem fremden Server im selben Adressbereich kommen). Abmelden
+  fragt, ob nur dieses Gerät oder alle gemeint sind; nur dann wird widerrufen.
+- **Ein Zuhause, mehrere IDs:** Gleiche externe Adresse gilt als derselbe Server, lokale Adressen nicht.
+
 ## Xcode-Projekt (Format `project.xcproj`, Xcode 27)
 
 Die lokale Package-Abhängigkeit ist so eingetragen (nicht dokumentiert, durch Ausprobieren ermittelt):

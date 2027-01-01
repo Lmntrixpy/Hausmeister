@@ -18,7 +18,10 @@ struct HausmeisterApp: App {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { model.sceneBecameActive() }
-            if phase == .background { BackgroundRefresh.schedule() }
+            if phase == .background {
+                CloudSync.shared.sync()
+                BackgroundRefresh.schedule()
+            }
             appLock.scenePhaseChanged(phase)
         }
         .commands { HausmeisterCommands(kiosk: kiosk) }

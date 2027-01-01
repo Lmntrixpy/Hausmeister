@@ -26,6 +26,8 @@ final class OnboardingModel {
     var longLivedToken = ""
 
     private let existingServer: HAServerConfiguration?
+    /// A home from iCloud without a saved sign-in: only the addresses are filled in.
+    private var cloudServer: HAServerConfiguration?
     private let transport: any HTTPTransport
     private var loginClient: LoginFlowClient?
     private var pkce: PKCE?
@@ -35,6 +37,12 @@ final class OnboardingModel {
         self.transport = transport
         externalURLText = existingServer?.externalURL?.absoluteString ?? ""
         internalURLText = existingServer?.internalURL?.absoluteString ?? ""
+    }
+
+    func prefill(_ server: HAServerConfiguration) {
+        cloudServer = server
+        externalURLText = server.externalURL?.absoluteString ?? ""
+        internalURLText = server.internalURL?.absoluteString ?? ""
     }
 
     var isReauthentication: Bool { existingServer != nil }
@@ -157,7 +165,9 @@ final class OnboardingModel {
         let internalURL = HAServerConfiguration.normalize(internalURLText)
         guard externalURL != nil || internalURL != nil else { throw OnboardingError.invalidURL }
         let name = (externalURL ?? internalURL)?.host ?? "Home Assistant"
-        return HAServerConfiguration(id: existingServer?.id ?? UUID(), name: name, internalURL: internalURL, externalURL: externalURL)
+        // Another address typed after all: that is not the home from iCloud.
+        let cloudID = cloudServer.flatMap { ($0.externalURL ?? $0.internalURL) == (externalURL ?? internalURL) ? $0.id : nil }
+        return HAServerConfiguration(id: cloudID ?? existingServer?.id ?? UUID(), name: name, internalURL: internalURL, externalURL: externalURL)
     }
 
     private func reachableURL(for server: HAServerConfiguration) async throws -> URL {

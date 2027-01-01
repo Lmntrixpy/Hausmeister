@@ -133,6 +133,28 @@ public struct SSHSecrets: Sendable {
         }
     }
 
+    // MARK: iCloud
+
+    /// All secrets as one value, so a key and its passphrase always belong together. Throws
+    /// when the Keychain cannot be read (locked device); nil when nothing is stored.
+    public func exported() throws -> Data? {
+        var values: [String: String] = [:]
+        for item in Item.allCases {
+            guard let data = try store.load(account: account(item)), !data.isEmpty else { continue }
+            values[item.rawValue] = String(decoding: data, as: UTF8.self)
+        }
+        guard !values.isEmpty else { return nil }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return try encoder.encode(values)
+    }
+
+    /// Replaces all secrets with an exported value; nil removes them.
+    public func replace(with data: Data?) throws {
+        let values = try data.map { try JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        for item in Item.allCases { try save(values[item.rawValue], for: item) }
+    }
+
     public func clear() {
         for item in Item.allCases { try? store.delete(account: account(item)) }
     }

@@ -21,6 +21,7 @@ struct TerminalSettingsView: View {
     @State private var copied = false
 
     private let knownHosts = SSHKnownHosts()
+    private var inCloud: Bool { CloudSync.shared.enabled.contains(.ssh) }
     private var secrets: SSHSecrets { SSHSecrets(serverID: serverID) }
 
     enum KeyStatus: Equatable {
@@ -44,6 +45,7 @@ struct TerminalSettingsView: View {
             }
         }
         .onAppear(perform: load)
+        .onReceive(NotificationCenter.default.publisher(for: .cloudSyncDidPull)) { _ in load() }
         .onChange(of: profile.knownHostKey) { knownHostKey = knownHosts.key(for: profile.knownHostKey) }
         .sheet(isPresented: $showPasteSheet) {
             PasteKeySheet { text in store(key: text) }
@@ -54,7 +56,11 @@ struct TerminalSettingsView: View {
         .confirmationDialog("Schlüssel entfernen?", isPresented: $confirmRemoveKey, titleVisibility: .visible) {
             Button("Entfernen", role: .destructive, action: removeKey)
         } message: {
-            Text("Der private Schlüssel wird von diesem Gerät gelöscht. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen.")
+            if inCloud {
+                Text("Der private Schlüssel wird aus iCloud und von allen Geräten gelöscht, die ihn darüber nutzen. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen.")
+            } else {
+                Text("Der private Schlüssel wird von diesem Gerät gelöscht. Ein erzeugter Schlüssel lässt sich nicht wiederherstellen.")
+            }
         }
     }
 
@@ -107,7 +113,9 @@ struct TerminalSettingsView: View {
         } header: {
             Text("Anmeldung")
         } footer: {
-            if profile.authentication == .password {
+            if profile.authentication == .password, inCloud {
+                Text("Wird im iCloud-Schlüsselbund gespeichert. Leer lassen, um bei jeder Verbindung zu fragen.")
+            } else if profile.authentication == .password {
                 Text("Wird im Schlüsselbund dieses Geräts gespeichert. Leer lassen, um bei jeder Verbindung zu fragen.")
             } else {
                 Text("Ohne Passwort: Die App meldet sich mit einem privaten Schlüssel an, der Server kennt den passenden öffentlichen Schlüssel aus „authorized_keys“.")
@@ -151,7 +159,11 @@ struct TerminalSettingsView: View {
             } header: {
                 Text("Schlüssel")
             } footer: {
-                Text("Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Der private Schlüssel verlässt dieses Gerät nicht.")
+                if inCloud {
+                    Text("Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Den privaten Schlüssel teilen sich deine Geräte über den iCloud-Schlüsselbund.")
+                } else {
+                    Text("Trage den öffentlichen Schlüssel auf dem Server ein: im Add-on „Terminal & SSH“ unter „authorized_keys“, sonst in ~/.ssh/authorized_keys. Der private Schlüssel verlässt dieses Gerät nicht.")
+                }
             }
         } else {
             Section {

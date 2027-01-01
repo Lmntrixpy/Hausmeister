@@ -107,9 +107,9 @@ public final class HomeAssistantClient {
         }
     }
 
-    public func signOut() async {
+    public func signOut(revoke: Bool = true) async {
         stop()
-        await auth.signOut()
+        await auth.signOut(revoke: revoke)
         entities.reset()
     }
 

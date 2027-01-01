@@ -9,6 +9,8 @@ struct SettingsView: View {
     let dashboards: DashboardRepository
     @Binding var defaultDashboard: String
     @State private var confirmSignOut = false
+    /// Other devices may use this sign-in through iCloud.
+    @State private var loginIsShared = false
     @AppStorage(AppearancePreference.storageKey) private var appearance: AppearancePreference = .system
     @AppStorage(CustomCardPreference.storageKey) private var originalCustomCards = false
     @AppStorage(AccentSource.storageKey) private var accentSource: AccentSource = .homeAssistant
@@ -55,6 +57,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            if !client.server.isDemo { cloudSection }
             DeviceSettingsSection(client: client, dashboards: dashboards)
             accentSection
             Section {
@@ -89,15 +92,45 @@ struct SettingsView: View {
             AboutSection()
             if !client.server.isDemo {
                 Section {
-                    Button("Abmelden", role: .destructive) { confirmSignOut = true }
+                    Button("Abmelden", role: .destructive) {
+                        loginIsShared = CloudSync.shared.isLoginShared(client.server)
+                        confirmSignOut = true
+                    }
                 }
             }
         }
         .navigationTitle("Einstellungen")
         .confirmationDialog("Von Home Assistant abmelden?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-            Button("Abmelden", role: .destructive) { Task { await app.signOut() } }
+            if loginIsShared {
+                Button("Nur auf diesem Gerät abmelden") { Task { await app.signOut(everywhere: false) } }
+                Button("Auf allen Geräten abmelden", role: .destructive) { Task { await app.signOut() } }
+            } else {
+                Button("Abmelden", role: .destructive) { Task { await app.signOut() } }
+            }
         } message: {
-            Text("Der Zugriffstoken wird auf dem Server widerrufen.")
+            if loginIsShared {
+                Text("Diese Anmeldung liegt in iCloud und wird eventuell von deinen anderen Geräten genutzt. „Auf allen Geräten“ widerruft den Zugriffstoken auf dem Server.")
+            } else {
+                Text("Der Zugriffstoken wird auf dem Server widerrufen.")
+            }
+        }
+    }
+
+    private var cloudSection: some View {
+        Section {
+            NavigationLink {
+                CloudSettingsView()
+            } label: {
+                LabeledContent {
+                    if CloudSync.shared.conflicts.isEmpty {
+                        Text(CloudSync.shared.enabled.isEmpty ? "Aus" : "Ein")
+                    } else {
+                        Text("Auswahl nötig").foregroundStyle(.orange)
+                    }
+                } label: {
+                    Label("iCloud", systemImage: "icloud")
+                }
+            }
         }
     }
 

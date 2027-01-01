@@ -28,7 +28,7 @@ final class WatchSync: NSObject {
     private nonisolated let replyContext = OSAllocatedUnfairLock<[String: Data]>(initialState: [:])
 
     private static let catalogHashKey = "Hausmeister.watchCatalogHash"
-    private static func favoritesKey(_ serverID: UUID) -> String { "Hausmeister.watchFavorites.\(serverID.uuidString)" }
+    static func favoritesKey(_ serverID: UUID) -> String { "Hausmeister.watchFavorites.\(serverID.uuidString)" }
 
     func activate() {
         guard WCSession.isSupported(), WCSession.default.delegate == nil else { return }
@@ -70,6 +70,14 @@ final class WatchSync: NSObject {
     /// After the widget catalogue was written: sends it when the watch does not have it yet.
     func catalogChanged() {
         sendCatalogIfNeeded()
+    }
+
+    /// The stored favourites were replaced from iCloud.
+    func favoritesPulled() {
+        guard let serverID else { return }
+        favorites = UserDefaults.standard.stringArray(forKey: Self.favoritesKey(serverID)) ?? []
+        context.favorites = favorites
+        sendContext()
     }
 
     // MARK: Sending

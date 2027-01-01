@@ -112,9 +112,10 @@ public actor AuthenticationManager {
         }
     }
 
-    /// Revokes the refresh token on the server (best effort) and removes local credentials.
-    public func signOut() async {
-        if case .oauth(let tokens) = credentials, let url = try? await baseURL() {
+    /// Removes the local credentials and revokes the refresh token on the server (best effort).
+    /// - Parameter revoke: false when other devices use the same token (iCloud sign-in).
+    public func signOut(revoke: Bool = true) async {
+        if revoke, case .oauth(let tokens) = credentials, let url = try? await baseURL() {
             await tokenEndpoint.revoke(refreshToken: tokens.refreshToken, baseURL: url)
         }
         try? credentialStore.delete(serverID: serverID)

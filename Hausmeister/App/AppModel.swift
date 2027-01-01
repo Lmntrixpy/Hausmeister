@@ -61,6 +61,7 @@ final class AppModel {
     init(dependencies: HomeAssistantClient.Dependencies = .init(), serverStore: HAServerStore = HAServerStore()) {
         self.dependencies = dependencies
         self.serverStore = serverStore
+        defer { CloudSync.shared.onPull = { [weak self] in self?.applyPulled($0) } }
         if let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil {
             let session = Session(server: server, dependencies: dependencies)
             phase = .signedIn(session)
@@ -127,6 +128,10 @@ final class AppModel {
         try dependencies.credentialStore.save(credentials, serverID: server.id)
         serverStore.save(server)
         session?.stop()
+        CloudSync.shared.addressEntered(server)
+        // Before the session exists, so it starts with the settings from iCloud.
+        CloudSync.shared.sync()
+        let server = serverStore.loadHome() ?? server
         MobileAppService.shared.signedIn()
         let session = Session(server: server, dependencies: dependencies)
         phase = .signedIn(session)
@@ -137,14 +142,60 @@ final class AppModel {
     func requireReauthentication() {
         guard let session else { return }
         session.stop()
+        // Another device may have signed in again already.
         phase = .onboarding(existing: session.client.server)
+        if CloudSync.shared.sync().contains(where: { $0.hasSuffix(".login") }) { openStoredServer() }
     }
 
-    func signOut() async {
+    // MARK: - iCloud
+
+    /// Connects to a home saved by another device.
+    func join(_ home: CloudHome) throws {
+        guard let credentials = CloudSync.shared.login(of: home.id) else { throw HAError.notAuthenticated }
+        CloudSync.shared.join(home)
+        try completeLogin(server: home.server, credentials: credentials)
+    }
+
+    /// Starts a session when server and credentials are stored.
+    private func openStoredServer() {
+        guard let server = serverStore.load(), (try? dependencies.credentialStore.load(serverID: server.id)) != nil else { return }
+        let session = Session(server: server, dependencies: dependencies)
+        phase = .signedIn(session)
+        session.start()
+    }
+
+    private func applyPulled(_ keys: Set<String>) {
+        func pulled(_ name: String) -> Bool { keys.contains { $0.hasSuffix(name) } }
         guard let session else { return }
+        if pulled(".login") || pulled(".server") {
+            // A new session reads everything else as well.
+            session.stop()
+            phase = .onboarding(existing: serverStore.load())
+            openStoredServer()
+            if self.session == nil {
+                // Signed out on all devices.
+                WidgetSync.signedOut()
+                WatchSync.shared.signedOut()
+            }
+            return
+        }
+        if pulled(".sidebar") { session.dashboards.localSidebar = SidebarPreferences.load(serverID: session.serverID) }
+        if pulled(".quickActions") { QuickActionManager.apply(serverID: session.serverID) }
+        if pulled(".watchFavorites") { WatchSync.shared.favoritesPulled() }
+        if pulled("app.pushServer") { MobileAppService.shared.settingsChanged() }
+    }
+
+    /// - Parameter everywhere: also ends the sign-in shared through iCloud. Otherwise the
+    ///   token stays valid for the other devices.
+    func signOut(everywhere: Bool = true) async {
+        guard let session else { return }
+        let server = session.client.server
+        let isShared = CloudSync.shared.isLoginShared(server)
         session.dashboards.stopSynchronization()
         session.terminal.session.disconnect()
-        await session.client.signOut()
+        await session.client.signOut(revoke: everywhere || !isShared)
+        if everywhere, isShared { CloudSync.shared.deleteLogin(server) }
+        CloudSync.shared.signedOut(server)
         // The shell's password and key belong to this server.
         SSHSecrets(serverID: session.serverID).clear()
         serverStore.clear()
@@ -155,6 +206,7 @@ final class AppModel {
     }
 
     func sceneBecameActive() {
+        CloudSync.shared.sync()
         session?.client.resume()
         session?.liveActivities.reload()
         Task { await MobileAppService.shared.refresh(trigger: .foreground) }

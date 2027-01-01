@@ -44,7 +44,7 @@ public struct HAWatchContext: Codable, Sendable, Equatable {
     // MARK: Credentials
 
     /// OAuth tokens without the current access token (expired, so the watch refreshes first).
-    static func transferable(_ credentials: HACredentials) -> HACredentials {
+    public static func transferable(_ credentials: HACredentials) -> HACredentials {
         guard case .oauth(var tokens) = credentials else { return credentials }
         tokens.accessToken = ""
         tokens.expiresAt = .distantPast

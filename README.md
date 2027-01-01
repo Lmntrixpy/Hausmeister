@@ -135,6 +135,9 @@ Kartengrößen kommen aus deiner Dashboard-Konfiguration, die Bedienelemente sin
   danach geprüft. Eine Tastenleiste über der Tastatur ergänzt Ctrl und Alt (für die nächste Taste), Esc, Tab,
   Pfeile, Pos1/Ende, Bild auf/ab, Entf, F1–F12, häufige Sonderzeichen und Einfügen. Neun Farbthemes
   (Dunkel, Hell, Solarized, Dracula, Nord, Gruvbox, One Dark, Retro) oder automatisch, Schriftgröße wählbar.
+- **iCloud-Abgleich (freiwillig):** Einstellungen, Anmeldung und SSH-Schlüssel einzeln einschaltbar (Einstellungen →
+  iCloud). Token, Schlüssel und alles über dein Zuhause liegen Ende-zu-Ende verschlüsselt im iCloud-Schlüsselbund,
+  nur Darstellung und Sortierung im normalen iCloud-Speicher. Ein neues Gerät bietet dein Zuhause beim Verbinden an.
 - **YAML mit Syntaxfarben:** wie im Xcode-Editor (Standard-Theme hell und dunkel), mit Zeilennummern.
 
 ## Voraussetzungen
@@ -159,7 +162,7 @@ open Hausmeister.xcodeproj
 
 Wähle das Schema **Hausmeister** und einen iPhone- oder iPad-Simulator und starte die App. Beim ersten Start gibst
 du die externe und/oder lokale Adresse deines Servers ein und meldest dich an. Die Zugangsdaten liegen nur im
-Schlüsselbund des Geräts. Abmelden widerruft den Token auf dem Server.
+Schlüsselbund des Geräts, außer du schaltest den iCloud-Abgleich der Anmeldung ein. Abmelden widerruft den Token auf dem Server.
 
 ### Signing für echte Geräte
 
@@ -174,6 +177,9 @@ cp Config/Signing.local.xcconfig.example Config/Signing.local.xcconfig
 Die Widget-Erweiterung bekommt automatisch `<Bundle-ID>.Widgets`, beide teilen die App Group
 `group.<Bundle-ID>`. Die Watch-App bekommt `<Bundle-ID>.watchkitapp`, ihre Komplikationen
 `<Bundle-ID>.watchkitapp.Widgets`; beide teilen auf der Watch die App Group `group.<Bundle-ID>`. Xcode legt sie mit automatischem Signing selbst an.
+
+Der iCloud-Abgleich der Darstellung braucht die Fähigkeit „iCloud“ (Key-Value-Speicher) für die App-ID; auch sie
+ergänzt Xcode bei automatischem Signing.
 
 Wähle das Team nicht im Signing-Tab von Xcode aus: Xcode schreibt es sonst wieder in `project.xcproj`. Für den
 Simulator ist kein Team nötig.
