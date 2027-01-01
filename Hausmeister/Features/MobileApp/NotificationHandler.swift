@@ -104,18 +104,34 @@ final class NotificationHandler: NSObject {
 }
 
 extension NotificationHandler: UNUserNotificationCenterDelegate {
+    // Both methods use the completion handler on purpose: the system calls them on the main
+    // thread and expects the answer there. The `async` versions answer from a background
+    // thread, and UIKit then aborts the app if the tap has launched it.
+
     /// In the foreground: show it anyway (banner, list, sound).
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification)
-        async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound, .badge]
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .list, .sound, .badge])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
         let identifier = response.actionIdentifier
         let reply = (response as? UNTextInputNotificationResponse)?.userText
         // Only plist types: safe to hand to the main actor.
         nonisolated(unsafe) let userInfo = response.notification.request.content.userInfo
-        await respond(actionIdentifier: identifier, replyText: reply, userInfo: userInfo)
+        // Only called on the main actor.
+        nonisolated(unsafe) let completionHandler = completionHandler
+        Task { @MainActor in
+            await respond(actionIdentifier: identifier, replyText: reply, userInfo: userInfo)
+            completionHandler()
+        }
     }
 
     /// "Notification settings" link in iOS Settings → opens ours.
