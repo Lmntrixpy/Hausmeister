@@ -17346,6 +17346,29 @@
         }
       }
     },
+    "SSH-Shell" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH-Shell"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSH shell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell SSH"
+          }
+        }
+      }
+    },
     "SSID" : {
       "extractionState" : "manual",
       "shouldTranslate" : false
@@ -22176,6 +22199,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si"
+          }
+        }
+      }
+    },
+    "Wenn du die Shell nutzt, verbindet sich die App per SSH direkt mit dem Server, den du einträgst. Passwort, privater Schlüssel und Passphrase liegen verschlüsselt im iOS-Schlüsselbund dieses Geräts und werden nicht mit Erweiterungen oder der Watch geteilt. Der private Schlüssel verlässt das Gerät nur, wenn du die SSH-Daten in iCloud sicherst (siehe iCloud). Adresse, Benutzername und die bestätigten Hostschlüssel liegen in den Einstellungen der App. Abmelden löscht Passwort und Schlüssel." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du die Shell nutzt, verbindet sich die App per SSH direkt mit dem Server, den du einträgst. Passwort, privater Schlüssel und Passphrase liegen verschlüsselt im iOS-Schlüsselbund dieses Geräts und werden nicht mit Erweiterungen oder der Watch geteilt. Der private Schlüssel verlässt das Gerät nur, wenn du die SSH-Daten in iCloud sicherst (siehe iCloud). Adresse, Benutzername und die bestätigten Hostschlüssel liegen in den Einstellungen der App. Abmelden löscht Passwort und Schlüssel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you use the shell, the app connects over SSH directly to the server you enter. Password, private key and passphrase are stored encrypted in this device’s iOS keychain and are not shared with extensions or the watch. The private key only leaves the device if you save the SSH data to iCloud (see iCloud). Address, user name and the host keys you confirmed are kept in the app’s settings. Signing out deletes password and key."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque vous utilisez le shell, l’app se connecte directement par SSH au serveur que vous indiquez. Le mot de passe, la clé privée et la phrase secrète sont stockés chiffrés dans le trousseau iOS de cet appareil et ne sont pas partagés avec les extensions ni avec la montre. La clé privée ne quitte l’appareil que si vous enregistrez les données SSH dans iCloud (voir iCloud). L’adresse, le nom d’utilisateur et les clés d’hôte confirmées sont conservés dans les réglages de l’app. La déconnexion supprime le mot de passe et la clé."
           }
         }
       }

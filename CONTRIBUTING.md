@@ -66,5 +66,5 @@ Exports of a real instance contain private data and don't belong in the reposito
 ## License of contributions
 
 By submitting a contribution, you agree that it is licensed under the project's license,
-[CC BY-NC 4.0](LICENSE). If you port code from another project, make sure its license allows this and add it to
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+the [PolyForm Noncommercial License 1.0.0](LICENSE). If you port code from another project, make sure its license allows
+this and add it to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

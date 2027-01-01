@@ -1,7 +1,7 @@
 # Third-party notices
 
-Hausmeister itself is licensed under [CC BY-NC 4.0](LICENSE). That license does not apply to the third-party material
-listed here, which stays under its own terms.
+Hausmeister itself is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). That license
+does not apply to the third-party material listed here, which stays under its own terms.
 
 ## Code included in this repository
 

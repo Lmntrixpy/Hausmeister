@@ -105,4 +105,4 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 ## License
 
-[CC BY-NC 4.0](../LICENSE), like the rest of the project.
+[PolyForm Noncommercial License 1.0.0](../LICENSE), like the rest of the project.

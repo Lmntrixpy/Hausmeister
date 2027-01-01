@@ -8,7 +8,7 @@
 
 ![Platforms: iOS and iPadOS 17+, watchOS 10+](https://img.shields.io/badge/platforms-iOS%2017%2B%20%7C%20iPadOS%2017%2B%20%7C%20watchOS%2010%2B-blue)
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange)
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](LICENSE)
 
 </div>
 
@@ -19,6 +19,17 @@ your dashboard configuration; the controls are native iOS components, not a wrap
 > [!NOTE]
 > Hausmeister is an unofficial community project. It is not affiliated with Home Assistant, the Open Home Foundation
 > or Nabu Casa.
+
+<p align="center">
+  <img src="docs/images/iphone-home-dark.png" width="24%" alt="Home dashboard on iPhone in dark mode">
+  <img src="docs/images/iphone-rooms.png" width="24%" alt="Living room view with light and blind controls">
+  <img src="docs/images/iphone-energy.png" width="24%" alt="Energy dashboard with distribution and sources">
+  <img src="docs/images/iphone-custom-cards-dark.png" width="24%" alt="Mushroom and Bubble cards drawn natively">
+</p>
+<p align="center">
+  <img src="docs/images/ipad-energy.png" width="70%" alt="Energy dashboard on iPad with graphs in two columns">
+</p>
+<p align="center"><sub>Screenshots from the built-in demo mode.</sub></p>
 
 ## Contents
 
@@ -188,10 +199,15 @@ The app collects no data about you. It talks to your own Home Assistant server a
 
 Copyright © 2026–2027 [Lmntrixpy](https://github.com/Lmntrixpy)
 
-Hausmeister is licensed under the
-[Creative Commons Attribution-NonCommercial 4.0 International License](https://creativecommons.org/licenses/by-nc/4.0/)
-(CC BY-NC 4.0). You may use, share and adapt it for non-commercial purposes as long as you give appropriate credit, link
-to the license and indicate your changes. Commercial use is not permitted. The full text is in [LICENSE](LICENSE).
+Hausmeister is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). In short:
+
+- You may use, change and redistribute the app, including your own modified versions, for noncommercial purposes.
+- Every copy you pass on must include the license (or a link to it) and the `Required Notice` line that names the original
+  author.
+- Commercial use is not permitted.
+
+This summary is not a substitute for the [license text](LICENSE). Because commercial use is excluded, Hausmeister is
+source-available rather than open source in the sense of the OSI definition.
 
 Third-party code and libraries keep their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
