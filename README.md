@@ -65,8 +65,9 @@ your dashboard configuration; the controls are native iOS components, not a wrap
 - **Widgets, controls and Live Activities.** For the Home Screen, Lock Screen, Control Center, Action button and Dynamic
   Island.
 - **Shortcuts, Siri and Spotlight.**
-- **Mobile app integration.** Registers as a device with sensors, location and `notify.mobile_app_*` notifications, like
-  the official app.
+- **CarPlay, NFC tags and focus filters.** CarPlay needs [Apple's approval](#carplay) on a device.
+- **Mobile app integration.** Registers as a device with sensors, location, iBeacon zones and `notify.mobile_app_*`
+  notifications, like the official app.
 - **Camera live streams (WebRTC, two-way audio), kiosk mode for wall tablets, app lock and an SSH shell.**
 - **Optional iCloud sync** for settings, sign-in and SSH keys.
 - **Several homes.** Sign in to more than one Home Assistant server and switch between them.
@@ -127,7 +128,20 @@ With automatic signing, Xcode creates the remaining identifiers and capabilities
 | `<bundle ID>.watchkitapp.Widgets` | Watch complications |
 | `group.<bundle ID>` | App Group shared by the app and its extensions |
 
-Syncing the appearance settings also needs the iCloud capability (key-value storage) for the app ID.
+### CarPlay
+
+CarPlay works in the simulator. On a device it needs an entitlement that Apple approves per developer account (category
+“driving task”, [request it here](https://developer.apple.com/contact/carplay/)). With the approval, add this line to
+`Config/Signing.local.xcconfig`:
+
+```
+HAUSMEISTER_ENTITLEMENTS = Config/Hausmeister-CarPlay.entitlements
+```
+
+### Other capabilities
+
+NFC tags need the NFC Tag Reading capability. Syncing the appearance settings also needs the iCloud capability
+(key-value storage) for the app ID.
 
 `Config/Info.plist` allows unencrypted connections, because servers on a local network are often reached over `http://`
 and their address is only known at run time.

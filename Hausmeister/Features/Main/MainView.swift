@@ -25,6 +25,9 @@ struct MainView: View {
     struct LinkedEntity: Identifiable {
         let id: String
     }
+    /// A window opened for one dashboard keeps it.
+    private let followsFocus: Bool
+    private let focus = FocusController.shared
     /// Dashboard chosen in the app for launch; empty = Home Assistant's default.
     @AppStorage private var defaultDashboard: String
 
@@ -32,6 +35,7 @@ struct MainView: View {
         self.session = session
         // A window opened for one dashboard ("Dashboard in eigenem Fenster") starts there.
         _selection = State(initialValue: initialDashboard.map(SidebarItem.dashboard))
+        followsFocus = initialDashboard == nil
         _defaultDashboard = AppStorage(wrappedValue: "", DefaultDashboardPreference.storageKey(serverID: session.client.server.id))
     }
 
@@ -116,6 +120,12 @@ struct MainView: View {
             if active { goHome() }
         }
         .onChange(of: kiosk.homeToken) { goHome() }
+        .onChange(of: focus.dashboard(in: session.serverID)) {
+            // Only from one dashboard to another: settings and the like stay open.
+            guard followsFocus, currentDashboard != nil, let start = startDashboard else { return }
+            requestedView = nil
+            selection = .dashboard(start)
+        }
         .onChange(of: kiosk.reloadToken) {
             guard let currentDashboard else { return }
             Task { await session.dashboards.load(currentDashboard, force: true) }
@@ -168,7 +178,7 @@ struct MainView: View {
                 selection = nil
             }
             // Open the start dashboard at launch (the cached list makes this immediate).
-            if selection == nil, let start = session.dashboards.startDashboard(preferred: defaultDashboard.isEmpty ? nil : defaultDashboard) {
+            if selection == nil, let start = startDashboard {
                 selection = .dashboard(start)
             }
         }
@@ -181,10 +191,15 @@ extension MainView {
         linkedEntity = nil
         showsAssist = false
         requestedView = nil
-        let preferred = kiosk.settings.dashboard ?? (defaultDashboard.isEmpty ? nil : defaultDashboard)
-        if let start = session.dashboards.startDashboard(preferred: preferred) {
-            selection = .dashboard(start)
-        }
+        if let start = startDashboard { selection = .dashboard(start) }
+    }
+
+    /// In this order: the kiosk's dashboard, the current focus's, the one chosen in the app, and
+    /// Home Assistant's default.
+    var startDashboard: String? {
+        let chosen = defaultDashboard.isEmpty ? nil : defaultDashboard
+        let preferred = (kiosk.isActive ? kiosk.settings.dashboard : nil) ?? focus.dashboard(in: session.serverID) ?? chosen
+        return session.dashboards.startDashboard(preferred: preferred)
     }
 
     var currentDashboard: String? {

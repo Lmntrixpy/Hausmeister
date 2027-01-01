@@ -106,8 +106,10 @@ final class AppModel {
     // MARK: - Homes
 
     /// Shows another of the user's homes. Also leaves the demo.
-    func open(home id: UUID) {
+    /// - Parameter byFocus: a focus filter does it, and undoes it when the focus ends.
+    func open(home id: UUID, byFocus: Bool = false) {
         guard id != openHomeID, homes.contains(where: { $0.id == id }) else { return }
+        if !byFocus { FocusController.shared.homeChosen() }
         serverStore.activate(id)
         guard !serverStore.isDemoActive else { return switchServer(demo: false) }
         session?.stop()

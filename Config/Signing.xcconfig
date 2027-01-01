@@ -11,6 +11,12 @@
 
 HAUSMEISTER_BUNDLE_ID = io.github.lmntrixpy.Hausmeister
 
+// CarPlay needs an entitlement that Apple approves per team. Without it, signing for a device
+// fails, so only the simulator has CarPlay by default. With the approval, set in
+// Signing.local.xcconfig:  HAUSMEISTER_ENTITLEMENTS = Config/Hausmeister-CarPlay.entitlements
+HAUSMEISTER_ENTITLEMENTS = Config/Hausmeister.entitlements
+HAUSMEISTER_ENTITLEMENTS[sdk=iphonesimulator*] = Config/Hausmeister-CarPlay.entitlements
+
 #include? "Signing.local.xcconfig"
 
 PRODUCT_BUNDLE_IDENTIFIER = $(HAUSMEISTER_BUNDLE_ID)

@@ -26,6 +26,9 @@
 	<!-- App Group shared with the widget extension (see HASharedContainer). -->
 	<key>HausmeisterAppGroup</key>
 	<string>$(HAUSMEISTER_APP_GROUP)</string>
+	<!-- Which entitlements the app was built with: CarPlay is only offered with those for it. -->
+	<key>HausmeisterEntitlements</key>
+	<string>$(HAUSMEISTER_ENTITLEMENTS)</string>
 	<!-- hausmeister:// links from widgets, controls and Shortcuts (HADeepLink). -->
 	<key>CFBundleURLTypes</key>
 	<array>

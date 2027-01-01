@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Hausmeister.entitlements plus CarPlay, which Apple must approve per team. Signing for a
+	     device fails without the approval, so this file is opt-in (see Signing.xcconfig); the
+	     simulator always uses it. Keep both files equal otherwise (CarPlayTests compares them). -->
+	<key>com.apple.developer.carplay-driving-task</key>
+	<true/>
+	<!-- Shared by app and widget extension: server configuration, widget catalogue and
+	     (as Keychain access group) the credentials. -->
+	<!-- APNs for Live Activity updates from the optional push server (PushServer/).
+	     Automatic signing switches to "production" for distribution builds. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- iCloud key-value store for cosmetic settings (CloudSync). Secrets use iCloud Keychain,
+	     which needs no entitlement. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
+	<!-- Mobile App integration: Wi-Fi name sensor and time-sensitive notifications. -->
+	<key>com.apple.developer.networking.wifi-info</key>
+	<true/>
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
+	<!-- Reading and writing NFC tags. -->
+	<key>com.apple.developer.nfc.readersession.formats</key>
+	<array>
+		<string>TAG</string>
+	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(HAUSMEISTER_APP_GROUP)</string>
+	</array>
+</dict>
+</plist>

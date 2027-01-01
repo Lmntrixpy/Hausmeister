@@ -173,6 +173,13 @@ itself, even without the iPhone nearby.
 
 ## Shortcuts, Siri and system integration
 
+- **NFC tags:** scan and write Home Assistant's tags, create, rename and delete them, and report one as scanned to try out its
+  automations. Tags work with the official apps and vice versa. With the Shortcuts action “Report tag as scanned” in an
+  “NFC” automation, a tag works without opening the app.
+- **Focus filter:** a start dashboard per Focus, also from another home, in iOS Settings → Focus.
+- **CarPlay:** run scenes, scripts and buttons, and control garage doors, gates and locks, with live states. CarPlay asks before
+  opening and unlocking. Settings → CarPlay chooses the entries. Needs
+  [Apple's approval](../README.md#carplay) on a device.
 - **Shortcuts actions:** switch a device, set brightness or temperature, control a cover or lock, run a script, scene or
   automation, get a state, ask Assist, render a template, perform any action with JSON data, fire an event, get a camera image, open a
   dashboard or entity, switch to another home (in the background, for example in an automation when you arrive), and start or end a Live Activity.
@@ -191,6 +198,9 @@ Like the official app, Hausmeister registers as a device in Home Assistant (Sett
   automations keep working.
 - **Location:** a device tracker based on significant location changes and the zones from Home Assistant (entering and
   leaving), also in the background.
+- **iBeacons:** a zone with the attribute `beacon` (`uuid`, optionally `major` and `minor`, set with `customize:`) is also
+  detected through its beacon and fires `ios.zone_entered` and `ios.zone_exited`, like the official app.
+- **Focus:** with Hausmeister's focus filter, the sensors `focus` and `focus_name` tell which Focus is on.
 - **Notifications:** `notify.mobile_app_<device>` with title, subtitle, sound, badge, groups, `tag`, interruption level,
   images, videos and camera images, actions (including text input, event `mobile_app_notification_action`) and links
   (`url`, `entityId:`).

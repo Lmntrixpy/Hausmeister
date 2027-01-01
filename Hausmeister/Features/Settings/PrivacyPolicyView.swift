@@ -21,7 +21,7 @@ struct PrivacyPolicyView: View {
         Part(title: "Apple Watch",
              text: "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist."),
         Part(title: "Home-Assistant-App",
-             text: "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten."),
+             text: "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten. Fügst du einem Fokus in iOS den Filter von Hausmeister hinzu, sendet die App auch, ob dieser Fokus an ist und wie du ihn dort genannt hast. Hat eine Zone einen iBeacon, bemerkt ihn die App über deine Standortfreigabe und meldet es dem Zuhause, zu dem die Zone gehört. Scannst du einen NFC-Tag, geht seine ID an deinen Server."),
         Part(title: "Push-Server",
              text: "Benachrichtigungen und Live-Aktivitäten bei geschlossener App laufen über einen Push-Server, den du selbst betreibst, und über den Apple Push Notification Service. Der Push-Server erhält den Inhalt der Benachrichtigungen und Live-Aktivitäten sowie Push-Token deines Geräts. Ohne eingetragenen Push-Server wird nichts davon übertragen."),
         Part(title: "SSH-Shell",
@@ -31,7 +31,7 @@ struct PrivacyPolicyView: View {
         Part(title: "Inhalte von anderen Anbietern",
              text: "Kartenansichten nutzen Apple Karten. Bild-, Webseiten- und benutzerdefinierte Karten laden Inhalte von den Adressen, die in deinem Dashboard eingetragen sind. Diese Anbieter sehen dabei deine IP-Adresse, und es gelten ihre Datenschutzbestimmungen."),
         Part(title: "Berechtigungen",
-             text: "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."),
+             text: "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen. NFC nutzt sie nur, während du einen Tag scannst oder beschreibst."),
         Part(title: "Kontakt",
              text: "Fragen zum Datenschutz kannst du als Issue im GitHub-Repository des Projekts stellen. Änderungen an dieser Erklärung stehen dort ebenfalls."),
     ]
@@ -39,7 +39,7 @@ struct PrivacyPolicyView: View {
     var body: some View {
         List {
             Section {
-                Text("Stand: 1. Januar 2027")
+                Text("Stand: 2. Januar 2027")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

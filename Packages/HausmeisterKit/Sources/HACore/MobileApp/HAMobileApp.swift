@@ -267,9 +267,12 @@ public struct HAMobileAppLocation: Sendable, Equatable {
     public var speed: Double?
     public var course: Double?
     public var battery: Int?
+    /// Where the device is, if something other than the position says so (a beacon).
+    public var locationName: String?
 
     public init(latitude: Double, longitude: Double, accuracy: Double, altitude: Double? = nil,
-                verticalAccuracy: Double? = nil, speed: Double? = nil, course: Double? = nil, battery: Int? = nil) {
+                verticalAccuracy: Double? = nil, speed: Double? = nil, course: Double? = nil, battery: Int? = nil,
+                locationName: String? = nil) {
         self.latitude = latitude
         self.longitude = longitude
         self.accuracy = accuracy
@@ -278,6 +281,7 @@ public struct HAMobileAppLocation: Sendable, Equatable {
         self.speed = speed
         self.course = course
         self.battery = battery
+        self.locationName = locationName
     }
 
     public var data: JSONValue {
@@ -291,6 +295,7 @@ public struct HAMobileAppLocation: Sendable, Equatable {
         if let speed, speed >= 0 { data["speed"] = .number(speed) }
         if let course, course >= 0 { data["course"] = .number(course) }
         if let battery { data["battery"] = .number(Double(battery)) }
+        if let locationName { data["location_name"] = .string(locationName) }
         return .object(data)
     }
 }

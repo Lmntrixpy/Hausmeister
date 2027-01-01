@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Hausmeister** · Last updated: January 1, 2027
+**Hausmeister** · Last updated: January 2, 2027
 
 The app shows its privacy policy under Settings → About, in English, German or French.
 
@@ -62,6 +62,10 @@ sends device sensors such as battery, storage, connection type and Wi-Fi name, a
 steps, only to your own server, where they are stored like any Home Assistant integration’s data. If you’re signed in to
 several homes, each of them receives this data.
 
+If you add Hausmeister’s filter to a Focus in iOS, the app also sends whether that Focus is on and the name you gave it there.
+If a zone has an iBeacon, the app uses your location permission to notice it and tells the home the zone belongs to. When you
+scan an NFC tag, its ID goes to your server.
+
 ## Push server
 
 Notifications and Live Activities while the app is closed go through a push server you run yourself and Apple Push
@@ -90,8 +94,9 @@ providers see your IP address, and their privacy policies apply.
 
 The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app
 lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion &
-fitness. It asks for the microphone when you want to talk to Assist or through a camera, and for the camera when motion should wake
-the kiosk screen. iOS only reveals the Wi-Fi name with location access.
+fitness. It uses NFC only while you scan or write a tag. It asks for the microphone when you want to talk to Assist or
+through a camera, and for the camera when motion should wake the kiosk screen. iOS only reveals the Wi-Fi name with
+location access.
 
 ## Contact
 

@@ -40,6 +40,8 @@ final class MobileAppService {
 
     /// The sensors as last sent (for the settings page).
     private(set) var sensors: [HAMobileAppSensor] = []
+    /// The zones of each home, as last read.
+    private(set) var zones: [UUID: [HAZone]] = [:]
     private var states: [UUID: HomeState] = [:]
 
     @ObservationIgnored private let log = Logger(subsystem: "Hausmeister", category: "mobile-app")
@@ -80,6 +82,9 @@ final class MobileAppService {
         LocationTracker.shared.onUpdate = { [weak self] location, trigger in
             self?.locationChanged(location, trigger: trigger)
         }
+        LocationTracker.shared.onBeacon = { [weak self] region, inside in
+            self?.beaconChanged(region, inside: inside)
+        }
         LocationTracker.shared.apply(enabled: MobileAppPreferences.locationEnabled && isEnabled)
         UIDevice.current.isBatteryMonitoringEnabled = true
         ConnectionMonitor.shared.start()
@@ -88,6 +93,8 @@ final class MobileAppService {
 
     /// Registers if needed, updates the registrations and sends sensors.
     func refresh(trigger: SensorTrigger) async {
+        // Also for the start dashboard, so before the device needs to be registered.
+        if trigger == .launch || trigger == .foreground { await FocusController.shared.refresh() }
         guard isEnabled else { return }
         await forEachHome { _ = await self.ensureRegistered($0) }
         await updateSensors(trigger: trigger)
@@ -113,6 +120,7 @@ final class MobileAppService {
         MobileAppPreferences.forget(home: home)
         states[home] = nil
         resolvers[home] = nil
+        zones[home] = nil
         if HAServerStore().homes().isEmpty {
             sensors = []
             LocationTracker.shared.apply(enabled: false)
@@ -222,6 +230,13 @@ final class MobileAppService {
         await forEachHome { await self.send(current, to: $0) }
     }
 
+    /// Only the focus: iOS gives the app little time when a focus starts in the background.
+    func updateFocus(_ changed: [HAMobileAppSensor]) async {
+        guard isEnabled, !changed.isEmpty else { return }
+        sensors = sensors.filter { old in !changed.contains { $0.uniqueID == old.uniqueID } } + changed
+        await forEachHome { await self.send(changed, to: $0) }
+    }
+
     private func send(_ current: [HAMobileAppSensor], to server: HAServerConfiguration) async {
         // Only what changed (the trigger sensor always changes with a new trigger).
         let changed = current.filter { states[server.id]?.lastSent[$0.uniqueID] != $0.updateData }
@@ -252,15 +267,81 @@ final class MobileAppService {
 
     func sendLocation(_ location: CLLocation, trigger: SensorTrigger) async {
         guard isEnabled, MobileAppPreferences.locationEnabled else { return }
-        let battery = UIDevice.current.batteryLevel
-        let data = HAMobileAppLocation(
+        await forEachHome { await self.send(location, to: $0) }
+        await updateSensors(trigger: trigger, location: location)
+    }
+
+    private var batteryPercent: Int? {
+        let level = UIDevice.current.batteryLevel
+        return level >= 0 ? Int((level * 100).rounded()) : nil
+    }
+
+    private func send(_ location: CLLocation, to server: HAServerConfiguration) async {
+        // At a zone's beacon, the zone counts and not a rough fix next to it.
+        let atBeacon = await beaconZone(server).flatMap { zone in
+            let distance = location.distance(from: CLLocation(latitude: zone.latitude, longitude: zone.longitude))
+            return zone.isPlausible(distance: distance, accuracy: location.horizontalAccuracy) ? zone : nil
+        }
+        let data = atBeacon?.location(battery: batteryPercent) ?? HAMobileAppLocation(
             latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
             accuracy: location.horizontalAccuracy, altitude: location.altitude,
             verticalAccuracy: location.verticalAccuracy, speed: location.speed, course: location.course,
-            battery: battery >= 0 ? Int((battery * 100).rounded()) : nil
+            battery: batteryPercent
         )
-        await forEachHome { server in _ = await self.withWebhook(server) { try await $0.updateLocation(data) } }
-        await updateSensors(trigger: trigger, location: location)
+        _ = await withWebhook(server) { try await $0.updateLocation(data) }
+    }
+
+    // MARK: - Beacons
+
+    private func beaconChanged(_ region: HAZoneRegionID, inside: Bool) {
+        // iOS may have started the app only for this and would suspend it at once.
+        let background = BackgroundTime()
+        Task {
+            await self.reportBeacon(region, inside: inside)
+            background.end()
+        }
+    }
+
+    /// Like the official app: an event for automations, and the zone as the device's location.
+    private func reportBeacon(_ region: HAZoneRegionID, inside: Bool) async {
+        guard isEnabled, MobileAppPreferences.locationEnabled, let server = homes.first(where: { $0.id == region.zone.serverID }) else { return }
+        let event = HAMobileAppDevice.zoneEvent(entered: inside, zone: region.zone.id, deviceID: MobileAppPreferences.deviceID, deviceName: deviceName)
+        _ = await withWebhook(server) { try await $0.fireEvent(event.type, data: event.data) }
+        if let zone = await knownZones(server).first(where: { $0.id == region.zone.id }), !zone.isPassive {
+            if inside {
+                _ = await withWebhook(server) { try await $0.updateLocation(zone.location(battery: self.batteryPercent)) }
+            } else if let location = await LocationTracker.shared.currentLocation() {
+                // Out of the beacon's reach says nothing about where the device is now.
+                await send(location, to: server)
+            }
+        }
+        await updateSensors(trigger: inside ? .beaconEntered : .beaconExited)
+    }
+
+    /// The zone whose beacon is in reach (the smallest, as Home Assistant chooses).
+    private func beaconZone(_ server: HAServerConfiguration) async -> HAZone? {
+        let inReach = Set(LocationTracker.shared.beaconsInReach.filter { $0.zone.serverID == server.id }.map(\.zone.id))
+        guard !inReach.isEmpty else { return nil }
+        return await knownZones(server).filter { inReach.contains($0.id) && !$0.isPassive }.min { $0.radius < $1.radius }
+    }
+
+    private func knownZones(_ server: HAServerConfiguration) async -> [HAZone] {
+        if let known = zones[server.id] { return known }
+        guard let states = await withWebhook(server, { try await $0.zones() }) else { return [] }
+        let read = states.compactMap(HAZone.init(state:))
+        zones[server.id] = read
+        return read
+    }
+
+    // MARK: - Tags
+
+    /// Reports an NFC tag; Home Assistant fires `tag_scanned`. Returns whether it arrived.
+    func scanTag(_ id: String, home: UUID) async -> Bool {
+        guard isEnabled, let server = homes.first(where: { $0.id == home }) else { return false }
+        return await withWebhook(server) { webhook in
+            try await webhook.scanTag(id)
+            return true
+        } ?? false
     }
 
     /// Silent push / local push "request_location_update".
@@ -275,10 +356,12 @@ final class MobileAppService {
     /// Zones to watch (entering / leaving updates the location at once).
     private func updateZones() async {
         guard MobileAppPreferences.locationEnabled else { return }
-        var zones: [UUID: [HAEntityState]] = [:]
-        await forEachHome { server in zones[server.id] = await self.withWebhook(server) { try await $0.zones() } }
+        var states: [UUID: [HAEntityState]] = [:]
+        await forEachHome { server in states[server.id] = await self.withWebhook(server) { try await $0.zones() } }
         // Nobody answered: keep the regions monitored so far.
-        if !zones.isEmpty { LocationTracker.shared.monitor(zones: zones) }
+        guard !states.isEmpty else { return }
+        for (home, states) in states { zones[home] = states.compactMap(HAZone.init(state:)) }
+        LocationTracker.shared.monitor(zones: zones.filter { states[$0.key] != nil })
     }
 
     // MARK: - Notifications
@@ -340,6 +423,22 @@ final class MobileAppService {
     func fireActionEvent(_ data: [String: JSONValue], home: UUID?) async {
         guard let server = HAServerStore().server(for: home) else { return }
         _ = await withWebhook(server) { try await $0.fireEvent("mobile_app_notification_action", data: data) }
+    }
+}
+
+/// Time to finish something after iOS started the app in the background.
+@MainActor
+private final class BackgroundTime {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init() {
+        id = UIApplication.shared.beginBackgroundTask { MainActor.assumeIsolated { self.end() } }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }
 

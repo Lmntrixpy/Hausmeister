@@ -207,6 +207,29 @@
           }
         }
       }
+    },
+    "NFCReaderUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister liest und beschreibt NFC-Tags für Automationen in Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister reads and writes NFC tags for automations in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausmeister lit et écrit des tags NFC pour les automatisations dans Home Assistant."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

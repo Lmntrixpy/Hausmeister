@@ -1,3 +1,6 @@
 // Copy to Signing.local.xcconfig (ignored by git) and fill in your values.
 DEVELOPMENT_TEAM = ABCDE12345
 HAUSMEISTER_BUNDLE_ID = com.example.Hausmeister
+
+// Only with Apple's approval for CarPlay (category "driving task"):
+// HAUSMEISTER_ENTITLEMENTS = Config/Hausmeister-CarPlay.entitlements

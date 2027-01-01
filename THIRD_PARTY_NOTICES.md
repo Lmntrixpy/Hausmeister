@@ -22,7 +22,7 @@ strategies and energy calculations.
 | Project | License | Used for |
 |---|---|---|
 | [Home Assistant Frontend](https://github.com/home-assistant/frontend) | [Apache 2.0](licenses/Apache-2.0.txt) | Layout engine, strategies, card sizes and features, energy, themes, texts |
-| [Home Assistant for Apple Platforms](https://github.com/home-assistant/iOS) | [Apache 2.0](licenses/Apache-2.0.txt) | Model for the widgets, Shortcuts, mobile app integration, kiosk commands and WebRTC audio output |
+| [Home Assistant for Apple Platforms](https://github.com/home-assistant/iOS) | [Apache 2.0](licenses/Apache-2.0.txt) | Model for the widgets, Shortcuts, mobile app integration, NFC tags, beacons, focus sensors, kiosk commands and WebRTC audio output |
 | [Mushroom](https://github.com/piitaya/lovelace-mushroom) | [Apache 2.0](licenses/Apache-2.0.txt) | Sizes and control logic of the Mushroom cards |
 | [Bubble Card](https://github.com/Clooos/Bubble-Card) | MIT, see below | Sizes, slider and pop-up logic of the Bubble cards |
 

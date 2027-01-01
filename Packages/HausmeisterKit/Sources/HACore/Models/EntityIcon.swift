@@ -102,6 +102,7 @@ public enum EntityIcon {
         case "select", "input_select": return "list.bullet"
         case "calendar": return "calendar"
         case "update": return "arrow.down.circle"
+        case "tag": return "sensor.tag.radiowaves.forward"
         case "vacuum": return "robotic.vacuum"
         case "binary_sensor":
             switch state?.deviceClass {
@@ -181,6 +182,6 @@ extension HAEntityState {
     /// False for domains that only hold a value or a time and therefore always count as active.
     public var hasInactiveState: Bool {
         !["sensor", "weather", "sun", "number", "input_number", "input_select", "select", "input_text", "text", "event",
-          "button", "input_button", "scene"].contains(domain)
+          "button", "input_button", "scene", "tag"].contains(domain)
     }
 }

@@ -46,7 +46,7 @@ public struct HATranslations: Sendable, Equatable {
         case HAEntityState.unknown: return String(localized: "Unbekannt")
         default: break
         }
-        if state.deviceClass == "timestamp", let date = HADate.parse(state.state) {
+        if state.deviceClass == "timestamp" || state.domain == "tag", let date = HADate.parse(state.state) {
             return date.formatted(.relative(presentation: .named))
         }
         if let number = Double(state.state), state.attributes["unit_of_measurement"] != nil || ["sensor", "number", "input_number"].contains(state.domain) {

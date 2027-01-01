@@ -9,11 +9,17 @@ struct DemoSystem: Sendable {
     let categories: JSONValue
     var log: [JSONValue]
     var backups: [JSONValue]
+    /// NFC tags by id, as `tag/list` returns them.
+    private(set) var tags: [String: [String: JSONValue]] = [:]
     /// Changed registry fields per entity, in the format of `config/entity_registry/update`.
     var edits: [String: [String: JSONValue]] = [:]
 
-    init(_ language: DemoLanguage, now: Date = Date()) {
+    init(_ language: DemoLanguage, tags entities: [HAEntityState] = [], now: Date = Date()) {
         self.language = language
+        for entity in entities {
+            guard let id = entity.attributes["tag_id"]?.stringValue else { continue }
+            tags[id] = ["id": .string(id), "name": .string(entity.friendlyName)]
+        }
         labels = language.json(Self.labelsJSON)
         categories = language.json(Self.categoriesJSON)
         let time = now.timeIntervalSince1970
@@ -27,6 +33,15 @@ struct DemoSystem: Sendable {
             Self.backup(language, date: Self.night(now, daysAgo: days), automatic: days < 8, size: 148_000_000 - days * 1_350_000)
         }
     }
+
+    // MARK: Tags
+
+    /// Adds the tag, or changes the given fields.
+    mutating func saveTag(_ id: String, _ fields: [String: JSONValue]) {
+        tags[id] = (tags[id] ?? ["id": .string(id)]).merging(fields) { _, new in new }
+    }
+
+    mutating func deleteTag(_ id: String) { tags[id] = nil }
 
     /// 04:45 in the night, when automatic backups run.
     private static func night(_ now: Date, daysAgo: Double) -> Date {

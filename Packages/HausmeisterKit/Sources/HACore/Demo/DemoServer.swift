@@ -86,7 +86,7 @@ public actor DemoServer {
         home = DemoHome(language: language ?? .current)
         states = [:]
         calendar = .initial(home.language)
-        system = DemoSystem(home.language)
+        system = DemoSystem(home.language, tags: home.states.values.filter { $0.domain == "tag" })
         persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
     }
@@ -102,7 +102,7 @@ public actor DemoServer {
         persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
         calendar = .initial(home.language)
-        system = DemoSystem(home.language)
+        system = DemoSystem(home.language, tags: home.states.values.filter { $0.domain == "tag" })
         backupTask?.cancel()
         backupTask = nil
         offlineUntil = nil
@@ -320,6 +320,16 @@ public actor DemoServer {
             return result
         case "camera/capabilities": return ["frontend_stream_types": []]
         case "system_log/list": return .array(system.log)
+        case "tag/list": return .array(system.tags.values.map(JSONValue.object))
+        case "tag/create", "tag/update", "tag/delete":
+            guard let id = message["tag_id"]?.stringValue else { throw DemoError(code: "invalid_format", message: "required key not provided: tag_id") }
+            guard type == "tag/create" || system.tags[id] != nil else { throw DemoError.notFound("Unable to find tag_id \(id)") }
+            guard type != "tag/delete" else { system.deleteTag(id); return nil }
+            if type == "tag/create", system.tags[id] != nil {
+                throw DemoError(code: "home_assistant_error", message: "Tag with ID \(id) already exists.")
+            }
+            system.saveTag(id, message["name"].map { ["name": $0] } ?? [:])
+            return .object(system.tags[id] ?? [:])
         case "backup/info": return system.info(isRunning: backupTask != nil)
         case "backup/config/info": return ["config": ["automatic_backups_configured": true]]
         case "backup/agents/info": return ["agents": [["agent_id": "backup.local", "name": "local"]]]
@@ -399,6 +409,7 @@ public actor DemoServer {
         case ("media_player_proxy", 3): return image(DemoImages.cover(query["title"] ?? ""))
         case ("mobile_app", 3): return json(["webhook_id": "demo", "cloudhook_url": nil, "remote_ui_url": nil, "secret": nil], 201)
         case ("webhook", 3):
+            if body["type"]?.stringValue == "scan_tag", let id = body["data"]?["tag_id"]?.stringValue { scanTag(id) }
             // The device's sensors and location are accepted and dropped: nothing is kept.
             return body["type"]?.stringValue == "get_zones" ? json(.array(currentStates().filter { $0.domain == "zone" }.map(\.demoJSON))) : json([:])
         case ("config", 4) where parts[2] == "core" && parts[3] == "check_config":
@@ -629,6 +640,15 @@ public actor DemoServer {
     }
 
     // MARK: - System
+
+    private func scanTag(_ id: String) {
+        let now = JSONValue.string(HADate.format(Date()))
+        system.saveTag(id, ["last_scanned": now])
+        if let entity = states.values.first(where: { $0.domain == "tag" && $0.attributes["tag_id"]?.stringValue == id }) {
+            update(entity.entityID, state: now.stringValue)
+        }
+        fire("tag_scanned", ["tag_id": .string(id), "name": system.tags[id]?["name"] ?? .null, "device_id": "demo"])
+    }
 
     private func registryEntry(_ id: String) throws -> JSONValue {
         guard let entry = home.registryEntities.first(where: { $0["ei"]?.stringValue == id }) else { throw DemoError.notFound("Entity not found") }

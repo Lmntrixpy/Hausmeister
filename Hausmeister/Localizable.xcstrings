@@ -19305,29 +19305,6 @@
         }
       }
     },
-    "Stand: 1. Januar 2027" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stand: 1. Januar 2027"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last updated: January 1, 2027"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mise à jour : 1er janvier 2027"
-          }
-        }
-      }
-    },
     "Stand: 25. Dezember 2026" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26766,29 +26743,6 @@
         }
       }
     },
-    "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data. If you’re signed in to several homes, each of them receives this data."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comme l’app officielle, Hausmeister s’enregistre comme appareil dans ton Home Assistant (désactivable). L’app envoie alors des capteurs de l’appareil comme la batterie, le stockage, le type de connexion et le nom du Wi-Fi, et si tu le souhaites la position, l’activité et les pas, uniquement à ton propre serveur, qui les enregistre comme les données de toute intégration Home Assistant. Si tu es connecté à plusieurs maisons, chacune reçoit ces données."
-          }
-        }
-      }
-    },
     "Aus Favoriten entfernen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28625,29 +28579,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’adresse, les identifiants et tous les contenus comme les tableaux de bord, appareils, états et historiques transitent directement entre votre appareil et votre serveur. Le développeur n’en reçoit rien. Ce que votre serveur enregistre dépend de votre installation Home Assistant. Les images en direct des caméras et, si vous y activez le micro, votre voix passent aussi par votre serveur ou vont directement à la caméra. Pour trouver le chemin, l’app peut utiliser les serveurs STUN et TURN configurés dans Home Assistant, qui voient alors votre adresse IP ; un serveur TURN relaie la connexion chiffrée. Ce que vous écrivez ou dites à Assist est envoyé à votre serveur ; l’assistant qui y est configuré détermine s’il utilise pour cela des services cloud. L’app n’enregistre que pendant qu’elle écoute et ne conserve aucun enregistrement."
-          }
-        }
-      }
-    },
-    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. It asks for the microphone when you want to talk to Assist or through a camera, and for the camera when motion should wake the kiosk screen. iOS only reveals the Wi-Fi name with location access."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. Elle demande le micro lorsque tu veux parler à Assist ou via une caméra, et l’appareil photo lorsque le mouvement doit réveiller l’écran du kiosque. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position."
           }
         }
       }
@@ -31247,6 +31178,1570 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparée à la version stable actuelle (version.home-assistant.io ou l’entité de mise à jour de votre serveur). Les administrateurs peuvent mettre à jour sous Administration → Système."
+          }
+        }
+      }
+    },
+    "In Reichweite" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Reichweite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In range"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À portée"
+          }
+        }
+      }
+    },
+    "Nicht in Reichweite" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in Reichweite"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in range"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors de portée"
+          }
+        }
+      }
+    },
+    "iBeacons" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iBeacons"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iBeacons"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iBeacons"
+          }
+        }
+      }
+    },
+    "Den Fokus meldet die App, sobald du in den iOS-Einstellungen unter Fokus den Filter „Hausmeister“ hinzufügst. Dort wählst du auch ein eigenes Start-Dashboard für den Fokus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Fokus meldet die App, sobald du in den iOS-Einstellungen unter Fokus den Filter „Hausmeister“ hinzufügst. Dort wählst du auch ein eigenes Start-Dashboard für den Fokus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app reports your Focus once you add the “Hausmeister” filter in iOS Settings under Focus. That is also where you choose a start dashboard for the Focus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app signale votre mode de concentration dès que vous ajoutez le filtre « Hausmeister » dans les réglages iOS, sous Concentration. Vous y choisissez aussi un tableau de bord de démarrage pour ce mode."
+          }
+        }
+      }
+    },
+    "Eine Zone kann auch über einen iBeacon erkannt werden. Gib ihr dafür in Home Assistant unter `customize:` das Attribut `beacon` mit `uuid` und auf Wunsch `major` und `minor`." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Zone kann auch über einen iBeacon erkannt werden. Gib ihr dafür in Home Assistant unter `customize:` das Attribut `beacon` mit `uuid` und auf Wunsch `major` und `minor`."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A zone can also be detected through an iBeacon. To do so, give it the attribute `beacon` with `uuid` and, if you like, `major` and `minor` under `customize:` in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une zone peut aussi être détectée par un iBeacon. Pour cela, donnez-lui dans Home Assistant, sous `customize:`, l’attribut `beacon` avec `uuid` et, si vous le souhaitez, `major` et `minor`."
+          }
+        }
+      }
+    },
+    "Kommt der Beacon einer Zone in Reichweite, gilt das Gerät als dort, auch wenn GPS ungenau ist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt der Beacon einer Zone in Reichweite, gilt das Gerät als dort, auch wenn GPS ungenau ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a zone’s beacon comes into range, the device counts as being there, even if GPS is inaccurate."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque la balise d’une zone est à portée, l’appareil est considéré comme s’y trouvant, même si le GPS est imprécis."
+          }
+        }
+      }
+    },
+    "NFC-Tags" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NFC-Tags"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NFC tags"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags NFC"
+          }
+        }
+      }
+    },
+    "NFC-Tag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NFC-Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NFC tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag NFC"
+          }
+        }
+      }
+    },
+    "CarPlay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay"
+          }
+        }
+      }
+    },
+    "Öffne Hausmeister auf dem iPhone und melde dich an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Hausmeister auf dem iPhone und melde dich an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Hausmeister on the iPhone and sign in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Hausmeister sur l’iPhone et connectez-vous."
+          }
+        }
+      }
+    },
+    "Geöffnet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geöffnet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert"
+          }
+        }
+      }
+    },
+    "Nichts ausgewählt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts ausgewählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing selected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune sélection"
+          }
+        }
+      }
+    },
+    "Wähle in Hausmeister auf dem iPhone unter Einstellungen → CarPlay aus, was hier erscheint." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle in Hausmeister auf dem iPhone unter Einstellungen → CarPlay aus, was hier erscheint."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose what appears here in Hausmeister on the iPhone under Settings → CarPlay."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez ce qui apparaît ici dans Hausmeister sur l’iPhone, sous Réglages → CarPlay."
+          }
+        }
+      }
+    },
+    "Keine Verbindung zu Home Assistant" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zu Home Assistant"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection to Home Assistant"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de connexion à Home Assistant"
+          }
+        }
+      }
+    },
+    "„%@“ braucht Eingaben. Starte es auf dem iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ braucht Eingaben. Starte es auf dem iPhone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” needs input. Run it on the iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » demande une saisie. Lancez-le sur l’iPhone."
+          }
+        }
+      }
+    },
+    "„%@“ ist nicht verfügbar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist nicht verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is unavailable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas disponible"
+          }
+        }
+      }
+    },
+    "„%@“ öffnen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ öffnen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir « %@ » ?"
+          }
+        }
+      }
+    },
+    "„%@“ aufschließen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ aufschließen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouiller « %@ » ?"
+          }
+        }
+      }
+    },
+    "Aufschließen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufschließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouiller"
+          }
+        }
+      }
+    },
+    "Nichts vorhanden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts vorhanden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing available"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de disponible"
+          }
+        }
+      }
+    },
+    "Standard sind alle Szenen, Garagentore, Tore, Türen und Schlösser. Vor dem Öffnen und Aufschließen fragt CarPlay nach. Die App-Sperre gilt im Auto nicht." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard sind alle Szenen, Garagentore, Tore, Türen und Schlösser. Vor dem Öffnen und Aufschließen fragt CarPlay nach. Die App-Sperre gilt im Auto nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By default, all scenes, garage doors, gates, doors and locks appear. CarPlay asks before opening and unlocking. The app lock doesn’t apply in the car."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par défaut, toutes les scènes, portes de garage, portails, portes et serrures apparaissent. CarPlay demande confirmation avant d’ouvrir ou de déverrouiller. Le verrouillage de l’app ne s’applique pas en voiture."
+          }
+        }
+      }
+    },
+    "Das ist kein Tag für Home Assistant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Tag für Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn’t a Home Assistant tag."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas un tag Home Assistant."
+          }
+        }
+      }
+    },
+    "Der Tag ist schreibgeschützt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Tag ist schreibgeschützt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tag is write-protected."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tag est protégé en écriture."
+          }
+        }
+      }
+    },
+    "Dieser Tag lässt sich nicht verwenden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Tag lässt sich nicht verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This tag can’t be used."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce tag ne peut pas être utilisé."
+          }
+        }
+      }
+    },
+    "Auf den Tag passen nur %lld Byte, gebraucht werden %lld." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf den Tag passen nur %lld Byte, gebraucht werden %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tag only holds %lld bytes, but %lld are needed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tag ne contient que %lld octets, il en faut %lld."
+          }
+        }
+      }
+    },
+    "Halte das iPhone an den Tag." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte das iPhone an den Tag."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold the iPhone near the tag."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approchez l’iPhone du tag."
+          }
+        }
+      }
+    },
+    "Halte das iPhone an den Tag, der beschrieben werden soll." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte das iPhone an den Tag, der beschrieben werden soll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold the iPhone near the tag you want to write to."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approchez l’iPhone du tag à écrire."
+          }
+        }
+      }
+    },
+    "Tag erkannt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag erkannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag recognized"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag reconnu"
+          }
+        }
+      }
+    },
+    "Tag beschrieben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag beschrieben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag written"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag écrit"
+          }
+        }
+      }
+    },
+    "Tag scannen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag scannen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner un tag"
+          }
+        }
+      }
+    },
+    "Neuer Tag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau tag"
+          }
+        }
+      }
+    },
+    "Dieses Gerät kann keine NFC-Tags lesen oder beschreiben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät kann keine NFC-Tags lesen oder beschreiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t read or write NFC tags."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil ne peut ni lire ni écrire de tags NFC."
+          }
+        }
+      }
+    },
+    "Noch keine Tags" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Tags"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tags yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun tag pour l’instant"
+          }
+        }
+      }
+    },
+    "Tags" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
+          }
+        }
+      }
+    },
+    "Die Tags funktionieren mit den offiziellen Apps und umgekehrt. Damit ein Tag auch ohne geöffnete App wirkt, lege in der App Kurzbefehle eine Automation „NFC“ mit der Aktion „Tag als gescannt melden“ an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tags funktionieren mit den offiziellen Apps und umgekehrt. Damit ein Tag auch ohne geöffnete App wirkt, lege in der App Kurzbefehle eine Automation „NFC“ mit der Aktion „Tag als gescannt melden“ an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tags work with the official apps and vice versa. To make a tag work without opening the app, create an “NFC” automation with the action “Report tag as scanned” in the Shortcuts app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les tags fonctionnent avec les apps officielles et inversement. Pour qu’un tag agisse sans ouvrir l’app, créez dans l’app Raccourcis une automatisation « NFC » avec l’action « Signaler un tag comme scanné »."
+          }
+        }
+      }
+    },
+    "Zuletzt gescannt %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt gescannt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last scanned %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier scan %@"
+          }
+        }
+      }
+    },
+    "Noch nie gescannt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nie gescannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never scanned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais scanné"
+          }
+        }
+      }
+    },
+    "ID" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID"
+          }
+        }
+      }
+    },
+    "Zuletzt gescannt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt gescannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last scanned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier scan"
+          }
+        }
+      }
+    },
+    "Auf einen Tag schreiben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einen Tag schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write to a tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire sur un tag"
+          }
+        }
+      }
+    },
+    "Als gescannt melden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als gescannt melden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report as scanned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler comme scanné"
+          }
+        }
+      }
+    },
+    "„Als gescannt melden“ löst die Automationen des Tags aus, als hättest du ihn gescannt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Als gescannt melden“ löst die Automationen des Tags aus, als hättest du ihn gescannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Report as scanned” triggers the tag’s automations as if you had scanned it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Signaler comme scanné » déclenche les automatisations du tag comme si vous l’aviez scanné."
+          }
+        }
+      }
+    },
+    "Tag löschen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le tag"
+          }
+        }
+      }
+    },
+    "„%@“ löschen?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer « %@ » ?"
+          }
+        }
+      }
+    },
+    "Der NFC-Tag selbst behält seinen Inhalt. Wird er wieder gescannt, legt Home Assistant ihn neu an." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der NFC-Tag selbst behält seinen Inhalt. Wird er wieder gescannt, legt Home Assistant ihn neu an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The NFC tag itself keeps its content. If it is scanned again, Home Assistant adds it again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tag NFC lui-même conserve son contenu. S’il est scanné à nouveau, Home Assistant le recrée."
+          }
+        }
+      }
+    },
+    "ID (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID (optional)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID (optional)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID (facultatif)"
+          }
+        }
+      }
+    },
+    "Ohne ID wird eine zufällige vergeben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne ID wird eine zufällige vergeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without an ID, a random one is assigned."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans ID, un identifiant aléatoire est attribué."
+          }
+        }
+      }
+    },
+    "Anlegen und auf Tag schreiben" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlegen und auf Tag schreiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create and write to tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer et écrire sur un tag"
+          }
+        }
+      }
+    },
+    "Nur anlegen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur anlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only create"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer seulement"
+          }
+        }
+      }
+    },
+    "Diese ID ist nicht möglich." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese ID ist nicht möglich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ID isn’t possible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ID n’est pas possible."
+          }
+        }
+      }
+    },
+    "„%@“ ist auf dem Tag gespeichert." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist auf dem Tag gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is stored on the tag."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » est enregistré sur le tag."
+          }
+        }
+      }
+    },
+    "„%@“ wurde als gescannt gemeldet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde als gescannt gemeldet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was reported as scanned."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » a été signalé comme scanné."
+          }
+        }
+      }
+    },
+    "Dashboard und Fokus-Sensor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard und Fokus-Sensor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard and Focus sensor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tableau de bord et capteur de concentration"
+          }
+        }
+      }
+    },
+    "Öffnet Hausmeister während dieses Fokus mit einem anderen Dashboard und meldet den Fokus an Home Assistant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Hausmeister während dieses Fokus mit einem anderen Dashboard und meldet den Fokus an Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Hausmeister with a different dashboard during this Focus and reports the Focus to Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Hausmeister avec un autre tableau de bord pendant ce mode de concentration et signale ce mode à Home Assistant."
+          }
+        }
+      }
+    },
+    "Name des Fokus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Fokus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the Focus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du mode de concentration"
+          }
+        }
+      }
+    },
+    "Steht im Sensor „Fokus-Name“. iOS verrät Apps den Namen nicht." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steht im Sensor „Fokus-Name“. iOS verrät Apps den Namen nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown by the “Focus name” sensor. iOS doesn’t tell apps the name."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiché par le capteur « Nom du mode de concentration ». iOS ne communique pas ce nom aux apps."
+          }
+        }
+      }
+    },
+    "Tag als gescannt melden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag als gescannt melden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report tag as scanned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un tag comme scanné"
+          }
+        }
+      }
+    },
+    "${tag} als gescannt melden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${tag} als gescannt melden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report ${tag} as scanned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler ${tag} comme scanné"
+          }
+        }
+      }
+    },
+    "Löst in Home Assistant aus, was beim Scannen dieses Tags passieren soll. Für die Automation „NFC“ in der App Kurzbefehle." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löst in Home Assistant aus, was beim Scannen dieses Tags passieren soll. Für die Automation „NFC“ in der App Kurzbefehle."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triggers in Home Assistant what should happen when this tag is scanned. Made for the “NFC” automation in the Shortcuts app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déclenche dans Home Assistant ce qui doit se passer lorsque ce tag est scanné. Prévu pour l’automatisation « NFC » de l’app Raccourcis."
+          }
+        }
+      }
+    },
+    "Dafür muss dieses Gerät in Home Assistant registriert sein (Einstellungen → Home-Assistant-App)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dafür muss dieses Gerät in Home Assistant registriert sein (Einstellungen → Home-Assistant-App)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device must be registered in Home Assistant for that (Settings → Home Assistant app)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour cela, cet appareil doit être enregistré dans Home Assistant (Réglages → App Home Assistant)."
+          }
+        }
+      }
+    },
+    "Home Assistant hat den Tag nicht angenommen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant hat den Tag nicht angenommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant didn’t accept the tag."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant n’a pas accepté le tag."
+          }
+        }
+      }
+    },
+    "Fokus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration"
+          }
+        }
+      }
+    },
+    "Fokus-Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus-Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus name"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du mode de concentration"
+          }
+        }
+      }
+    },
+    "Tore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tore"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doors"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portes"
+          }
+        }
+      }
+    },
+    "Schlösser" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlösser"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serrures"
+          }
+        }
+      }
+    },
+    "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten. Fügst du einem Fokus in iOS den Filter von Hausmeister hinzu, sendet die App auch, ob dieser Fokus an ist und wie du ihn dort genannt hast. Hat eine Zone einen iBeacon, bemerkt ihn die App über deine Standortfreigabe und meldet es dem Zuhause, zu dem die Zone gehört. Scannst du einen NFC-Tag, geht seine ID an deinen Server." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie die offizielle App registriert sich Hausmeister als Gerät in deinem Home Assistant (abschaltbar). Die App sendet dann Gerätesensoren wie Akku, Speicher, Verbindungsart und WLAN-Name, auf Wunsch Standort, Aktivität und Schritte, ausschließlich an deinen eigenen Server. Dort werden sie wie bei jeder Home-Assistant-Integration gespeichert. Bist du bei mehreren Zuhause angemeldet, erhält jedes davon diese Daten. Fügst du einem Fokus in iOS den Filter von Hausmeister hinzu, sendet die App auch, ob dieser Fokus an ist und wie du ihn dort genannt hast. Hat eine Zone einen iBeacon, bemerkt ihn die App über deine Standortfreigabe und meldet es dem Zuhause, zu dem die Zone gehört. Scannst du einen NFC-Tag, geht seine ID an deinen Server."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like the official app, Hausmeister registers itself as a device in your Home Assistant (can be turned off). The app then sends device sensors such as battery, storage, connection type and Wi-Fi name, and if you choose, location, activity and steps, only to your own server, where they are stored like any Home Assistant integration’s data. If you’re signed in to several homes, each of them receives this data. If you add Hausmeister’s filter to a Focus in iOS, the app also sends whether that Focus is on and the name you gave it there. If a zone has an iBeacon, the app uses your location permission to notice it and tells the home the zone belongs to. When you scan an NFC tag, its ID goes to your server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme l’app officielle, Hausmeister s’enregistre comme appareil dans ton Home Assistant (désactivable). L’app envoie alors des capteurs de l’appareil comme la batterie, le stockage, le type de connexion et le nom du Wi-Fi, et si tu le souhaites la position, l’activité et les pas, uniquement à ton propre serveur, qui les enregistre comme les données de toute intégration Home Assistant. Si tu es connecté à plusieurs maisons, chacune reçoit ces données. Si vous ajoutez le filtre de Hausmeister à un mode de concentration dans iOS, l’app envoie aussi si ce mode est activé et le nom que vous lui y avez donné. Si une zone possède un iBeacon, l’app le détecte grâce à votre autorisation de localisation et le signale au domicile auquel appartient la zone. Lorsque vous scannez un tag NFC, son ID est envoyé à votre serveur."
+          }
+        }
+      }
+    },
+    "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen. NFC nutzt sie nur, während du einen Tag scannst oder beschreibst." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App fragt nach Zugriff auf das lokale Netzwerk, um deinen Server beim Einrichten zu finden und zu Hause zu erreichen, und nach Face ID für die App-Sperre. Für die Home-Assistant-App fragt sie nach Mitteilungen und, nur wenn du es einschaltest, nach Standort sowie Bewegung und Fitness. Nach dem Mikrofon fragt sie, wenn du mit Assist oder über eine Kamera sprechen möchtest, und nach der Kamera, wenn Bewegung den Kiosk-Bildschirm wecken soll. Den WLAN-Namen kann iOS nur mit Standortfreigabe nennen. NFC nutzt sie nur, während du einen Tag scannst oder beschreibst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app asks for local network access to find your server during setup and reach it at home, and for Face ID for the app lock. For the Home Assistant app it asks for notifications and, only when you turn it on, for location and motion & fitness. It asks for the microphone when you want to talk to Assist or through a camera, and for the camera when motion should wake the kiosk screen. iOS only reveals the Wi-Fi name with location access. It uses NFC only while you scan or write a tag."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app demande l’accès au réseau local pour trouver ton serveur lors de la configuration et le joindre à la maison, et Face ID pour le verrouillage de l’app. Pour l’app Home Assistant, elle demande les notifications et, seulement si tu l’actives, la position ainsi que Mouvements et forme. Elle demande le micro lorsque tu veux parler à Assist ou via une caméra, et l’appareil photo lorsque le mouvement doit réveiller l’écran du kiosque. iOS ne fournit le nom du Wi-Fi qu’avec l’accès à la position. Elle n’utilise le NFC que pendant que vous scannez ou écrivez un tag."
+          }
+        }
+      }
+    },
+    "Stand: 2. Januar 2027" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: 2. Januar 2027"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated: January 2, 2027"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour : 2 janvier 2027"
           }
         }
       }

@@ -704,6 +704,33 @@ before the notification appears.
   cancels the task for good. `RunnableListView` loads its categories in `onChange(initial:)` instead.
 - **Demo:** `DemoSystem` simulates all of it, including going offline for a few seconds on a restart.
 
+#### ADR-45: NFC tags, beacons, focus and CarPlay
+
+- **Tags** carry the official apps' link (`https://www.home-assistant.io/tag/<id>`), so they work with all apps. A scan goes
+  through the `scan_tag` webhook: Home Assistant fires `tag_scanned` with this device. iOS gives that link only to the
+  official app when a tag is read in the background. Hausmeister therefore has an action for the “NFC” automation in
+  Shortcuts. There is no `hausmeister://` link for scanning, because any web page could run automations with it.
+- **Beacons** are a zone attribute (`beacon`: `uuid`, `major`, `minor`), set with `customize:`, as for the official app.
+  `LocationTracker` watches the beacon next to the zone's position. iOS allows 20 regions in total; beacons come first.
+  In range, the zone's center is reported as the location, with the zone's name. A GPS fix nearby doesn't override it, one
+  far away does (`HAZone.isPlausible`), in case the exit was missed. On leaving, a fresh fix decides, because being out of range
+  says nothing about the position. Passive zones only fire the events `ios.zone_entered` and `ios.zone_exited`.
+- **Regions** are named by `HAZoneRegionID`. Beacons in range are stored, because iOS repeats the state whenever it starts
+  the app, and repeating the event would run automations twice.
+- **Focus** comes only from the focus filter, which iOS runs when a focus starts and, with empty values, when it ends. So
+  it needs no permission and no extension, but only knows focuses that have the filter. iOS doesn't tell the name; the user
+  enters it. The sensors `focus` and `focus_name` first appear when the filter has run, since “off” would be a guess before.
+- **Start dashboard:** kiosk, then focus, then the one chosen in the app, then Home Assistant's. A dashboard of another home
+  opens that home, and the end of the focus returns to the previous one unless someone chose a home in between.
+- **CarPlay** is a scene of its own (`CarPlaySceneDelegate`) on the app's session. `HACarPlay` decides what is listed
+  and what a tap does, with the state at the moment of the tap. Opening and unlocking asks first; an unknown state does nothing.
+  The category is “driving task”.
+- **CarPlay templates need a completion block** in every `CPInterfaceController` call: without one, CarPlay raises an
+  exception for each failure, such as an alert over another alert.
+- **Entitlements:** signing with CarPlay fails without Apple's approval. `HAUSMEISTER_ENTITLEMENTS` in
+  `Config/Signing.xcconfig` picks the file; the simulator always gets the one with CarPlay. Info.plist repeats the value, so the
+  settings only offer CarPlay when the app has it. A test keeps both files equal.
+
 ## Subsystems
 
 ### Entity list

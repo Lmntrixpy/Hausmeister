@@ -364,6 +364,18 @@ private struct DeviceSettingsSection: View {
                 Label("Apple Watch", systemImage: "applewatch")
             }
             NavigationLink {
+                TagsView(client: client)
+            } label: {
+                Label("NFC-Tags", systemImage: "sensor.tag.radiowaves.forward")
+            }
+            if CarPlaySettingsView.isAvailable {
+                NavigationLink {
+                    CarPlaySettingsView(client: client)
+                } label: {
+                    Label("CarPlay", systemImage: "car")
+                }
+            }
+            NavigationLink {
                 SpotlightSettingsView()
             } label: {
                 LabeledContent { Text(spotlight ? "Ein" : "Aus") } label: {

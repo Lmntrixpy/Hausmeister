@@ -17,6 +17,8 @@ enum SensorTrigger: String {
     case significantLocationChange = "Significant Location Change"
     case regionEntered = "Region Entered"
     case regionExited = "Region Exited"
+    case beaconEntered = "iBeacon Region Entered"
+    case beaconExited = "iBeacon Region Exited"
     case pushNotification = "Push Notification"
     case periodic = "Periodic"
 }
@@ -35,6 +37,7 @@ enum DeviceSensors {
             sensors.append(await activity())
             sensors += await pedometer()
         }
+        sensors += FocusController.shared.state.sensors
         return sensors.compactMap { $0 }
     }
 

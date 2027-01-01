@@ -50,7 +50,8 @@ Deliberately not planned: creating or editing automations, scenes and scripts. T
 
 ## System
 
-- [ ] **NFC tags** (medium): read and write, `tag_scanned` event.
-- [ ] **Presence through iBeacons** (medium): zones with a beacon, like in the official app.
-- [ ] **Focus filters** (small): a start dashboard per Focus, and Focus as a sensor.
-- [ ] **CarPlay** (large): scenes, garage doors and locks. Needs approval from Apple.
+- [x] **NFC tags** (medium): read and write, `tag_scanned` event.
+- [x] **Presence through iBeacons** (medium): zones with a beacon, like in the official app.
+- [x] **Focus filters** (small): a start dashboard per Focus, and Focus as a sensor.
+- [x] **CarPlay** (large): scenes, garage doors and locks. Devices still need Apple’s approval
+      ([README](README.md#carplay)).

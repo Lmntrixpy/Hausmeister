@@ -71,7 +71,7 @@ struct DemoHome: Sendable {
             if let own { entry["en"] = .string(own) }
         } else {
             name = item["n"]?.stringValue ?? id
-            if ["scene", "script", "automation", "zone", "sun", "person", "input_boolean", "input_number", "input_select", "input_text", "input_datetime", "timer", "todo", "calendar"].contains(domain) {
+            if ["scene", "script", "automation", "zone", "sun", "person", "input_boolean", "input_number", "input_select", "input_text", "input_datetime", "timer", "todo", "calendar", "tag"].contains(domain) {
                 entry["en"] = .string(name)
                 if let area = item["ar"], area != .null { entry["ai"] = area }
             } else {
@@ -160,8 +160,10 @@ extension DemoHome {
 extension DemoHome {
     static let entitiesJSON = """
     [
-      {"id":"zone.home","s":"2","n":"‹Home|Zuhause|Maison›","a":{"latitude":52.5163,"longitude":13.3777,"radius":100,"passive":false,"icon":"mdi:home","persons":["person.alex","person.kim"]}},
+      {"id":"zone.home","s":"2","n":"‹Home|Zuhause|Maison›","a":{"latitude":52.5163,"longitude":13.3777,"radius":100,"passive":false,"icon":"mdi:home","beacon":{"uuid":"00000000-0000-4000-8000-000000000001","major":1,"minor":10},"persons":["person.alex","person.kim"]}},
       {"id":"zone.work","s":"0","n":"‹Work|Arbeit|Travail›","a":{"latitude":52.5200,"longitude":13.4050,"radius":150,"passive":false,"icon":"mdi:briefcase"}},
+      {"id":"tag.hallway","s":"unknown","n":"‹Hallway tag|NFC-Tag im Flur|Tag de l'entrée›","a":{"tag_id":"demo-hallway"}},
+      {"id":"tag.washing_machine","s":"unknown","n":"‹Washing machine tag|NFC-Tag an der Waschmaschine|Tag du lave-linge›","a":{"tag_id":"demo-washing-machine"}},
       {"id":"sun.sun","s":"above_horizon","n":"‹Sun|Sonne|Soleil›"},
       {"id":"person.alex","s":"home","n":"Alex","a":{"latitude":52.5163,"longitude":13.3777,"gps_accuracy":10,"id":"alex","source":"device_tracker.alex_phone"}},
       {"id":"person.kim","s":"home","n":"Kim","a":{"latitude":52.5164,"longitude":13.3779,"gps_accuracy":12,"id":"kim"}},
