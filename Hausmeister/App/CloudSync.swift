@@ -142,7 +142,7 @@ final class CloudSync {
     /// Joins a home from iCloud: switches on what the other devices saved for it.
     func join(_ home: CloudHome) {
         let keys = Set((try? keychain.keys()) ?? [])
-        let homeSettings = ["sidebar", "defaultDashboard", "quickActions", "watchFavorites", "pushServer"].map { Self.key(home.id, $0) }
+        let homeSettings = ["sidebar", "defaultDashboard", "quickActions", "favorites", "watchFavorites", "pushServer"].map { Self.key(home.id, $0) }
         var scopes: Set<Scope> = []
         if home.hasLogin { scopes.insert(.login) }
         if keys.contains(Self.key(home.id, "ssh.secrets")) { scopes.insert(.ssh) }
@@ -233,6 +233,7 @@ final class CloudSync {
                 json(SidebarPreferences.storageKey(serverID: server.id), as: Self.key(homeID, "sidebar")),
                 json(HAQuickAction.storageKey(serverID: server.id), as: Self.key(homeID, "quickActions")),
                 plain(DefaultDashboardPreference.storageKey(serverID: server.id), as: Self.key(homeID, "defaultDashboard"), in: keychain),
+                plain(FavoriteEntities.storageKey(serverID: server.id), as: Self.key(homeID, "favorites"), in: keychain),
                 plain(WatchSync.favoritesKey(server.id), as: Self.key(homeID, "watchFavorites"), in: keychain),
                 plain(PushServerClient.urlKey(server.id), as: Self.key(homeID, "pushServer"), in: keychain),
             ]

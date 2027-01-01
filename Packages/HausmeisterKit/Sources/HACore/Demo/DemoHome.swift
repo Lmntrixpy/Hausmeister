@@ -196,9 +196,9 @@ extension DemoHome {
       {"id":"fan.bedroom","s":"off","n":"‹Bedroom fan|Schlafzimmerventilator|Ventilateur de la chambre›","ar":"bedroom","a":{"percentage":0,"percentage_step":25,"oscillating":false,"direction":"forward","preset_modes":["auto","sleep"],"preset_mode":null,"supported_features":63}},
       {"id":"humidifier.bedroom","s":"on","n":"‹Humidifier|Luftbefeuchter|Humidificateur›","ar":"bedroom","a":{"device_class":"humidifier","min_humidity":30,"max_humidity":70,"humidity":45,"current_humidity":43,"available_modes":["normal","eco","sleep"],"mode":"normal","action":"humidifying","supported_features":1}},
 
-      {"id":"media_player.living_room","s":"playing","n":"‹Living room speaker|Wohnzimmerlautsprecher|Enceinte du salon›","ar":"living_room","a":{"device_class":"speaker","volume_level":0.35,"is_volume_muted":false,"media_content_type":"music","shuffle":false,"repeat":"off","source_list":["Radio","Streaming","Line-in"],"source":"Streaming","sound_mode_list":["‹Music|Musik|Musique›","‹Film|Film|Film›","‹Night|Nacht|Nuit›"],"sound_mode":"‹Music|Musik|Musique›","supported_features":384447}},
+      {"id":"media_player.living_room","s":"playing","n":"‹Living room speaker|Wohnzimmerlautsprecher|Enceinte du salon›","ar":"living_room","a":{"device_class":"speaker","volume_level":0.35,"is_volume_muted":false,"media_content_type":"music","shuffle":false,"repeat":"off","source_list":["Radio","Streaming","Line-in"],"source":"Streaming","sound_mode_list":["‹Music|Musik|Musique›","‹Film|Film|Film›","‹Night|Nacht|Nuit›"],"sound_mode":"‹Music|Musik|Musique›","supported_features":1040319}},
       {"id":"media_player.tv","s":"off","n":"‹Television|Fernseher|Télévision›","ar":"living_room","a":{"device_class":"tv","volume_level":0.2,"is_volume_muted":false,"source_list":["HDMI 1","HDMI 2","TV"],"source":"HDMI 1","supported_features":3468}},
-      {"id":"media_player.kitchen","s":"paused","n":"‹Kitchen radio|Küchenradio|Radio de la cuisine›","ar":"kitchen","a":{"device_class":"speaker","volume_level":0.25,"is_volume_muted":false,"media_content_type":"music","shuffle":true,"repeat":"all","supported_features":316863}},
+      {"id":"media_player.kitchen","s":"paused","n":"‹Kitchen radio|Küchenradio|Radio de la cuisine›","ar":"kitchen","a":{"device_class":"speaker","volume_level":0.25,"is_volume_muted":false,"media_content_type":"music","shuffle":true,"repeat":"all","supported_features":972735}},
 
       {"id":"lock.front_door","s":"locked","dev":"front_door","a":{"supported_features":1}},
       {"id":"binary_sensor.front_door","s":"off","dev":"front_door","en":"‹Door|Tür|Porte›","a":{"device_class":"door"}},
@@ -258,7 +258,7 @@ extension DemoHome {
       {"id":"input_text.door_note","s":"‹Back at six|Um sechs zurück|De retour à six heures›","n":"‹Note at the door|Notiz an der Tür|Mot sur la porte›","a":{"min":0,"max":100,"mode":"text","icon":"mdi:message"}},
       {"id":"input_datetime.wake_up","s":"06:45:00","n":"‹Wake-up time|Weckzeit|Heure du réveil›","a":{"has_date":false,"has_time":true,"icon":"mdi:alarm"}},
       {"id":"timer.kitchen","s":"idle","n":"‹Kitchen timer|Küchentimer|Minuteur›","ar":"kitchen","a":{"duration":"0:10:00","editable":true}},
-      {"id":"calendar.family","s":"off","n":"‹Family|Familie|Famille›"},
+      {"id":"calendar.family","s":"off","n":"‹Family|Familie|Famille›","a":{"supported_features":7}},
       {"id":"todo.shopping_list","s":"4","n":"‹Shopping list|Einkaufsliste|Liste de courses›","a":{"supported_features":127}},
       {"id":"update.router","s":"on","n":"‹Router firmware|Router-Firmware|Firmware du routeur›","ar":"office","a":{"device_class":"firmware","installed_version":"3.1.0","latest_version":"3.2.0","title":"Demo Router","in_progress":false,"auto_update":false,"release_summary":"‹Demo update: installs without changing anything.|Demo-Update: installiert, ohne etwas zu verändern.|Mise à jour de démo : ne modifie rien.›","supported_features":1}},
       {"id":"update.home_assistant_core_update","s":"off","n":"Home Assistant Core","a":{"installed_version":"\(DemoServer.version)","latest_version":"\(DemoServer.version)","title":"Home Assistant Core","in_progress":false,"supported_features":0}}
@@ -286,6 +286,12 @@ extension DemoHome {
         {"action":"media_player.media_pause","target":{"entity_id":["media_player.living_room","media_player.kitchen"]}},
         {"action":"lock.lock","target":{"entity_id":"lock.front_door"}},
         {"action":"alarm_control_panel.alarm_arm_away","target":{"entity_id":"alarm_control_panel.home"}}]},
+      "script.set_lights":{"alias":"‹Set lights|Licht einstellen|Régler les lumières›","icon":"mdi:lightbulb-group","description":"‹Asks for its values before it runs.|Fragt vor dem Ausführen nach den Werten.|Demande ses valeurs avant l'exécution.›","mode":"single",
+        "fields":{
+          "lights":{"name":"‹Lights|Lichter|Lumières›","required":true,"selector":{"entity":{"multiple":true,"filter":[{"domain":"light"}]}}},
+          "brightness":{"name":"‹Brightness|Helligkeit|Luminosité›","default":60,"selector":{"number":{"min":1,"max":100,"unit_of_measurement":"%"}}},
+          "color":{"name":"‹White tone|Weißton|Ton de blanc›","selector":{"select":{"options":[{"value":"2700","label":"‹Warm|Warm|Chaud›"},{"value":"4000","label":"‹Neutral|Neutral|Neutre›"},{"value":"6000","label":"‹Cool|Kühl|Froid›"}]}}}},
+        "sequence":[{"action":"light.turn_on","target":{"entity_id":"{{ lights }}"},"data":{"brightness_pct":"{{ brightness }}","color_temp_kelvin":"{{ color }}"}}]},
       "script.make_coffee":{"alias":"‹Make coffee|Kaffee kochen|Faire du café›","icon":"mdi:coffee","mode":"single","sequence":[
         {"action":"switch.turn_on","target":{"entity_id":"switch.coffee_machine"}},
         {"delay":{"seconds":5}},

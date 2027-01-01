@@ -11,7 +11,7 @@ struct CloudSettingsView: View {
             Section {
                 toggle("Einstellungen", symbol: "gearshape", scope: .settings)
             } footer: {
-                Text("Erscheinungsbild, Akzentfarbe, Kartendarstellung und Sortierung, dazu Serveradresse, Start-Dashboard, Seitenleiste, Schnellaktionen, Watch-Favoriten, Push-Server sowie Adresse, Theme und Hostschlüssel der Shell. Beim Einschalten gelten die Werte aus iCloud, falls es dort schon welche gibt.")
+                Text("Erscheinungsbild, Akzentfarbe, Kartendarstellung und Sortierung, dazu Serveradresse, Start-Dashboard, Seitenleiste, Schnellaktionen, Favoriten (App und Watch), Push-Server sowie Adresse, Theme und Hostschlüssel der Shell. Beim Einschalten gelten die Werte aus iCloud, falls es dort schon welche gibt.")
             }
             Section {
                 toggle("Anmeldung", symbol: "person.badge.key", scope: .login)

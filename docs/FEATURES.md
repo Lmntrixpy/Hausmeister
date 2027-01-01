@@ -81,11 +81,25 @@ forecast and more).
   the details have sound and, if the camera supports it, two-way audio through the microphone button. Home Assistant currently offers
   two-way audio as a preview feature that has to be turned on in its settings (Labs).
 
+- **Favourites:** a page of entities you choose and sort yourself, independent of the dashboards and separate for each home.
+  Add them on the page or with a swipe in the entity list.
+
+## Calendars, to-do lists and media
+
+What is available depends on what the integration supports.
+
+- **Calendars:** add, change and delete events in the calendar card and the details, all-day and recurring ones too. For a
+  series, choose between only this event and all following ones.
+- **To-do lists:** due date and time, description, order, and deleting single items.
+- **Media:** browse the media of a player and play from it, and group speakers.
+
 ## Automations, scenes and scripts
 
 - **Running:** separate lists in the sidebar, grouped by area and searchable, showing when each was last run. Automations
   run their actions (without conditions, like “Run actions” in Home Assistant), scenes are activated, and running scripts
-  can be stopped. Scripts with required fields are blocked.
+  can be stopped.
+- **Scripts with input fields:** a form with matching controls (text, number, selection, entity, area, device, date, time).
+  The Shortcuts action “Run Script with Input” takes values as JSON and asks for required ones that are missing.
 - **Viewing:** triggers, conditions and actions as readable steps and as YAML; scenes with their entities and target
   states. Home Assistant only provides the full configuration to administrators.
 - **YAML with syntax colours:** like in the Xcode editor (default light and dark themes), with line numbers.

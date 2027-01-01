@@ -29,12 +29,16 @@ struct CommandFeature: View {
             case "button":
                 let service: (String, String) = switch state.domain {
                 case "scene": ("scene", "turn_on")
-                case "script": ("script", "turn_on")
                 default: (state.domain, "press")
                 }
                 FeatureButtonGroup(buttons: [
                     FeatureButton(id: "press", symbol: nil, label: config["action_name"]?.stringValue ?? defaultButtonLabel) {
-                        context.runFeature(service.0, service.1, entityID: entityID, data: config["data"]?.objectValue ?? [:])
+                        let data = config["data"]?.objectValue ?? [:]
+                        if state.domain == "script" {
+                            context.runScript(entityID, data: data)
+                        } else {
+                            context.runFeature(service.0, service.1, entityID: entityID, data: data)
+                        }
                     },
                 ], tint: tint)
             case "lock-commands":

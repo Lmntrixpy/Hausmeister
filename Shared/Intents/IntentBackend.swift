@@ -126,6 +126,7 @@ nonisolated enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     case server(status: Int, message: String)
     case invalidAction(String)
     case invalidJSON
+    case invalidField(String)
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -134,6 +135,7 @@ nonisolated enum IntentError: Error, CustomLocalizedStringResourceConvertible {
         case .unreachable(let message): "Home Assistant ist nicht erreichbar: \(message)"
         case .server(let status, let message): "Home Assistant hat die Aktion abgelehnt (\(status)): \(message)"
         case .invalidAction(let action): "„\(action)“ ist keine gültige Aktion. Erwartet wird „domain.aktion“, z. B. light.turn_on."
+        case .invalidField(let name): "Für „\(name)“ wird ein gültiger Wert gebraucht."
         case .invalidJSON: "Die Daten müssen ein JSON-Objekt sein, z. B. {\"brightness_pct\": 50}."
         }
     }

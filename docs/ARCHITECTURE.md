@@ -349,7 +349,8 @@ built, and entity updates still only affect the card concerned (ADR-4).
 - **Services as in the frontend:** `automation.trigger` with `skip_condition: true` (“Run actions”), `scene.turn_on`,
   `script.turn_on`, and `script.turn_off` to cancel. Whether a script may run follows `canRun` (mode, `current`, `max`).
 - **Required fields:** the frontend only runs scripts with `required` fields in `get_services` after they are filled in. The
-  app has no form for this and disables the button with a notice.
+  app shows the same form (ADR-43); run buttons outside the details open it. Widgets, controls and the watch can't ask and
+  still call the script without input.
 
 #### ADR-29: Languages and welcome screen
 
@@ -652,6 +653,26 @@ before the notification appears.
 - **Known limit:** if two homes use the same local address, for example `192.168.1.10`, the app may reach the wrong server
   first, which rejects the token. Giving at least one of them only its external address avoids this.
 
+#### ADR-43: Editing content (script input, media, calendars, to-do lists) and favourites
+
+- **What the server supports decides:** every button follows `supported_features`, with the same bits as the frontend.
+- **Script input:** `HAScriptField` parses the fields and their selectors from `get_services`; selectors without a control of
+  their own are a text field that also takes JSON. The script is started with `script.turn_on` and `variables`, because the
+  service `script.<name>` only answers when the script has finished. Shortcuts use the same parsing over REST
+  (`/api/services`) and ask for the required fields that are missing. The widget catalogue knows neither device classes nor
+  integrations, so entities are only narrowed down by domain there.
+- **Calendars:** times are sent as the server's local time without an offset, as the frontend does; the end of an all-day
+  event is exclusive. `HARecurrenceRule` only accepts rules the editor can show completely; anything else is kept as text and
+  sent back unchanged. Home Assistant keeps the rule if an update has none, so a series can't be turned into a single event.
+  Changing “only this event” never sends a rule.
+- **To-do lists:** an update only contains what changed and what the list can store; `null` clears a field.
+- **Speaker groups:** the selection is applied as one `join` and then one `unjoin` per removed speaker. Candidates are players
+  of the same integration.
+- **Pictures in the media browser:** paths on the server need the access token and are loaded through `HARESTClient`; other
+  addresses are loaded without it, so the token never leaves for another server.
+- **Favourites page:** `FavoritesView` builds an ordinary sections view from the entity IDs, so cards, layout and actions are
+  those of a dashboard. The list is stored per home and is separate from the watch favourites.
+
 ## Subsystems
 
 ### Entity list
@@ -687,6 +708,8 @@ Code: `HACore/Demo`
   homes' catalogues stay untouched, because each home has its own file.
 - The watch runs its own copy of the demo: switching on the watch doesn't change the demo on the iPhone.
 - Names are written as `‹en|de|fr›` in the JSON (`DemoLanguage`).
+- The calendar (`DemoCalendar`) expands real recurrence rules and can be edited like a local calendar. Scripts replace a value
+  that consists of `{{ name }}` with their input; there are no other templates.
 
 ### SSH shell
 

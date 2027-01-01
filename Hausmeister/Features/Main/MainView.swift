@@ -37,6 +37,7 @@ struct MainView: View {
 
     enum SidebarItem: Hashable {
         case dashboard(String)
+        case favorites
         case entities
         case runnables(HARunnableKind)
         case terminal
@@ -60,6 +61,8 @@ struct MainView: View {
                         }
                             // Kiosk "back to start" rebuilds the screen: first view, popups closed.
                             .id("\(urlPath)#\(kiosk.homeToken)")
+                    case .favorites:
+                        FavoritesScreen(session: session)
                     case .entities:
                         EntityListView(client: session.client)
                     case .runnables(let kind):
@@ -191,6 +194,11 @@ extension MainView {
 
     /// Quick action "run": the same service call as the run buttons in the app.
     func run(_ entityID: String) {
+        if session.client.needsInput(entityID) {
+            // The details have the form for it.
+            linkedEntity = LinkedEntity(id: entityID)
+            return
+        }
         let name = session.client.entities.state(entityID)?.friendlyName ?? entityID
         Task {
             do {
@@ -261,6 +269,11 @@ private struct DashboardSidebar: View {
             }
             if !session.client.server.isDemo, app.homes.count > 1 {
                 Section { HomeSwitcher(current: session.serverID) }
+            }
+            Section {
+                NavigationLink(value: MainView.SidebarItem.favorites) {
+                    Label("Favoriten", systemImage: "star")
+                }
             }
             Section("Dashboards") {
                 ForEach(repository.sidebar.visible) { dashboard in

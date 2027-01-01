@@ -7,14 +7,14 @@ Deliberately not planned: creating or editing automations, scenes and scripts. T
 
 ## Controls
 
-- [ ] **Scripts with input fields** (medium): scripts with `fields` are currently blocked when a field is required.
+- [x] **Scripts with input fields** (medium): scripts with `fields` were blocked when a field is required.
       Build a form from the selectors (text, number, select, entity, area, time), for Shortcuts too.
-- [ ] **Media browser and speaker groups** (medium): `media_player/browse_media`, `play_media`, `media_player.join` and
+- [x] **Media browser and speaker groups** (medium): `media_player/browse_media`, `play_media`, `media_player.join` and
       `unjoin` in the details.
-- [ ] **Calendar editing** (medium): create, change and delete events (`calendar/event/create`, `update`, `delete`),
+- [x] **Calendar editing** (medium): create, change and delete events (`calendar/event/create`, `update`, `delete`),
       including recurring ones.
-- [ ] **Full to-do editing** (small): due date, description and order, depending on the list's `supported_features`.
-- [ ] **Favourites page** (small): a page of selected entities, independent of dashboards. The selection UI for the watch
+- [x] **Full to-do editing** (small): due date, description and order, depending on the list's `supported_features`.
+- [x] **Favourites page** (small): a page of selected entities, independent of dashboards. The selection UI for the watch
       favourites can be reused.
 
 ## Assist

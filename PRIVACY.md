@@ -38,8 +38,8 @@ Signing out deletes the credentials; deleting the app removes everything. Data y
 
 Syncing through iCloud is off until you turn it on in the settings, separately for settings, sign-in and SSH data.
 
-Access token, SSH password, private key, passphrase, server addresses, host keys and details about your dashboards are
-then stored in iCloud Keychain. It is end-to-end encrypted; neither Apple nor the developer can read it. Appearance and
+Access token, SSH password, private key, passphrase, server addresses, host keys, your favourites and details about your
+dashboards are then stored in iCloud Keychain. It is end-to-end encrypted; neither Apple nor the developer can read it. Appearance and
 sorting are stored in the app’s iCloud storage.
 
 This data stays in iCloud when you sign out on one device only or delete the app, until you delete it in the settings

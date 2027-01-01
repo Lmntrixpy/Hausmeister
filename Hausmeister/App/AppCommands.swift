@@ -140,6 +140,9 @@ struct HausmeisterCommands: Commands {
             Button("Benachrichtigungen") { main?.select(.notifications) }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
                 .disabled(main == nil)
+            Button("Favoriten") { main?.select(.favorites) }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+                .disabled(main == nil)
             Button("Entitäten") { main?.select(.entities) }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(main == nil)

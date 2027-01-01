@@ -47,6 +47,8 @@ struct EntityListView: View {
                             EntityRow(entry: store.entry(id), translations: client.translations,
                                       precision: client.registry.entities[id]?.displayPrecision)
                         }
+                        .swipeActions(edge: .leading) { favoriteButton(id) }
+                        .contextMenu { favoriteButton(id) }
                     }
                 } header: {
                     if let title = title(of: section) { Text(title) }
@@ -89,6 +91,14 @@ struct EntityListView: View {
         .sheet(isPresented: $showsFilter) {
             EntityFilterSheet(client: client, filter: $filter)
         }
+    }
+
+    private func favoriteButton(_ id: String) -> some View {
+        let isFavorite = FavoriteEntities.shared[client.server.id].contains(id)
+        return Button(isFavorite ? "Aus Favoriten entfernen" : "Zu Favoriten", systemImage: isFavorite ? "star.slash" : "star") {
+            FavoriteEntities.shared.toggle(id, home: client.server.id)
+        }
+        .tint(.yellow)
     }
 
     private func refresh(_ query: EntityListQuery) {

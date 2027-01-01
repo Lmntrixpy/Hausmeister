@@ -19,7 +19,7 @@ enum DemoServices {
         "climate": ["turn_on", "turn_off", "toggle", "set_temperature", "set_hvac_mode", "set_preset_mode", "set_fan_mode"],
         "media_player": ["turn_on", "turn_off", "toggle", "media_play", "media_pause", "media_play_pause", "media_stop", "media_next_track",
                          "media_previous_track", "media_seek", "volume_set", "volume_up", "volume_down", "volume_mute", "shuffle_set", "repeat_set",
-                         "select_source", "select_sound_mode"],
+                         "select_source", "select_sound_mode", "play_media", "join", "unjoin"],
         "lock": ["lock", "unlock", "open"],
         "alarm_control_panel": ["alarm_arm_home", "alarm_arm_away", "alarm_arm_night", "alarm_disarm"],
         "vacuum": ["start", "pause", "stop", "return_to_base", "locate", "clean_spot", "set_fan_speed"],
@@ -275,6 +275,32 @@ enum DemoServices {
         attributes["entity_picture"] = .string("/api/media_player_proxy/\(entityID)?title=\(title)")
     }
 
+    /// The media browser: albums with their songs, under the ids `play_media` takes.
+    static func browse(_ id: String?, _ language: DemoLanguage) -> JSONValue? {
+        func picture(_ title: String) -> JSONValue {
+            .string("/api/media_player_proxy/demo?title=\(title.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "demo")")
+        }
+        func album(_ name: String) -> [String: JSONValue] {
+            ["title": .string(name), "media_class": "album", "media_content_type": "album", "media_content_id": .string("album:\(name)"),
+             "can_play": true, "can_expand": true, "thumbnail": picture(tracks.first { $0.album == name }?.title ?? name)]
+        }
+        guard let id, !id.isEmpty else {
+            let albums = tracks.map(\.album).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            return ["title": .string(language.resolve("‹Music library|Musikbibliothek|Bibliothèque musicale›")), "media_class": "directory",
+                    "media_content_type": "library", "media_content_id": "", "can_play": false, "can_expand": true,
+                    "children": .array(albums.map { .object(album($0)) })]
+        }
+        let name = String(id.dropFirst("album:".count))
+        let songs = tracks.enumerated().filter { $0.element.album == name }
+        guard id.hasPrefix("album:"), !songs.isEmpty else { return nil }
+        var result = album(name)
+        result["children"] = .array(songs.map { index, track in
+            ["title": .string(track.title), "media_class": "track", "media_content_type": "music", "media_content_id": .string("track:\(index)"),
+             "can_play": true, "can_expand": false, "thumbnail": picture(track.title)]
+        })
+        return .object(result)
+    }
+
     /// Seconds played, counting on from the last update while playing.
     static func position(_ entity: HAEntityState, now: Date) -> Double {
         let base = entity.attributes["media_position"]?.doubleValue ?? 0
@@ -314,6 +340,12 @@ enum DemoServices {
         case "volume_mute": a["is_volume_muted"] = .bool(data["is_volume_muted"]?.boolValue ?? false)
         case "shuffle_set": a["shuffle"] = .bool(data["shuffle"]?.boolValue ?? false)
         case "repeat_set": a["repeat"] = data["repeat"]
+        case "play_media":
+            let parts = (data["media_content_id"]?.stringValue ?? "").split(separator: ":", maxSplits: 1).map(String.init)
+            guard parts.count == 2, let track = parts[0] == "track" ? Int(parts[1]) : tracks.firstIndex(where: { $0.album == parts[1] }),
+                  tracks.indices.contains(track) else { return nil }
+            setTrack(track, on: &a, entityID: entity.entityID, now: now)
+            state = "playing"
         case "select_source": a["source"] = data["source"]
         case "select_sound_mode": a["sound_mode"] = data["sound_mode"]
         default: return nil

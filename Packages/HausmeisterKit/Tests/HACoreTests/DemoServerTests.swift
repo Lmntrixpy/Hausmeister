@@ -15,7 +15,7 @@ struct DemoServerTests {
     func content(language: DemoLanguage) async throws {
         let home = DemoHome(language: language)
         #expect(home.states.count > 90)
-        #expect(home.scenes.count == 4 && home.scripts.count == 3 && home.automations.count == 3)
+        #expect(home.scenes.count == 4 && home.scripts.count == 4 && home.automations.count == 3)
         for json in [home.floors, home.areas, .array(home.devices), .array(home.registryEntities), .array(home.states.values.map(\.demoJSON)),
                      DemoDashboards.panels(language)] {
             let text = try json.serializedString()

@@ -84,11 +84,12 @@ private struct RunnableRow: View {
     let onError: (String) -> Void
     @State private var busy = false
     @State private var succeeded = 0
+    @State private var showsInput = false
 
     var body: some View {
         // Reads only this entry, so a `state_changed` re-renders just this row.
         let state = entry.state
-        let needsInput = kind == .script && client.scriptsWithRequiredFields.contains(HAEntityID.objectID(of: entry.id))
+        let needsInput = kind == .script && client.needsInput(entry.id)
         let running = kind == .script ? state?.runningCount ?? 0 : 0
         let canRun = state.map { !$0.isUnavailable && (kind != .script || $0.scriptCanRun) } ?? false
         HStack(spacing: 12) {
@@ -113,7 +114,7 @@ private struct RunnableRow: View {
                 .tint(.red)
                 .accessibilityLabel(running > 1 ? "Alle stoppen" : "Stoppen")
             }
-            Button { perform(kind.runCall(entry.id)) } label: {
+            Button { if needsInput { showsInput = true } else { perform(kind.runCall(entry.id)) } } label: {
                 if busy {
                     ProgressView().controlSize(.small)
                 } else {
@@ -122,12 +123,13 @@ private struct RunnableRow: View {
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.circle)
-            .disabled(busy || !canRun || needsInput)
+            .disabled(busy || !canRun)
             .accessibilityLabel(kind.runTitle)
         }
         .padding(.vertical, 2)
         .sensoryFeedback(.success, trigger: succeeded)
         .animation(.snappy, value: running)
+        .sheet(isPresented: $showsInput) { ScriptInputSheet(client: client, entityID: entry.id) }
     }
 
     @ViewBuilder
@@ -135,7 +137,7 @@ private struct RunnableRow: View {
         if state?.isUnavailable == true {
             Text("Nicht verfügbar")
         } else if needsInput {
-            Text("Benötigt Eingaben, in Home Assistant ausführen")
+            Text("Fragt nach Eingaben")
         } else if running > 1 {
             Text("Läuft \(running)×")
         } else if running == 1 {

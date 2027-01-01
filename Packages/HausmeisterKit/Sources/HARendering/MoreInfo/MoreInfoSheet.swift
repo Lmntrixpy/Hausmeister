@@ -123,6 +123,18 @@ struct MoreInfoContent: View {
         if let state, !state.isUnavailable, ValueInput.domains.contains(domain) {
             Section { ValueInput(entityID: entityID, domain: domain, state: state) }
         }
+        if domain == "script", state?.isUnavailable == false {
+            ScriptInputSection(client: context.client, entityID: entityID)
+        }
+        if domain == "media_player" {
+            MediaPlayerActionsSection(entityID: entityID)
+        }
+        if domain == "todo", state?.isUnavailable == false {
+            Section { TodoListContent(entityID: entityID) }
+        }
+        if domain == "calendar", state?.isUnavailable == false {
+            Section { CalendarAgenda(entityIDs: [entityID], initialView: nil, title: String(localized: "Termine"), scrolls: false) }
+        }
         if let accessory, state != nil {
             accessory.content(entityID)
         }
@@ -216,10 +228,13 @@ struct MoreInfoContent: View {
         if ToggleResolver.toggleDomains.contains(domain) {
             Toggle("Eingeschaltet", isOn: Binding(get: { context.displayedIsOn(entityID) }, set: { _ in context.toggle(entityID) }))
                 .labelsHidden()
+        } else if domain == "script", !context.client.fields(ofScript: entityID).isEmpty {
+            // Runs from the form below.
+            EmptyView()
         } else if ["scene", "script", "button", "input_button"].contains(domain) {
             Button(domain == "scene" ? "Aktivieren" : domain == "script" ? "Ausführen" : "Drücken") {
                 if domain == "script" {
-                    context.run(HAServiceCall(domain: "script", service: "turn_on", entityID: entityID), entity: entityID)
+                    context.runScript(entityID)
                 } else {
                     context.toggle(entityID)
                 }

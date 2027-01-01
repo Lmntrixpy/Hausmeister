@@ -177,7 +177,7 @@ struct EntityRowView: View {
             let title = domain == "scene" ? String(localized: "Aktivieren") : domain == "script" ? String(localized: "Ausführen") : String(localized: "Drücken")
             Button(title) {
                 if domain == "script" {
-                    context.run(HAServiceCall(domain: "script", service: "turn_on", entityID: entityID), entity: entityID)
+                    context.runScript(entityID)
                 } else {
                     context.toggle(entityID)
                 }

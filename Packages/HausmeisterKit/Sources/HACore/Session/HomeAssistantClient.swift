@@ -40,8 +40,8 @@ public final class HomeAssistantClient {
     public private(set) var lastSyncError: String?
     /// `get_services`: domain → available services. Used e.g. to decide how to toggle.
     public private(set) var services: [String: Set<String>] = [:]
-    /// Scripts (object ids) with required fields, which the frontend only runs after they are filled.
-    public private(set) var scriptsWithRequiredFields: Set<String> = []
+    /// Input fields of the scripts that have some, by object id.
+    public private(set) var scriptFields: [String: [HAScriptField]] = [:]
     /// Entity state translations in the user's language.
     public private(set) var translations: HATranslations = .empty
     /// Entity / device / area registries (names, device membership), refreshed on resync.
@@ -240,8 +240,8 @@ public final class HomeAssistantClient {
             if let servicesValue = try? await servicesJSON {
                 let parsed = (servicesValue.objectValue ?? [:]).mapValues { Set(($0.objectValue ?? [:]).keys) }
                 if parsed != services { services = parsed }
-                let required = HomeAssistantClient.scriptsWithRequiredFields(servicesValue)
-                if required != scriptsWithRequiredFields { scriptsWithRequiredFields = required }
+                let fields = HAScriptField.scripts(in: servicesValue)
+                if fields != scriptFields { scriptFields = fields }
             }
             let states = await Task.detached { (statesValue.arrayValue ?? []).compactMap(HAEntityState.init(json:)) }.value
             guard !Task.isCancelled else { return }
@@ -397,11 +397,12 @@ extension HomeAssistantClient {
 }
 
 extension HomeAssistantClient {
-    /// `hasRequiredScriptFields`: script services with a field marked `required`.
-    nonisolated static func scriptsWithRequiredFields(_ services: JSONValue) -> Set<String> {
-        let scripts = services["script"]?.objectValue ?? [:]
-        return Set(scripts.compactMap { name, service in
-            (service["fields"]?.objectValue ?? [:]).values.contains { $0["required"]?.boolValue == true } ? name : nil
-        })
+    public func fields(ofScript entityID: String) -> [HAScriptField] {
+        scriptFields[HAEntityID.objectID(of: entityID)] ?? []
+    }
+
+    /// Scripts the frontend only runs once their fields are filled in (`hasRequiredScriptFields`).
+    public func needsInput(_ entityID: String) -> Bool {
+        HAEntityID.domain(of: entityID) == "script" && fields(ofScript: entityID).contains(where: \.isRequired)
     }
 }

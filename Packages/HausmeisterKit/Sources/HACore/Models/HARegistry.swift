@@ -157,6 +157,9 @@ public struct HACalendarEvent: Sendable, Equatable, Identifiable {
     public let isAllDay: Bool
     public let location: String?
     public let description: String?
+    /// Recurring events: the rule of the series and which of its events this is.
+    public let rrule: String?
+    public let recurrenceID: String?
     public let calendar: String
     public var id: String { "\(calendar)|\(uid ?? summary)|\(start.timeIntervalSince1970)" }
 
@@ -172,6 +175,8 @@ public struct HACalendarEvent: Sendable, Equatable, Identifiable {
         uid = json["uid"]?.stringValue
         location = json["location"]?.stringValue
         description = json["description"]?.stringValue
+        rrule = json["rrule"]?.stringValue
+        recurrenceID = json["recurrence_id"]?.stringValue
         calendar = entityID
     }
 

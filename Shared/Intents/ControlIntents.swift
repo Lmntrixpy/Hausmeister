@@ -168,3 +168,83 @@ struct RunEntityIntent: nonisolated AppIntent {
         return .result()
     }
 }
+
+/// Runs a script that has input fields. Values can be given as JSON; required ones that are
+/// missing are asked for one after the other.
+struct RunScriptIntent: nonisolated AppIntent {
+    static let title: LocalizedStringResource = "Skript mit Eingaben ausführen"
+    static let description = IntentDescription("Führt ein Skript mit Werten für seine Eingabefelder aus. Fehlende Pflichtfelder werden abgefragt.")
+
+    @Parameter(title: "Skript") var script: ScriptAppEntity
+    @Parameter(title: "Eingaben (JSON)", description: "Werte nach Feldname, z. B. {\"message\": \"Hallo\"}. Leer lassen, um gefragt zu werden.",
+               inputOptions: .init(multiline: true)) var data: String?
+    /// Only used to ask for missing fields; not part of the summary.
+    @Parameter(title: "Wert") var answer: String?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("\(\.$script) mit Eingaben ausführen") {
+            \.$data
+        }
+    }
+
+    func perform() async throws -> some IntentResult {
+        let target = script.target
+        let values: [String: JSONValue]
+        do { values = try IntentActions.object(from: data) } catch { throw IntentError.invalidJSON }
+        let session = try await IntentBackend.session(for: target)
+        let fields = try await IntentBackend.mapErrors { try await session.rest.scriptFields(entityID: target.id) }
+        var input = HAScriptInput(fields: fields, values: values)
+        for field in input.invalid {
+            input.values[field.key] = try await ask(for: field, target: target, session: session)
+        }
+        try await IntentBackend.call(HARunnableKind.runScript(target.id, variables: input.variables), session: session)
+        return .result()
+    }
+
+    /// Offers the possible values where the app knows them, otherwise asks for text.
+    private func ask(for field: HAScriptField, target: HAScopedID, session: HAExtensionSession) async throws -> JSONValue {
+        let options = await Self.options(for: field, target: target, session: session)
+        if !options.isEmpty {
+            let choice = try await $answer.requestDisambiguation(among: options.map(\.label), dialog: "\(field.name)")
+            guard let option = options.first(where: { $0.label == choice }), let value = field.value(from: option.value) else {
+                throw IntentError.invalidField(field.name)
+            }
+            return value
+        }
+        let text = try await $answer.requestValue("\(field.name)")
+        guard let value = field.value(from: text) else {
+            throw IntentError.invalidField(field.name)
+        }
+        return value
+    }
+
+    private static func options(for field: HAScriptField, target: HAScopedID, session: HAExtensionSession) async -> [HASelector.Option] {
+        switch field.selector {
+        case .boolean:
+            return [.init(value: "true", label: String(localized: "Ja")), .init(value: "false", label: String(localized: "Nein"))]
+        case .select(let options, _, custom: false):
+            return unique(options)
+        case .entity(let rule, _):
+            // Domains only: the catalogue knows neither device classes nor integrations.
+            return unique(IntentBackend.catalog(for: target).entities(domains: rule.domains)
+                .filter { !rule.exclude.contains($0.id) && (rule.include.isEmpty || rule.include.contains($0.id)) }
+                .map { .init(value: $0.id, label: $0.name) })
+        case .area:
+            // There is no REST endpoint for areas, but a template knows them.
+            let template = "[{% for a in areas() %}{{ [a, area_name(a)] | to_json }}{% if not loop.last %},{% endif %}{% endfor %}]"
+            guard let text = try? await session.rest.renderTemplate(template), let areas = try? JSONValue.parse(text).arrayValue else { return [] }
+            return unique(areas.compactMap { area in
+                guard let id = area[0]?.stringValue else { return nil }
+                return .init(value: id, label: area[1]?.stringValue ?? id)
+            })
+        default:
+            return []
+        }
+    }
+
+    /// The answer is a label, so equal labels get their value added.
+    private static func unique(_ options: [HASelector.Option]) -> [HASelector.Option] {
+        let counts = Dictionary(grouping: options, by: \.label).mapValues(\.count)
+        return options.map { counts[$0.label] == 1 ? $0 : .init(value: $0.value, label: "\($0.label) (\($0.value))") }
+    }
+}

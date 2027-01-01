@@ -267,6 +267,26 @@ nonisolated struct RunnableQuery: EntityStringQuery {
     func suggestedEntities() async throws -> [RunnableAppEntity] { await RunnableAppEntity.suggested() }
 }
 
+/// Scripts (run with input).
+nonisolated struct ScriptAppEntity: HACatalogAppEntity {
+    static let domains: Set<String>? = ["script"]
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Skript"
+    static let defaultQuery = ScriptQuery()
+
+    let id: String
+    let name: String
+    let icon: String?
+    let area: String?
+
+    var displayRepresentation: DisplayRepresentation { Self.representation(name: name, id: id, icon: icon, area: area) }
+}
+
+nonisolated struct ScriptQuery: EntityStringQuery {
+    func entities(for identifiers: [String]) async throws -> [ScriptAppEntity] { await ScriptAppEntity.resolve(identifiers) }
+    func entities(matching string: String) async throws -> [ScriptAppEntity] { await ScriptAppEntity.matching(string) }
+    func suggestedEntities() async throws -> [ScriptAppEntity] { await ScriptAppEntity.suggested() }
+}
+
 /// Cameras (snapshot).
 nonisolated struct CameraAppEntity: HACatalogAppEntity {
     static let domains: Set<String>? = ["camera"]

@@ -237,7 +237,20 @@ public final class DashboardContext {
         }
     }
 
+    /// Runs a script; one with required fields opens its details, where they are filled in.
+    public func runScript(_ entityID: String, data: [String: JSONValue] = [:]) {
+        if data.isEmpty, client.needsInput(entityID) {
+            moreInfoEntity = MoreInfoTarget(entityID: entityID)
+        } else {
+            run(HAServiceCall(domain: "script", service: "turn_on", entityID: entityID, data: data), entity: entityID)
+        }
+    }
+
     public func toggle(_ entityID: String) {
+        if client.needsInput(entityID), entities.state(entityID)?.state != "on" {
+            moreInfoEntity = MoreInfoTarget(entityID: entityID)
+            return
+        }
         let state = entities.state(entityID)
         let call = ToggleResolver.serviceCall(for: entityID, currentState: state?.state, services: client.services)
         let domain = HAEntityID.domain(of: entityID)

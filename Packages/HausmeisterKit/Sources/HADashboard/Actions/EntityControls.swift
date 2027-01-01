@@ -5,7 +5,7 @@ import HACore
 public enum EntityFeature {
     public enum MediaPlayer {
         public static let pause = 1, seek = 2, volumeSet = 4, volumeMute = 8, previousTrack = 16, nextTrack = 32
-        public static let turnOn = 128, turnOff = 256, volumeStep = 1024, stop = 4096, play = 16384, shuffleSet = 32768
+        public static let turnOn = 128, turnOff = 256, browseMedia = 131_072, volumeStep = 1024, stop = 4096, play = 16384, shuffleSet = 32768
     }
 
     public enum Cover {

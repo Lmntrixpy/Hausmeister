@@ -26,7 +26,35 @@ public actor DemoServer {
         case persistentNotifications
     }
 
-    private struct TodoItem { var uid: String, summary: String, completed: Bool }
+    private struct TodoItem {
+        var uid: String, summary: String, completed: Bool
+        var due: String?, description: String?
+
+        var json: JSONValue {
+            var json: [String: JSONValue] = ["uid": .string(uid), "summary": .string(summary), "status": .string(completed ? "completed" : "needs_action")]
+            json["due"] = due.map(JSONValue.string)
+            json["description"] = description.map(JSONValue.string)
+            return .object(json)
+        }
+
+        init(uid: String, summary: String, completed: Bool) {
+            self.uid = uid
+            self.summary = summary
+            self.completed = completed
+        }
+
+        init(_ item: HATodoItem) {
+            self.init(uid: item.uid, summary: item.summary, completed: item.isCompleted)
+            due = item.due
+            description = item.description
+        }
+
+        /// The optional fields of `add_item` and `update_item`; null removes a value.
+        mutating func apply(_ data: [String: JSONValue]) {
+            if let value = data["due_date"] ?? data["due_datetime"] { due = value.stringValue }
+            if let value = data["description"] { description = value.stringValue }
+        }
+    }
 
     private let storage: URL?
     private let fixedLanguage: DemoLanguage?
@@ -37,6 +65,7 @@ public actor DemoServer {
     private var log: [String: [HAHistoryPoint]] = [:]
     private var remembered: [String: [String: JSONValue]] = [:]
     private var todo: [TodoItem] = []
+    private var calendar: DemoCalendar
     private var persistentNotifications: [String: JSONValue]
     /// Entities changed by the user, i.e. what is persisted.
     private var changed: Set<String> = []
@@ -51,6 +80,7 @@ public actor DemoServer {
         fixedLanguage = language
         home = DemoHome(language: language ?? .current)
         states = [:]
+        calendar = .initial(home.language)
         persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
     }
@@ -65,6 +95,7 @@ public actor DemoServer {
         home = DemoHome(language: fixedLanguage ?? .current)
         persistentNotifications = Self.initialNotifications(home)
         (states, todo) = Self.initial(home)
+        calendar = .initial(home.language)
         log = [:]
         remembered = [:]
         changed = []
@@ -244,7 +275,27 @@ public actor DemoServer {
             return ["cost_sensors": ["sensor.grid_import": "sensor.grid_import_cost", "sensor.grid_export": "sensor.grid_export_compensation"], "solar_forecast_domains": []]
         case "energy/solar_forecast", "energy/fossil_energy_consumption": return [:]
         case "todo/item/list":
-            return ["items": .array(todo.map { ["uid": .string($0.uid), "summary": .string($0.summary), "status": .string($0.completed ? "completed" : "needs_action")] })]
+            return ["items": .array(todo.map(\.json))]
+        case "todo/item/move":
+            guard let index = todo.firstIndex(where: { $0.uid == message["uid"]?.stringValue }) else { throw DemoError.notFound("Item not found") }
+            let item = todo.remove(at: index)
+            let previous = message["previous_uid"]?.stringValue
+            todo.insert(item, at: previous.flatMap { uid in todo.firstIndex { $0.uid == uid } }.map { $0 + 1 } ?? 0)
+            todoChanged(entityID)
+            return nil
+        case "calendar/event/create", "calendar/event/update", "calendar/event/delete":
+            switch type {
+            case "calendar/event/create": try calendar.create(message["event"] ?? [:])
+            case "calendar/event/update": try calendar.update(message)
+            default: try calendar.delete(message)
+            }
+            saveChanges()
+            return nil
+        case "media_player/browse_media":
+            guard let result = DemoServices.browse(message["media_content_id"]?.stringValue, home.language) else {
+                throw DemoError(code: "browse_media_failed", message: "Media not found")
+            }
+            return result
         case "camera/capabilities": return ["frontend_stream_types": []]
         case "repairs/list_issues": return ["issues": []]
         case "automation/config":
@@ -296,11 +347,13 @@ public actor DemoServer {
             } catch {
                 return json(["message": .string((error as? DemoError)?.message ?? "")], 400)
             }
+        case ("services", 2):
+            return json(.array((services.objectValue ?? [:]).map { ["domain": .string($0.key), "services": $0.value] }))
         case ("template", 2): return (200, Data(render(body["template"]?.stringValue ?? "").utf8), "text/plain")
         case ("events", 3): return json(["message": "Event fired."])
         case ("calendars", 3):
             guard let start = query["start"].flatMap(HADate.parse), let end = query["end"].flatMap(HADate.parse) else { return json([]) }
-            return json(.array(calendarEvents(start: start, end: end)))
+            return json(.array(calendar.json(from: start, to: end)))
         case ("history", 4):
             let start = HADate.parse(parts[3]) ?? Date().addingTimeInterval(-86400)
             let end = min(Date(), query["end_time"].flatMap(HADate.parse) ?? Date())
@@ -343,7 +396,7 @@ public actor DemoServer {
         if domain == "notify" { notify(data); return [] }
         if domain == "persistent_notification" { editNotifications(service, data: data); return [] }
         guard let known = DemoServices.catalog[domain] else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
-        if domain == "script", home.scripts["script.\(service)"] != nil { return try run("script.\(service)", live: live) }
+        if domain == "script", home.scripts["script.\(service)"] != nil { return try run("script.\(service)", variables: data, live: live) }
         guard known.contains(service) else { throw DemoError(code: "not_found", message: "Service \(domain).\(service) not found.") }
 
         var result: [String] = []
@@ -355,7 +408,9 @@ public actor DemoServer {
                 runs.removeValue(forKey: id)?.cancel()
                 update(id, state: "off")
                 result.append(id)
-            case ("script", _), ("automation", "trigger"): result += try run(id, live: live)
+            case ("script", _), ("automation", "trigger"): result += try run(id, variables: data["variables"]?.objectValue ?? [:], live: live)
+            case ("media_player", "join"), ("media_player", "unjoin"):
+                result += group(id, members: service == "join" ? strings(data["group_members"]) : nil)
             case ("timer", _): timer(id, service, data: data); result.append(id)
             case ("todo", _): editTodo(id, service, data: data); result.append(id)
             case ("cover", "stop_cover"):
@@ -422,9 +477,9 @@ public actor DemoServer {
     }
 
     /// Runs the actions of a script or automation, with their delays when `live`.
-    private func run(_ id: String, live: Bool) throws -> [String] {
+    private func run(_ id: String, variables: [String: JSONValue] = [:], live: Bool) throws -> [String] {
         let config = home.scripts[id]?["sequence"] ?? home.automations[id]?["actions"]
-        let steps = config?.arrayValue ?? []
+        let steps = (config?.arrayValue ?? []).map { Self.fill($0, variables) }
         let isScript = HAEntityID.domain(of: id) == "script"
         var attributes = states[id]?.attributes ?? [:]
         attributes["last_triggered"] = .string(HADate.format(Date()))
@@ -446,6 +501,33 @@ public actor DemoServer {
         }
         update(id, attributes: attributes)
         return [id] + steps.flatMap { perform($0, live: false) }
+    }
+
+    /// Replaces `{{ name }}` with a script's variable; a value without one is left out.
+    private static func fill(_ json: JSONValue, _ variables: [String: JSONValue]) -> JSONValue {
+        switch json {
+        case .string(let text) where text.hasPrefix("{{") && text.hasSuffix("}}"):
+            variables[text.dropFirst(2).dropLast(2).trimmingCharacters(in: .whitespaces)] ?? .null
+        case .array(let items): .array(items.map { fill($0, variables) })
+        case .object(let object): .object(object.mapValues { fill($0, variables) }.filter { !$0.value.isNull })
+        default: json
+        }
+    }
+
+    /// Joins speakers to `id`, or takes it out of its group. Returns the speakers that changed.
+    private func group(_ id: String, members: [String]?) -> [String] {
+        let old = Set(strings(states[id]?.attributes["group_members"]))
+        let new = members.map { [id] + $0.filter { $0 != id } } ?? []
+        // A speaker is only ever in one group.
+        for (other, state) in states where state.domain == "media_player" {
+            let group = strings(state.attributes["group_members"])
+            let rest = new.contains(other) ? new : group.filter { $0 != id && !new.contains($0) }
+            guard rest != group, !group.isEmpty || !rest.isEmpty else { continue }
+            var attributes = state.attributes
+            attributes["group_members"] = .array((other == id && members == nil || rest.count < 2 ? [] : rest).map(JSONValue.string))
+            update(other, attributes: attributes)
+        }
+        return Array(old.union(new).union([id]))
     }
 
     @discardableResult
@@ -549,16 +631,26 @@ public actor DemoServer {
         let matches: (TodoItem) -> Bool = { wanted.contains($0.uid) || wanted.contains($0.summary) }
         switch service {
         case "add_item":
-            if let text = data["item"]?.stringCoerced, !text.isEmpty { todo.append(TodoItem(uid: UUID().uuidString, summary: text, completed: false)) }
+            if let text = data["item"]?.stringCoerced, !text.isEmpty {
+                var item = TodoItem(uid: UUID().uuidString, summary: text, completed: false)
+                item.apply(data)
+                todo.append(item)
+            }
         case "update_item":
             for index in todo.indices where matches(todo[index]) {
                 if let status = data["status"]?.stringValue { todo[index].completed = status == "completed" }
                 if let name = data["rename"]?.stringValue { todo[index].summary = name }
+                todo[index].apply(data)
             }
         case "remove_item": todo.removeAll(where: matches)
         default: todo.removeAll(where: \.completed)
         }
+        todoChanged(id)
+    }
+
+    private func todoChanged(_ id: String) {
         update(id, state: String(todo.filter { !$0.completed }.count), force: true)
+        saveChanges()
     }
 
     private func notify(_ data: [String: JSONValue]) {
@@ -717,7 +809,8 @@ public actor DemoServer {
         for id in changed where !DemoCurves.isSimulated(id) { saved[id] = states[id]?.demoJSON }
         let json: JSONValue = [
             "language": .string(home.language.code), "states": .object(saved),
-            "todo": .array(todo.map { ["uid": .string($0.uid), "summary": .string($0.summary), "completed": .bool($0.completed)] }),
+            "todo": .array(todo.map(\.json)),
+            "calendar": (try? JSONEncoder().encode(calendar)).flatMap { try? JSONValue.parse($0) } ?? .null,
         ]
         guard let data = try? json.serialized() else { return }
         try? data.write(to: storage, options: .atomic)
@@ -739,10 +832,8 @@ public actor DemoServer {
         guard let storage, let modified = modificationDate(), modified != lastSync,
               let json = try? JSONValue.parse(Data(contentsOf: storage)), json["language"]?.stringValue == home.language.code else { return }
         lastSync = modified
-        todo = (json["todo"]?.arrayValue ?? []).compactMap { item in
-            guard let uid = item["uid"]?.stringValue, let summary = item["summary"]?.stringValue else { return nil }
-            return TodoItem(uid: uid, summary: summary, completed: item["completed"]?.boolValue ?? false)
-        }
+        todo = HATodoItem.parse(["items": json["todo"] ?? []]).map(TodoItem.init)
+        if let data = try? json["calendar"]?.serialized(), let saved = try? JSONDecoder().decode(DemoCalendar.self, from: data) { calendar = saved }
         for item in (json["states"]?.objectValue ?? [:]).values {
             guard let state = HAEntityState(json: item), movements[state.entityID] == nil, runs[state.entityID] == nil else { continue }
             // An app that was quit while a blind moved or a script ran: show it at rest.
@@ -774,7 +865,7 @@ public actor DemoServer {
             JSONValue.object(Dictionary(uniqueKeysWithValues: names.map { ($0, ["name": .string($0), "fields": [:]]) }))
         }
         var scripts = result["script"]?.objectValue ?? [:]
-        for id in home.scripts.keys { scripts[HAEntityID.objectID(of: id)] = ["name": .string(states[id]?.friendlyName ?? id), "fields": [:]] }
+        for id in home.scripts.keys { scripts[HAEntityID.objectID(of: id)] = ["name": .string(states[id]?.friendlyName ?? id), "fields": home.scripts[id]?["fields"] ?? [:]] }
         result["script"] = .object(scripts)
         return .object(result)
     }
@@ -878,34 +969,6 @@ public actor DemoServer {
             if !hourly { item["templow"] = .number(((9.5 + shift) * 10).rounded() / 10) }
             return .object(item)
         }
-    }
-
-    private func calendarEvents(start: Date, end: Date) -> [JSONValue] {
-        // Weekday (1 = Sunday), start hour (nil = all day), hours, title.
-        let plan: [(Int, Double?, Double, String)] = [
-            (2, 18, 1.5, "‹Sports|Sport|Sport›"), (3, 9, 1, "‹Team meeting|Teammeeting|Réunion d'équipe›"), (4, 16.5, 1, "‹Piano lesson|Klavierstunde|Cours de piano›"),
-            (5, 8, 0.5, "‹Waste collection|Müllabfuhr|Collecte des déchets›"), (6, 19.5, 3, "‹Dinner with friends|Essen mit Freunden|Dîner entre amis›"),
-            (7, nil, 24, "‹Garden day|Gartentag|Journée jardin›"), (1, 11, 2, "‹Brunch|Brunch|Brunch›"),
-        ]
-        var result: [JSONValue] = []
-        var day = curves.calendar.startOfDay(for: start)
-        while day < end, result.count < 400 {
-            let next = curves.calendar.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86400)
-            for (weekday, hour, length, title) in plan where weekday == curves.calendar.component(.weekday, from: day) {
-                var event: [String: JSONValue] = ["summary": .string(home.language.resolve(title)), "uid": .string("\(weekday)-\(Int(day.timeIntervalSince1970))")]
-                if let hour {
-                    let begin = day.addingTimeInterval(hour * 3600)
-                    event["start"] = ["dateTime": .string(HADate.format(begin))]
-                    event["end"] = ["dateTime": .string(HADate.format(begin.addingTimeInterval(length * 3600)))]
-                } else {
-                    event["start"] = ["date": .string(dateText(day))]
-                    event["end"] = ["date": .string(dateText(next))]
-                }
-                result.append(.object(event))
-            }
-            day = next
-        }
-        return result
     }
 
     private func dateText(_ date: Date) -> String {

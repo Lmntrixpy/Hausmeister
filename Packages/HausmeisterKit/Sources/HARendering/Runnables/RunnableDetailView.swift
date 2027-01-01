@@ -34,6 +34,9 @@ public struct RunnableDetailView: View {
         let state = client.entities.state(entityID)
         List {
             header(state)
+            if kind == .script, state?.isUnavailable == false {
+                ScriptInputSection(client: client, entityID: entityID)
+            }
             switch kind {
             case .scene: sceneSections(state)
             case .automation, .script: stepSections
