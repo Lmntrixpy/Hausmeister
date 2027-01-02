@@ -49,9 +49,9 @@ public final class URLSessionWebSocketTransport: WebSocketTransport, @unchecked 
 }
 
 public struct URLSessionWebSocketTransportFactory: WebSocketTransportFactory {
-    private let session: URLSession
+    private let session: URLSession?
 
-    public init(session: URLSession = URLSession(configuration: .default)) {
+    public init(session: URLSession? = nil) {
         self.session = session
     }
 
@@ -59,6 +59,7 @@ public struct URLSessionWebSocketTransportFactory: WebSocketTransportFactory {
         if url.isDemoServer { return DemoWebSocketTransport() }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("Hausmeister-iOS", forHTTPHeaderField: "User-Agent")
-        return URLSessionWebSocketTransport(task: session.webSocketTask(with: request))
+        let registry = HAServerAccessRegistry.shared
+        return URLSessionWebSocketTransport(task: (session ?? registry.session).webSocketTask(with: registry.prepare(request)))
     }
 }

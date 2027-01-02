@@ -16,12 +16,15 @@ public struct HAWatchContext: Codable, Sendable, Equatable {
         public var credentials: HACredentials
         /// Entity IDs in display order, chosen in the iPhone settings.
         public var favorites: [String]
+        /// Client certificate and headers; nil without (and from older versions of the app).
+        public var access: HAServerAccess?
         public var id: UUID { server.id }
 
-        public init(server: HAServerConfiguration, credentials: HACredentials, favorites: [String]) {
+        public init(server: HAServerConfiguration, credentials: HACredentials, favorites: [String], access: HAServerAccess? = nil) {
             self.server = server
             self.credentials = HAWatchContext.transferable(credentials)
             self.favorites = favorites
+            self.access = access
         }
     }
 

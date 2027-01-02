@@ -37,6 +37,7 @@ final class CloudSync {
     @ObservationIgnored private let keychain = CloudKeychainStore()
     @ObservationIgnored private let keyValue = CloudKeyValueStore()
     @ObservationIgnored private let credentials = CredentialStore()
+    @ObservationIgnored private let access = HAServerAccessStore()
     @ObservationIgnored private let servers = HAServerStore()
 
     private init() {
@@ -68,7 +69,7 @@ final class CloudSync {
 
     private func setConflicts(_ keys: Set<String>) {
         conflictKeys = keys
-        conflicts = Set(Scope.allCases.filter { scope in keys.contains { $0.hasSuffix(Self.secretSuffix(scope)) } })
+        conflicts = Set(Scope.allCases.filter { scope in keys.contains { Self.isSecret($0, of: scope) } })
     }
 
     /// An address the user just typed and reached beats the one in iCloud; an address left
@@ -103,7 +104,7 @@ final class CloudSync {
 
     func resolve(_ scope: Scope, useCloud: Bool) throws {
         // With several homes, the choice applies to all that differ.
-        let items = items(for: [scope]).filter { conflictKeys.contains($0.key) && $0.key.hasSuffix(Self.secretSuffix(scope)) }
+        let items = items(for: [scope]).filter { conflictKeys.contains($0.key) && Self.isSecret($0.key, of: scope) }
         for item in items {
             try engine.resolve(item, useCloud: useCloud)
             setConflicts(conflictKeys.subtracting([item.key]))
@@ -172,7 +173,10 @@ final class CloudSync {
 
     /// Tells the other devices that the sign-in is gone.
     func deleteLogin(_ server: HAServerConfiguration) {
-        try? keychain.save(CloudRecord(value: nil), for: Self.key(homeID(for: server), "login"))
+        let homeID = homeID(for: server)
+        for name in ["login", "access"] where (try? keychain.load(Self.key(homeID, name))) != nil {
+            try? keychain.save(CloudRecord(value: nil), for: Self.key(homeID, name))
+        }
     }
 
     /// After signing out here: values deleted on this device are not deletions in iCloud.
@@ -193,11 +197,12 @@ final class CloudSync {
 
     private static func key(_ homeID: UUID, _ name: String) -> String { "home.\(homeID.uuidString).\(name)" }
 
-    private static func secretSuffix(_ scope: Scope) -> String {
+    /// Whether the user is asked when this value differs, and for which switch.
+    private static func isSecret(_ key: String, of scope: Scope) -> Bool {
         switch scope {
-        case .settings: ".none"
-        case .login: ".login"
-        case .ssh: ".ssh.secrets"
+        case .settings: false
+        case .login: key.hasSuffix(".login") || key.hasSuffix(".access")
+        case .ssh: key.hasSuffix(".ssh.secrets")
         }
     }
 
@@ -239,7 +244,7 @@ final class CloudSync {
             ]
         }
         if !scopes.isDisjoint(with: [.settings, .ssh]) { items.append(sshProfileItem(server: server, homeID: homeID)) }
-        if scopes.contains(.login) { items.append(loginItem(local: server.id, homeID: homeID)) }
+        if scopes.contains(.login) { items += [accessItem(local: server.id, homeID: homeID), loginItem(local: server.id, homeID: homeID)] }
         if scopes.contains(.ssh) {
             let secrets = SSHSecrets(serverID: server.id)
             items.append(CloudSyncItem(key: Self.key(homeID, "ssh.secrets"), store: keychain, conflictRule: .ask,
@@ -294,6 +299,15 @@ final class CloudSync {
             } else {
                 try credentials.delete(serverID: id)
             }
+        })
+    }
+
+    /// Client certificate and headers. Without them, the sign-in is of no use on a new device.
+    private func accessItem(local id: UUID, homeID: UUID) -> CloudSyncItem {
+        CloudSyncItem(key: Self.key(homeID, "access"), store: keychain, conflictRule: .ask, read: { [access] in
+            try access.load(serverID: id).map { try Self.encode($0) }
+        }, write: { [access] data in
+            try access.save(data.map { try JSONDecoder().decode(HAServerAccess.self, from: $0) }, serverID: id)
         })
     }
 

@@ -59,10 +59,35 @@ private struct AspectHeight: ViewModifier {
 private final class IframeNavigation: NSObject, WKNavigationDelegate, WKUIDelegate {
     var openExternally: (URL) -> Void = { _ in }
     /// URL from the card config that was loaded last.
-    var configuredURL: URL?
+    private(set) var configuredURL: URL?
+    /// The load in progress carries the headers of an access proxy.
+    private var sendsHeaders = false
+
+    /// Pages on the Home Assistant server may be behind an access proxy.
+    func load(_ url: URL, in webView: WKWebView) {
+        configuredURL = url
+        sendsHeaders = !HAServerAccessRegistry.shared.headers(for: url).isEmpty
+        webView.load(HAServerAccessRegistry.shared.prepare(URLRequest(url: url)))
+    }
+
+    func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
+                 completionHandler: @escaping @MainActor (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let (disposition, credential) = HAServerAccessRegistry.shared.answer(challenge)
+        completionHandler(disposition, credential)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { sendsHeaders = false }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         let scheme = action.request.url?.scheme?.lowercased() ?? ""
+        // WebKit would take the headers along on a redirect to another server.
+        if sendsHeaders, action.targetFrame?.isMainFrame == true, let url = action.request.url, let configuredURL,
+           !ExternalAuthProtocol.isSameOrigin(url, as: configuredURL) {
+            sendsHeaders = false
+            decisionHandler(.cancel)
+            webView.load(URLRequest(url: url))
+            return
+        }
         if ["http", "https", "about", "blob", "data"].contains(scheme) {
             decisionHandler(.allow)
         } else {
@@ -93,8 +118,7 @@ private struct IframeWebView: UIViewRepresentable {
         webView.uiDelegate = context.coordinator
         webView.isOpaque = false
         webView.backgroundColor = .clear
-        context.coordinator.configuredURL = url
-        webView.load(URLRequest(url: url))
+        context.coordinator.load(url, in: webView)
         return webView
     }
 
@@ -102,8 +126,7 @@ private struct IframeWebView: UIViewRepresentable {
         context.coordinator.openExternally = openExternally
         // Reload only when the configured URL changed, not after navigation inside the page.
         if context.coordinator.configuredURL != url {
-            context.coordinator.configuredURL = url
-            webView.load(URLRequest(url: url))
+            context.coordinator.load(url, in: webView)
         }
     }
 }
@@ -118,7 +141,7 @@ private struct IframeWebView: NSViewRepresentable {
         let webView = WKWebView(frame: .zero)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
-        webView.load(URLRequest(url: url))
+        context.coordinator.load(url, in: webView)
         return webView
     }
 

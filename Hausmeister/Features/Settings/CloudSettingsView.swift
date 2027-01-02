@@ -17,7 +17,7 @@ struct CloudSettingsView: View {
                 toggle("Anmeldung", symbol: "person.badge.key", scope: .login)
                 conflictRows(.login)
             } footer: {
-                Text("Sichert den Zugriffstoken für Home Assistant. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant.")
+                Text("Sichert den Zugriffstoken für Home Assistant, dazu Client-Zertifikat und HTTP-Header, falls eingetragen. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant.")
             }
             Section {
                 toggle("SSH-Schlüssel und Passwort", symbol: "key", scope: .ssh)

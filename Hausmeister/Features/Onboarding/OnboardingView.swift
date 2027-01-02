@@ -32,9 +32,12 @@ struct OnboardingView: View {
         }
         .task {
             if model == nil {
-                model = OnboardingModel(existingServer: existingServer, transport: app.dependencies.httpTransport)
+                model = OnboardingModel(existingServer: existingServer, access: existingServer.map(app.access) ?? HAServerAccess(),
+                                        transport: app.dependencies.httpTransport)
             }
         }
+        // Signed in (then it is stored) or given up.
+        .onDisappear { HAServerAccessRegistry.shared.setDraft(nil, for: []) }
     }
 }
 
@@ -116,7 +119,7 @@ private struct OnboardingStepView: View {
 
     private func finish(_ server: HAServerConfiguration, _ credentials: HACredentials) {
         do {
-            try app.completeLogin(server: server, credentials: credentials)
+            try app.completeLogin(server: server, credentials: credentials, access: model.enteredAccess)
         } catch {
             model.errorMessage = String(localized: "Zugangsdaten konnten nicht im Schlüsselbund gespeichert werden.")
         }
@@ -274,6 +277,18 @@ private struct ServerAddressSection: View {
             Text("Lokale Adresse (optional)")
         } footer: {
             Text("Wird bevorzugt, wenn sie erreichbar ist.")
+        }
+
+        Section {
+            NavigationLink {
+                Form { ServerAccessSections(access: $model.access) }
+                    .navigationTitle("Geschützter Zugang")
+                    .navigationBarTitleDisplayMode(.inline)
+            } label: {
+                LabeledContent("Geschützter Zugang") { ServerAccessSummary(access: model.access) }
+            }
+        } footer: {
+            Text("Nur nötig, wenn dein Server ein Client-Zertifikat verlangt oder hinter einem Zugriffsproxy steht.")
         }
 
         OnboardingActions(title: "Weiter", isEnabled: model.canConnect,

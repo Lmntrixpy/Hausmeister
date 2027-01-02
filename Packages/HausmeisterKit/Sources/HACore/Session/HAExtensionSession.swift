@@ -41,6 +41,8 @@ public final class HAExtensionSession: Sendable {
 
     private static func open(_ server: HAServerConfiguration?, credentialStore: CredentialStore) async throws -> HAExtensionSession {
         guard let server else { throw HAError.notAuthenticated }
+        // This process may be older than the last change in the app.
+        HAServerAccessRegistry.shared.reload()
         let session = HAExtensionSession(server: server, credentialStore: credentialStore)
         guard await session.auth.hasCredentials else { throw HAError.notAuthenticated }
         return session

@@ -24,7 +24,8 @@ up there. The app only records while it is listening and keeps no recording.
 
 ## On your device
 
-Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard
+Credentials are stored encrypted in the iOS keychain, as are a client certificate and HTTP headers for an access proxy. The
+certificate and headers only go to the addresses of the home you entered them for. The server address, settings and a copy of the dashboard
 configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored.
 
 For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with
@@ -41,7 +42,7 @@ Signing out deletes the credentials; deleting the app removes everything. Data y
 
 Syncing through iCloud is off until you turn it on in the settings, separately for settings, sign-in and SSH data.
 
-Access token, SSH password, private key, passphrase, server addresses, host keys, your favourites and details about your
+Access token, client certificate, HTTP headers, SSH password, private key, passphrase, server addresses, host keys, your favourites and details about your
 dashboards are then stored in iCloud Keychain. It is end-to-end encrypted; neither Apple nor the developer can read it. Appearance and
 sorting are stored in the app’s iCloud storage.
 
@@ -50,7 +51,7 @@ under iCloud.
 
 ## Apple Watch
 
-The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons
+The Apple Watch app receives the server address, a copy of the credentials (including a client certificate and HTTP headers), your watch favourites and the names and icons
 of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in
 the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the
 watch. This applies to every home you’re signed in to.

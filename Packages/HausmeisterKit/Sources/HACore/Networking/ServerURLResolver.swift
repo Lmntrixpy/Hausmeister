@@ -46,16 +46,32 @@ public actor ServerURLResolver {
         cached = nil
     }
 
-    /// Any HTTP response from `/api/` (401 without a token) proves that a Home Assistant
-    /// instance is listening at that address.
+    public enum Answer: Sendable, Equatable {
+        case homeAssistant
+        /// Something else answered, e.g. an access proxy that wants a header or a certificate.
+        case refused(status: Int)
+        case certificateRequired
+        case unreachable
+    }
+
     public static func isReachable(_ url: URL, transport: any HTTPTransport, timeout: TimeInterval) async -> Bool {
+        await probe(url, transport: transport, timeout: timeout) == .homeAssistant
+    }
+
+    /// `/api/` answering with 200 or 401 (without a token) proves that a Home Assistant
+    /// instance is listening at that address.
+    public static func probe(_ url: URL, transport: any HTTPTransport, timeout: TimeInterval) async -> Answer {
         var request = URLRequest(url: url.appending(path: "api/"), timeoutInterval: timeout)
         request.httpMethod = "GET"
         do {
             let (_, response) = try await transport.send(request)
-            return response.statusCode == 200 || response.statusCode == 401
+            // Sent on to the login page of an access proxy.
+            if let host = response.url?.host(), host.lowercased() != url.host()?.lowercased() { return .refused(status: response.statusCode) }
+            return [200, 401].contains(response.statusCode) ? .homeAssistant : .refused(status: response.statusCode)
+        } catch let error as URLError where [.clientCertificateRequired, .clientCertificateRejected].contains(error.code) {
+            return .certificateRequired
         } catch {
-            return false
+            return .unreachable
         }
     }
 }

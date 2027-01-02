@@ -6,16 +6,18 @@ public protocol HTTPTransport: Sendable {
 }
 
 public struct URLSessionHTTPTransport: HTTPTransport {
-    private let session: URLSession
+    private let session: URLSession?
 
-    public init(session: URLSession = .shared) {
+    /// - Parameter session: nil uses the session that knows client certificates (`HAServerAccessRegistry`).
+    public init(session: URLSession? = nil) {
         self.session = session
     }
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         // The demo home answers in-process (see `DemoServer`).
         if request.url?.isDemoServer == true { return await DemoServer.shared.respond(to: request) }
-        let (data, response) = try await session.data(for: request)
+        let registry = HAServerAccessRegistry.shared
+        let (data, response) = try await (session ?? registry.session).data(for: registry.prepare(request))
         guard let http = response as? HTTPURLResponse else {
             throw HAError.invalidResponse(String(localized: "Keine HTTP-Antwort"))
         }

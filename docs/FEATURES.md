@@ -35,6 +35,9 @@ The full list of what Hausmeister can do. For a short overview, see the [README]
 - **Several homes:** sign in to several Home Assistant servers and switch between them at the top of the sidebar or in
   Settings → Home. Widgets, Shortcuts, Live Activities and the watch work with all of them, whichever one is open.
 - **Find servers:** setup lists the Home Assistant servers on your network and fills in their addresses.
+- **Protected access:** for servers behind mTLS or an access proxy such as Cloudflare Access. Choose a client certificate (.p12
+  or .pfx) and enter HTTP headers during setup, or later in Settings → Home. Both apply to the app, widgets, Shortcuts and
+  the watch. Behind a proxy that wants headers, custom cards only work if it sets a cookie after the first request.
 - **Demo mode:** a simulated home with dashboards, devices and entities, entirely on the device and without a server.
   Start it from the welcome screen, during setup or in Settings → “Start demo mode”. You stay signed in to your own
   server; “End demo” takes you back to it.

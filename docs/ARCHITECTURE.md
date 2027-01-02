@@ -731,6 +731,28 @@ before the notification appears.
   `Config/Signing.xcconfig` picks the file; the simulator always gets the one with CarPlay. Info.plist repeats the value, so the
   settings only offer CarPlay when the app has it. A test keeps both files equal.
 
+#### ADR-46: Client certificates and headers for an access proxy
+
+- **Applied in the transports:** `HAServerAccess` (client certificate, headers) is stored per home in the keychain next to the
+  credentials. `HAServerAccessRegistry` is asked with the address of each request by `URLSessionHTTPTransport`, the WebSocket
+  factory, `MJPEGStream`, `RemoteImage` and the web views. Nothing in between knows about it. New code that talks to Home
+  Assistant must use these transports, not `URLSession.shared`.
+- **Only to the home:** scheme, host and port must match one of the home's addresses, and headers need HTTPS. On a redirect to
+  another origin, the headers and the token are removed, because proxies redirect refused requests to their login page.
+- **Certificates** are kept as the PKCS #12 file with its password and read again in each process. Certificates from an iOS
+  profile are in a keychain group of Apple's that other apps can't read. The app never decides about the server's own
+  certificate; a private CA has to be trusted in iOS.
+- **Sessions:** open connections keep their certificate, so a change replaces the `URLSession`. The old one isn't invalidated,
+  since starting a task on an invalidated session crashes.
+- **During setup** nothing is stored yet; the registry gets a draft, which comes before the stored homes.
+  `ServerURLResolver.probe` tells a proxy's answer from Home Assistant's, so the error can say what to do.
+- **Keeping the sign-in:** a proxy also answers `/auth/token` with 400 or 403, for example when a certificate has expired.
+  `TokenEndpoint` only takes that as a rejected token if the body has Home Assistant's `error`.
+- **Web views:** WebKit asks for the certificate for every request, but only the first one can carry headers. Custom cards
+  therefore need a proxy that sets a cookie in return.
+- **Cameras:** `AVPlayer` can't do either through public API. For a protected address the app skips HLS and uses WebRTC or MJPEG.
+- **Watch and iCloud:** the watch gets both in its context. In iCloud they belong to the sign-in, which is useless without them.
+
 ## Subsystems
 
 ### Entity list

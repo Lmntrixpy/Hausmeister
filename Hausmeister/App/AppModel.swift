@@ -67,6 +67,9 @@ final class AppModel {
     private(set) var homes: [HAServerConfiguration]
     let dependencies: HomeAssistantClient.Dependencies
     private let serverStore: HAServerStore
+    private let accessStore = HAServerAccessStore()
+    /// The keychain can't be observed: counts the changes for views that show `access(of:)`.
+    private var accessChanges = 0
     private let networkMonitor = NetworkMonitor()
 
     init(dependencies: HomeAssistantClient.Dependencies = .init(), serverStore: HAServerStore = HAServerStore()) {
@@ -165,10 +168,35 @@ final class AppModel {
         }
     }
 
+    // MARK: - Access proxy
+
+    /// Client certificate and headers of a home.
+    func access(of server: HAServerConfiguration) -> HAServerAccess {
+        _ = accessChanges
+        return (try? accessStore.load(serverID: server.id)) ?? HAServerAccess()
+    }
+
+    func setAccess(_ access: HAServerAccess, for server: HAServerConfiguration) throws {
+        try accessStore.save(access, serverID: server.id)
+        accessChanged()
+        CloudSync.shared.sync()
+        WatchSync.shared.update()
+        WidgetSync.reloadExtensions()
+        if session?.serverID == server.id { session?.client.resume() }
+    }
+
+    private func accessChanged() {
+        HAServerAccessRegistry.shared.reload()
+        accessChanges += 1
+    }
+
     /// Signs in to a new home, or again to a stored one, and opens it.
-    func completeLogin(server: HAServerConfiguration, credentials: HACredentials) throws {
+    /// - Parameter access: nil keeps what is stored.
+    func completeLogin(server: HAServerConfiguration, credentials: HACredentials, access: HAServerAccess? = nil) throws {
+        if let access { try accessStore.save(access, serverID: server.id) }
         try dependencies.credentialStore.save(credentials, serverID: server.id)
         serverStore.save(server)
+        accessChanged()
         serverStore.activate(server.id)
         session?.stop()
         CloudSync.shared.addressEntered(server)
@@ -212,14 +240,15 @@ final class AppModel {
 
     private func applyPulled(_ keys: Set<String>) {
         homes = serverStore.homes()
+        accessChanged()
         if keys.contains(where: { $0.hasSuffix(".pushServer") }) { MobileAppService.shared.settingsChanged() }
         // Also for homes that are not open.
-        if keys.contains(where: { key in [".login", ".server", ".watchFavorites"].contains { key.hasSuffix($0) } }) {
+        if keys.contains(where: { key in [".login", ".access", ".server", ".watchFavorites"].contains { key.hasSuffix($0) } }) {
             WatchSync.shared.update()
         }
         guard let session else { return }
         func pulled(_ name: String) -> Bool { keys.contains(CloudSync.shared.key(name, of: session.client.server)) }
-        if pulled("login") || pulled("server") {
+        if pulled("login") || pulled("access") || pulled("server") {
             // A new session reads everything else as well.
             session.stop()
             openStoredServer()
@@ -252,6 +281,8 @@ final class AppModel {
         // The shell's password and key belong to this server.
         SSHSecrets(serverID: server.id).clear()
         serverStore.remove(server.id)
+        try? accessStore.save(nil, serverID: server.id)
+        accessChanged()
         homes = serverStore.homes()
         MobileAppService.shared.signedOut(home: server.id)
         WatchSync.shared.forget(home: server.id)

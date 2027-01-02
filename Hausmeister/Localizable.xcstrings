@@ -1656,6 +1656,29 @@
         }
       }
     },
+    "Abgelaufen am %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgelaufen am %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiré le %@"
+          }
+        }
+      }
+    },
     "Abgelehnt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5846,6 +5869,29 @@
         }
       }
     },
+    "Client-Zertifikat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client-Zertifikat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat client"
+          }
+        }
+      }
+    },
     "CO₂-Anteil nicht verfügbar (CO2 Signal fehlt)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6118,6 +6164,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’appareil a été supprimé dans Home Assistant."
+          }
+        }
+      }
+    },
+    "Das Passwort der Zertifikatsdatei ist falsch." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Passwort der Zertifikatsdatei ist falsch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password of the certificate file is wrong."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot de passe du fichier de certificat est incorrect."
           }
         }
       }
@@ -6743,6 +6812,29 @@
         }
       }
     },
+    "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, Client-Zertifikat, HTTP-Header, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel, deine Favoriten und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, Client-Zertifikat, HTTP-Header, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel, deine Favoriten und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing through iCloud is off until you turn it on in the settings, separately for settings, sign-in and SSH data. Access token, client certificate, HTTP headers, SSH password, private key, passphrase, server addresses, host keys, your favourites and details about your dashboards are then stored in iCloud Keychain. It is end-to-end encrypted; neither Apple nor the developer can read it. Appearance and sorting are stored in the app’s iCloud storage. This data stays in iCloud when you sign out on one device only or delete the app, until you delete it in the settings under iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation iCloud est désactivée tant que tu ne l’actives pas dans les réglages, séparément pour les réglages, la connexion et les données SSH. Le jeton d’accès, le certificat client, les en-têtes HTTP, le mot de passe SSH, la clé privée, la phrase secrète, les adresses du serveur, les clés d’hôte, tes favoris et les informations sur tes tableaux de bord sont alors enregistrés dans le trousseau iCloud. Il est chiffré de bout en bout ; ni Apple ni le développeur ne peuvent le lire. L’apparence et le tri sont enregistrés dans l’espace iCloud de l’app. Ces données restent dans iCloud si tu te déconnectes sur un seul appareil ou supprimes l’app, jusqu’à ce que tu les supprimes dans les réglages sous iCloud."
+          }
+        }
+      }
+    },
     "Der Bestätigungscode ist ungültig." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6900,6 +6992,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur a refusé la clé pour « %@ ». La clé publique figure-t-elle dans authorized_keys ?"
+          }
+        }
+      }
+    },
+    "Der Server verlangt ein gültiges Client-Zertifikat. Wähle es unter „Geschützter Zugang“ aus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server verlangt ein gültiges Client-Zertifikat. Wähle es unter „Geschützter Zugang“ aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server requires a valid client certificate. Choose it under “Protected access”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur exige un certificat client valide. Choisis-le sous « Accès protégé »."
           }
         }
       }
@@ -7107,6 +7222,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’app se connecte uniquement à votre Home Assistant. Les identifiants sont stockés dans le trousseau."
+          }
+        }
+      }
+    },
+    "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten (auch Client-Zertifikat und HTTP-Header), deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten (auch Client-Zertifikat und HTTP-Header), deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple Watch app receives the server address, a copy of the credentials (including a client certificate and HTTP headers), your watch favourites and the names and icons of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the watch. This applies to every home you’re signed in to."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Apple Watch reçoit de l’app iPhone, via la connexion chiffrée entre l’iPhone et la montre, l’adresse du serveur, une copie des identifiants (y compris un certificat client et des en-têtes HTTP), vos favoris pour la montre ainsi que les noms et icônes de vos entités. Elle conserve les identifiants dans le trousseau de la montre et communique ensuite directement avec votre serveur. Se déconnecter sur l’iPhone supprime aussi les données sur la montre. Cela vaut pour chaque maison à laquelle tu es connecté."
+          }
+        }
+      }
+    },
+    "Die Datei enthält kein Zertifikat mit privatem Schlüssel (PKCS #12)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei enthält kein Zertifikat mit privatem Schlüssel (PKCS #12)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file doesn’t contain a certificate with a private key (PKCS #12)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier ne contient pas de certificat avec clé privée (PKCS #12)."
           }
         }
       }
@@ -7433,25 +7594,25 @@
         }
       }
     },
-    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles. Soll Bewegung den Kiosk-Bildschirm wecken, vergleicht die App Bilder der Frontkamera auf dem Gerät; sie werden weder gespeichert noch gesendet." : {
+    "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund, ebenso ein Client-Zertifikat und HTTP-Header für einen Zugriffsproxy. Zertifikat und Header gehen nur an die Adressen des Zuhauses, für das du sie eingetragen hast. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles. Soll Bewegung den Kiosk-Bildschirm wecken, vergleicht die App Bilder der Frontkamera auf dem Gerät; sie werden weder gespeichert noch gesendet." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles. Soll Bewegung den Kiosk-Bildschirm wecken, vergleicht die App Bilder der Frontkamera auf dem Gerät; sie werden weder gespeichert noch gesendet."
+            "value" : "Die Zugangsdaten liegen verschlüsselt im iOS-Schlüsselbund, ebenso ein Client-Zertifikat und HTTP-Header für einen Zugriffsproxy. Zertifikat und Header gehen nur an die Adressen des Zuhauses, für das du sie eingetragen hast. Serveradresse, Einstellungen und eine Kopie der Dashboard-Konfiguration für den Start ohne Verbindung liegen im Speicher der App. Gerätezustände werden nicht gespeichert. Für Widgets und Kurzbefehle teilt die App Serveradresse, Zugangsdaten sowie Namen und Symbole deiner Entitäten mit ihrer Widget-Erweiterung auf demselben Gerät. Für Spotlight legt sie Namen von Entitäten und Dashboards im Suchindex des Geräts ab; das lässt sich in den Einstellungen abschalten. Abmelden löscht die Zugangsdaten, Löschen der App entfernt alles. Soll Bewegung den Kiosk-Bildschirm wecken, vergleicht die App Bilder der Frontkamera auf dem Gerät; sie werden weder gespeichert noch gesendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Credentials are stored encrypted in the iOS keychain. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the credentials; deleting the app removes everything. If motion should wake the kiosk screen, the app compares pictures from the front camera on the device; they are neither stored nor sent."
+            "value" : "Credentials are stored encrypted in the iOS keychain, as are a client certificate and HTTP headers for an access proxy. The certificate and headers only go to the addresses of the home you entered them for. The server address, settings and a copy of the dashboard configuration for starting without a connection are kept in the app’s storage. Device states aren’t stored. For widgets and Shortcuts, the app shares the server address, credentials and the names and icons of your entities with its widget extension on the same device. For Spotlight, it stores the names of entities and dashboards in the device’s search index; this can be turned off in the settings. Signing out deletes the credentials; deleting the app removes everything. If motion should wake the kiosk screen, the app compares pictures from the front camera on the device; they are neither stored nor sent."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. Pour Spotlight, elle enregistre les noms des entités et des tableaux de bord dans l’index de recherche de l’appareil ; cela peut être désactivé dans les réglages. La déconnexion supprime les identifiants ; supprimer l’app efface tout. Si le mouvement doit réveiller l’écran du kiosque, l’app compare les images de la caméra avant sur l’appareil ; elles ne sont ni enregistrées ni envoyées."
+            "value" : "Les identifiants sont stockés chiffrés dans le trousseau iOS, tout comme un certificat client et des en-têtes HTTP pour un proxy d’accès. Le certificat et les en-têtes ne sont envoyés qu’aux adresses de la maison pour laquelle ils ont été saisis. L’adresse du serveur, les réglages et une copie de la configuration des tableaux de bord pour démarrer sans connexion sont conservés dans le stockage de l’app. Les états des appareils ne sont pas enregistrés. Pour les widgets et les raccourcis, l’app partage l’adresse du serveur, les identifiants ainsi que les noms et icônes de vos entités avec son extension de widgets sur le même appareil. Pour Spotlight, elle enregistre les noms des entités et des tableaux de bord dans l’index de recherche de l’appareil ; cela peut être désactivé dans les réglages. La déconnexion supprime les identifiants ; supprimer l’app efface tout. Si le mouvement doit réveiller l’écran du kiosque, l’app compare les images de la caméra avant sur l’appareil ; elles ne sont ni enregistrées ni envoyées."
           }
         }
       }
@@ -7544,6 +7705,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette caméra ne prend pas en charge l’audio bidirectionnel."
+          }
+        }
+      }
+    },
+    "Diesen Header kann die App nicht senden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Header kann die App nicht senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app can’t send this header."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app ne peut pas envoyer cet en-tête."
           }
         }
       }
@@ -7958,6 +8142,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allumé, éteindre toutes les lumières de %@"
+          }
+        }
+      }
+    },
+    "Eine .p12- oder .pfx-Datei mit Zertifikat und privatem Schlüssel. Zertifikate, die als iOS-Profil installiert sind, kann keine App verwenden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine .p12- oder .pfx-Datei mit Zertifikat und privatem Schlüssel. Zertifikate, die als iOS-Profil installiert sind, kann keine App verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A .p12 or .pfx file with the certificate and its private key. Apps can’t use certificates installed as an iOS profile."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier .p12 ou .pfx contenant le certificat et sa clé privée. Les apps ne peuvent pas utiliser les certificats installés via un profil iOS."
           }
         }
       }
@@ -10400,6 +10607,29 @@
         }
       }
     },
+    "Geschützter Zugang" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschützter Zugang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protected access"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès protégé"
+          }
+        }
+      }
+    },
     "Gestern" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10626,6 +10856,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vert"
+          }
+        }
+      }
+    },
+    "Gültig bis %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gültig bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid until %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valable jusqu’au %@"
+          }
+        }
+      }
+    },
+    "Header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Headers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En-têtes"
+          }
+        }
+      }
+    },
+    "Header hinzufügen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add header"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un en-tête"
           }
         }
       }
@@ -11596,6 +11895,29 @@
         }
       }
     },
+    "HTTP-Header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-Header"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP headers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En-têtes HTTP"
+          }
+        }
+      }
+    },
     "ID %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11707,6 +12029,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toujours"
+          }
+        }
+      }
+    },
+    "Importieren" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer"
           }
         }
       }
@@ -16150,6 +16495,29 @@
         }
       }
     },
+    "Nur nötig, wenn dein Server ein Client-Zertifikat verlangt oder hinter einem Zugriffsproxy steht." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur nötig, wenn dein Server ein Client-Zertifikat verlangt oder hinter einem Zugriffsproxy steht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only needed if your server requires a client certificate or is behind an access proxy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessaire uniquement si ton serveur exige un certificat client ou se trouve derrière un proxy d’accès."
+          }
+        }
+      }
+    },
     "Nächste Ansicht" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16744,6 +17112,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mot de passe"
+          }
+        }
+      }
+    },
+    "Passwort der Zertifikatsdatei" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwort der Zertifikatsdatei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password of the certificate file"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe du fichier de certificat"
           }
         }
       }
@@ -17641,6 +18032,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arrière"
+          }
+        }
+      }
+    },
+    "Sichert den Zugriffstoken für Home Assistant, dazu Client-Zertifikat und HTTP-Header, falls eingetragen. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert den Zugriffstoken für Home Assistant, dazu Client-Zertifikat und HTTP-Header, falls eingetragen. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the access token for Home Assistant, plus a client certificate and HTTP headers if set, so a new device connects without a password. All devices then share one sign-in in Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre le jeton d’accès à Home Assistant, ainsi que le certificat client et les en-têtes HTTP s’ils sont définis : un nouvel appareil se connecte alors sans mot de passe. Tous les appareils partagent une même connexion dans Home Assistant."
           }
         }
       }
@@ -18657,29 +19071,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistre le mot de passe, la clé privée et la phrase secrète du shell. La clé publique est dérivée de la clé privée. Le plus sûr est une clé par appareil ; dans ce cas, laisse cette option désactivée."
-          }
-        }
-      }
-    },
-    "Sichert den Zugriffstoken für Home Assistant. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sichert den Zugriffstoken für Home Assistant. Ein neues Gerät ist damit ohne Passwort verbunden. Alle Geräte teilen sich dann eine Anmeldung in Home Assistant."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saves the access token for Home Assistant, so a new device connects without a password. All devices then share one sign-in in Home Assistant."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistre le jeton d’accès à Home Assistant : un nouvel appareil se connecte alors sans mot de passe. Tous les appareils partagent une même connexion dans Home Assistant."
           }
         }
       }
@@ -21145,6 +21536,29 @@
         }
       }
     },
+    "Unter der Adresse antwortet nicht Home Assistant (Status %lld). Steht ein Zugriffsproxy davor, trage unter „Geschützter Zugang“ ein, was er verlangt." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter der Adresse antwortet nicht Home Assistant (Status %lld). Steht ein Zugriffsproxy davor, trage unter „Geschützter Zugang“ ein, was er verlangt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something other than Home Assistant answers at this address (status %lld). If it is an access proxy, enter what it requires under “Protected access”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas Home Assistant qui répond à cette adresse (statut %lld). S’il s’agit d’un proxy d’accès, saisis ce qu’il exige sous « Accès protégé »."
+          }
+        }
+      }
+    },
     "Untätig" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22245,6 +22659,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Période précédente"
+          }
+        }
+      }
+    },
+    "Vorlage für Cloudflare Access" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage für Cloudflare Access"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template for Cloudflare Access"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle pour Cloudflare Access"
           }
         }
       }
@@ -23694,6 +24131,121 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La requête a expiré."
+          }
+        }
+      }
+    },
+    "Zertifikat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zertifikat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat"
+          }
+        }
+      }
+    },
+    "Zertifikat auswählen …" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zertifikat auswählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose certificate…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un certificat…"
+          }
+        }
+      }
+    },
+    "Zertifikat entfernen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zertifikat entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove certificate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le certificat"
+          }
+        }
+      }
+    },
+    "Zertifikat und Header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zertifikat und Header"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate and headers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificat et en-têtes"
+          }
+        }
+      }
+    },
+    "Zertifikat und Header gehen nur an die Adressen dieses Zuhauses, und nur über HTTPS. Benutzerdefinierte Karten laufen hinter einem Zugriffsproxy nur, wenn er nach dem ersten Aufruf ein Cookie setzt, wie Cloudflare Access." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zertifikat und Header gehen nur an die Adressen dieses Zuhauses, und nur über HTTPS. Benutzerdefinierte Karten laufen hinter einem Zugriffsproxy nur, wenn er nach dem ersten Aufruf ein Cookie setzt, wie Cloudflare Access."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The certificate and headers only go to this home’s addresses, and only over HTTPS. Behind an access proxy, custom cards only work if it sets a cookie after the first request, as Cloudflare Access does."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le certificat et les en-têtes ne sont envoyés qu’aux adresses de cette maison, et uniquement en HTTPS. Derrière un proxy d’accès, les cartes personnalisées ne fonctionnent que s’il définit un cookie après la première requête, comme Cloudflare Access."
           }
         }
       }
@@ -26720,29 +27272,6 @@
         }
       }
     },
-    "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Apple-Watch-App erhält von der iPhone-App über die verschlüsselte Verbindung zwischen iPhone und Watch die Serveradresse, eine Kopie der Zugangsdaten, deine Watch-Favoriten sowie Namen und Symbole deiner Entitäten. Sie speichert die Zugangsdaten im Schlüsselbund der Watch und spricht danach direkt mit deinem Server. Abmelden auf dem iPhone löscht die Daten auch auf der Watch. Das gilt für jedes Zuhause, bei dem du angemeldet bist."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Apple Watch app receives the server address, a copy of the credentials, your watch favourites and the names and icons of your entities from the iPhone app over the encrypted connection between iPhone and watch. It stores the credentials in the watch’s keychain and then talks to your server directly. Signing out on the iPhone also deletes the data on the watch. This applies to every home you’re signed in to."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app Apple Watch reçoit de l’app iPhone, via la connexion chiffrée entre l’iPhone et la montre, l’adresse du serveur, une copie des identifiants, vos favoris pour la montre ainsi que les noms et icônes de vos entités. Elle conserve les identifiants dans le trousseau de la montre et communique ensuite directement avec votre serveur. Se déconnecter sur l’iPhone supprime aussi les données sur la montre. Cela vaut pour chaque maison à laquelle tu es connecté."
-          }
-        }
-      }
-    },
     "Aus Favoriten entfernen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28464,29 +28993,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non"
-          }
-        }
-      }
-    },
-    "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel, deine Favoriten und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Abgleich über iCloud ist ausgeschaltet, bis du ihn in den Einstellungen einschaltest, getrennt für Einstellungen, Anmeldung und SSH-Daten. Zugriffstoken, SSH-Passwort, privater Schlüssel, Passphrase, Serveradressen, Hostschlüssel, deine Favoriten und Angaben zu deinen Dashboards liegen dann im iCloud-Schlüsselbund. Er ist Ende-zu-Ende verschlüsselt; weder Apple noch der Entwickler können ihn lesen. Darstellung und Sortierung liegen im iCloud-Speicher der App. Diese Daten bleiben beim Abmelden auf nur einem Gerät und beim Löschen der App in iCloud, bis du sie in den Einstellungen unter iCloud löschst."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Syncing through iCloud is off until you turn it on in the settings, separately for settings, sign-in and SSH data. Access token, SSH password, private key, passphrase, server addresses, host keys, your favourites and details about your dashboards are then stored in iCloud Keychain. It is end-to-end encrypted; neither Apple nor the developer can read it. Appearance and sorting are stored in the app’s iCloud storage. This data stays in iCloud when you sign out on one device only or delete the app, until you delete it in the settings under iCloud."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La synchronisation iCloud est désactivée tant que tu ne l’actives pas dans les réglages, séparément pour les réglages, la connexion et les données SSH. Le jeton d’accès, le mot de passe SSH, la clé privée, la phrase secrète, les adresses du serveur, les clés d’hôte, tes favoris et les informations sur tes tableaux de bord sont alors enregistrés dans le trousseau iCloud. Il est chiffré de bout en bout ; ni Apple ni le développeur ne peuvent le lire. L’apparence et le tri sont enregistrés dans l’espace iCloud de l’app. Ces données restent dans iCloud si tu te déconnectes sur un seul appareil ou supprimes l’app, jusqu’à ce que tu les supprimes dans les réglages sous iCloud."
           }
         }
       }

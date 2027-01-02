@@ -35,6 +35,17 @@ struct HomesSettingsView: View {
             } footer: {
                 Text("Tippe auf ein Zuhause, um es zu öffnen. Widgets, Kurzbefehle und Mitteilungen funktionieren für alle, auch wenn gerade ein anderes geöffnet ist. Dashboards, Seitenleiste, Schnellaktionen und Watch-Favoriten hat jedes für sich.")
             }
+            Section {
+                ForEach(app.homes) { home in
+                    NavigationLink { ServerAccessView(home: home) } label: {
+                        LabeledContent { ServerAccessSummary(access: app.access(of: home)) } label: { Text(home.name) }
+                    }
+                }
+            } header: {
+                Text("Geschützter Zugang")
+            } footer: {
+                Text("Nur nötig, wenn dein Server ein Client-Zertifikat verlangt oder hinter einem Zugriffsproxy steht.")
+            }
         }
         .navigationTitle("Zuhause")
         .sheet(isPresented: $isAdding) { OnboardingView(existingServer: nil, isAdding: true) }

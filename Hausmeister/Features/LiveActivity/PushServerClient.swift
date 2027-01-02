@@ -54,7 +54,7 @@ nonisolated enum PushServerClient {
     }
 
     static func health(baseURL: URL) async throws -> Health {
-        let (data, response) = try await URLSession.shared.data(from: baseURL.appending(path: "v1/health"))
+        let (data, response) = try await URLSessionHTTPTransport().send(URLRequest(url: baseURL.appending(path: "v1/health")))
         try check(response)
         return try JSONDecoder().decode(Health.self, from: data)
     }
@@ -145,7 +145,7 @@ nonisolated enum PushServerClient {
         request.timeoutInterval = 15
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSessionHTTPTransport().send(request)
         try check(response)
         return data
     }

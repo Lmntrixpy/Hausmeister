@@ -22,6 +22,7 @@ final class WatchSync: NSObject {
     @ObservationIgnored private var serverID: UUID?
     @ObservationIgnored private var context = HAWatchContext.signedOut
     @ObservationIgnored private let credentialStore = CredentialStore()
+    @ObservationIgnored private let accessStore = HAServerAccessStore()
     /// The watch app asked for the context itself, so it is installed whatever
     /// `isWatchAppInstalled` says (it lags behind after a fresh install).
     private(set) var watchAppAsked = false
@@ -49,7 +50,8 @@ final class WatchSync: NSObject {
         favorites = active.map(Self.storedFavorites) ?? []
         let homes = (store.isDemoActive ? [.demo] : store.homes()).compactMap { server -> HAWatchContext.Home? in
             guard let credentials = try? credentialStore.load(serverID: server.id) else { return nil }
-            return HAWatchContext.Home(server: server, credentials: credentials, favorites: Self.storedFavorites(server))
+            return HAWatchContext.Home(server: server, credentials: credentials, favorites: Self.storedFavorites(server),
+                                       access: try? accessStore.load(serverID: server.id))
         }
         context = HAWatchContext(homes: homes, activeID: active?.id)
         sendContext()

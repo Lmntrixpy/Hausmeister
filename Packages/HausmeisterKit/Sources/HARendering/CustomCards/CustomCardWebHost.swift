@@ -79,7 +79,9 @@ final class CustomCardWebHost {
                 let base = try await client.activeBaseURL()
                 guard let self, !Task.isCancelled, let webView = self.webView else { return }
                 self.baseURL = base
-                webView.load(URLRequest(url: base.appending(path: ExternalAuthProtocol.hostPath)))
+                // Only this request gets the headers of an access proxy. Scripts and the
+                // WebSocket pass with the cookie it sets in return.
+                webView.load(HAServerAccessRegistry.shared.prepare(URLRequest(url: base.appending(path: ExternalAuthProtocol.hostPath))))
             } catch {
                 self?.phase = .failed(String(localized: "Server nicht erreichbar"))
             }
@@ -240,6 +242,12 @@ final class CustomCardWebHost {
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             decisionHandler(host?.decide(action) ?? .cancel)
+        }
+
+        func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
+                     completionHandler: @escaping @MainActor (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+            let (disposition, credential) = HAServerAccessRegistry.shared.answer(challenge)
+            completionHandler(disposition, credential)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

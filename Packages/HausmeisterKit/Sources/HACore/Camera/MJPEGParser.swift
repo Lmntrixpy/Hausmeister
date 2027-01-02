@@ -75,7 +75,7 @@ public final class MJPEGStream: NSObject, URLSessionDataDelegate, @unchecked Sen
             configuration.timeoutIntervalForRequest = 20
             configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
             let session = URLSession(configuration: configuration, delegate: stream, delegateQueue: nil)
-            let task = session.dataTask(with: url)
+            let task = session.dataTask(with: HAServerAccessRegistry.shared.prepare(URLRequest(url: url)))
             continuation.onTermination = { _ in
                 task.cancel()
                 session.invalidateAndCancel()
@@ -92,6 +92,17 @@ public final class MJPEGStream: NSObject, URLSessionDataDelegate, @unchecked Sen
             return
         }
         completionHandler(.allow)
+    }
+
+    public func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
+                           completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let (disposition, credential) = HAServerAccessRegistry.shared.answer(challenge)
+        completionHandler(disposition, credential)
+    }
+
+    public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                           newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(HAServerAccessRegistry.shared.redirect(request, from: response.url))
     }
 
     public func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {

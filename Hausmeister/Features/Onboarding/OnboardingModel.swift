@@ -24,6 +24,8 @@ final class OnboardingModel {
     var textValues: [String: String] = [:]
     var boolValues: [String: Bool] = [:]
     var longLivedToken = ""
+    /// Client certificate and headers, for a server behind an access proxy.
+    var access = HAServerAccess()
 
     private let existingServer: HAServerConfiguration?
     /// A home from iCloud without a saved sign-in: only the addresses are filled in.
@@ -35,11 +37,12 @@ final class OnboardingModel {
     /// The id of a server that is, or was, signed in on this device.
     private let knownID: (HAServerConfiguration) -> UUID?
 
-    init(existingServer: HAServerConfiguration?, transport: any HTTPTransport,
+    init(existingServer: HAServerConfiguration?, access: HAServerAccess = HAServerAccess(), transport: any HTTPTransport,
          knownID: @escaping (HAServerConfiguration) -> UUID? = { HAServerStore().knownID(for: $0) }) {
         self.knownID = knownID
         self.existingServer = existingServer
         self.transport = transport
+        self.access = access
         externalURLText = existingServer?.externalURL?.absoluteString ?? ""
         internalURLText = existingServer?.internalURL?.absoluteString ?? ""
     }
@@ -56,6 +59,14 @@ final class OnboardingModel {
         errorMessage = nil
         externalURLText = server.externalURL?.absoluteString ?? ""
         internalURLText = server.internalURL?.absoluteString ?? ""
+    }
+
+    /// What to store with the sign-in. nil when nothing was entered for a server not known to be
+    /// here: it may be signed in already, with its own access.
+    var enteredAccess: HAServerAccess? {
+        var entered = access
+        entered.headers.removeAll { !$0.isValid }
+        return entered.isEmpty && existingServer == nil ? nil : entered
     }
 
     var isReauthentication: Bool { existingServer != nil }
@@ -186,10 +197,17 @@ final class OnboardingModel {
     }
 
     private func reachableURL(for server: HAServerConfiguration) async throws -> URL {
-        for url in server.candidateURLs where await ServerURLResolver.isReachable(url, transport: transport, timeout: 4) {
-            return url
+        HAServerAccessRegistry.shared.setDraft(enteredAccess, for: server.candidateURLs)
+        var error = OnboardingError.unreachable
+        for url in server.candidateURLs {
+            switch await ServerURLResolver.probe(url, transport: transport, timeout: 4) {
+            case .homeAssistant: return url
+            case .refused(let status): error = .refused(status)
+            case .certificateRequired: error = .certificateRequired
+            case .unreachable: break
+            }
         }
-        throw OnboardingError.unreachable
+        throw error
     }
 
     private func run(_ operation: @escaping () async throws -> Void) async {
@@ -217,6 +235,8 @@ final class OnboardingModel {
 enum OnboardingError: LocalizedError {
     case invalidURL
     case unreachable
+    case refused(Int)
+    case certificateRequired
     case noProviders
     case invalidToken
     case aborted(String)
@@ -225,6 +245,8 @@ enum OnboardingError: LocalizedError {
         switch self {
         case .invalidURL: String(localized: "Bitte gib eine gültige Adresse ein, z. B. https://ha.example.com oder 192.168.1.10:8123.")
         case .unreachable: String(localized: "Home Assistant ist unter keiner der angegebenen Adressen erreichbar.")
+        case .refused(let status): String(localized: "Unter der Adresse antwortet nicht Home Assistant (Status \(status)). Steht ein Zugriffsproxy davor, trage unter „Geschützter Zugang“ ein, was er verlangt.")
+        case .certificateRequired: String(localized: "Der Server verlangt ein gültiges Client-Zertifikat. Wähle es unter „Geschützter Zugang“ aus.")
         case .noProviders: String(localized: "Der Server bietet keine Anmeldemethode an.")
         case .invalidToken: String(localized: "Der Token wurde von Home Assistant abgelehnt.")
         case .aborted(let reason):

@@ -38,7 +38,7 @@ public struct TokenEndpoint: Sendable {
                 ("refresh_token", tokens.refreshToken),
                 ("client_id", tokens.clientID),
             ])
-        } catch HAError.http(let status, _) where status == 400 || status == 403 {
+        } catch HAError.http(let status, let body) where (status == 400 || status == 403) && Self.isFromHomeAssistant(body) {
             // `invalid_grant`: token revoked or user deleted. Retrying will not help.
             throw HAError.reauthenticationRequired
         }
@@ -49,6 +49,12 @@ public struct TokenEndpoint: Sendable {
         updated.accessToken = access
         updated.expiresAt = now().addingTimeInterval(json["expires_in"]?.doubleValue ?? 1800)
         return updated
+    }
+
+    /// A proxy in front of the server answers 400 or 403 too, e.g. when the client certificate
+    /// has expired. That must not delete the sign-in.
+    private static func isFromHomeAssistant(_ body: String) -> Bool {
+        (try? JSONValue.parse(Data(body.utf8)))?["error"]?.stringValue != nil
     }
 
     public func revoke(refreshToken: String, baseURL: URL) async {

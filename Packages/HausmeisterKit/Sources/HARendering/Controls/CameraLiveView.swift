@@ -112,7 +112,9 @@ struct CameraLiveView: View {
     }
 
     private func startHLS() async {
-        guard let url = await context.client.hlsURL(entityID), !Task.isCancelled, !webRTC.hasPicture else { return }
+        guard let url = await context.client.hlsURL(entityID), !Task.isCancelled, !webRTC.hasPicture,
+              // The system's player can't send a client certificate or headers; MJPEG can.
+              !HAServerAccessRegistry.shared.isProtected(url) else { return }
         let player = AVPlayer(url: url)
         player.isMuted = true
         player.automaticallyWaitsToMinimizeStalling = false

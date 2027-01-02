@@ -46,9 +46,11 @@ struct RemoteImage: View {
         var request = URLRequest(url: url)
         request.cachePolicy = refreshInterval == nil ? .returnCacheDataElseLoad : .reloadIgnoringLocalCacheData
         do {
+            let registry = HAServerAccessRegistry.shared
+            // Not only HTTP: pictures may also be `data:` URLs.
             let (data, response): (Data, URLResponse) = url.isDemoServer
                 ? try await URLSessionHTTPTransport().send(request)
-                : try await URLSession.shared.data(for: request)
+                : try await registry.session.data(for: registry.prepare(request))
             guard (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
                   let decoded = Self.decode(data) else { failed = image == nil; return }
             image = decoded

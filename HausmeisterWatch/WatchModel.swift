@@ -50,6 +50,7 @@ final class WatchModel: NSObject {
     @ObservationIgnored private var session: HAExtensionSession?
     @ObservationIgnored private let serverStore = HAServerStore()
     @ObservationIgnored private let credentialStore = CredentialStore()
+    @ObservationIgnored private let accessStore = HAServerAccessStore()
     @ObservationIgnored private var requestedCatalog = false
     @ObservationIgnored private var catalogRetry: Task<Void, Never>?
 
@@ -89,6 +90,7 @@ final class WatchModel: NSObject {
         // Homes the iPhone signed out of (or that the demo replaces): forget everything.
         for old in serverStore.homes() where !context.homes.contains(where: { $0.id == old.id }) {
             try? credentialStore.delete(serverID: old.id)
+            try? accessStore.save(nil, serverID: old.id)
             HAWidgetCatalogStore(serverID: old.id).delete()
             HAWatchFavorites.save(nil, home: old.id)
             changed = true
@@ -98,6 +100,10 @@ final class WatchModel: NSObject {
             if let new = HAWatchContext.credentialsToStore(incoming: home.credentials, stored: stored) {
                 try? credentialStore.save(new, serverID: home.id)
                 if home.id == previous?.id { session = nil }
+                changed = true
+            }
+            if home.access != (try? accessStore.load(serverID: home.id)) {
+                try? accessStore.save(home.access, serverID: home.id)
                 changed = true
             }
             if HAWatchFavorites.save(home.favorites, home: home.id) {
@@ -111,6 +117,7 @@ final class WatchModel: NSObject {
             serverStore.replace(with: servers)
             changed = true
         }
+        HAServerAccessRegistry.shared.reload()
         homes = servers
         if let show { serverStore.activate(show) }
         if servers.isEmpty { serverStore.clear() }
