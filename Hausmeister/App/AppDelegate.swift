@@ -24,10 +24,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         if connectingSceneSession.role == .carTemplateApplication {
-            let configuration = UISceneConfiguration(name: nil, sessionRole: .carTemplateApplication)
-            configuration.sceneClass = CPTemplateApplicationScene.self
-            configuration.delegateClass = CarPlaySceneDelegate.self
-            return configuration
+            // Declared in Info.plist.
+            return UISceneConfiguration(name: "CarPlay", sessionRole: .carTemplateApplication)
         }
         if let item = options.shortcutItem { QuickActionManager.handle(item) }
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
